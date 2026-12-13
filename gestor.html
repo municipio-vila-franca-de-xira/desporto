@@ -1,0 +1,3550 @@
+<!DOCTYPE html>
+
+<html lang="pt-PT" class="dark gate">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plano Estratégico Desportivo | CMVFX | Gestor</title>
+
+  <!-- Cabeçalhos de Segurança -->
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+
+  <!-- Favicon Oficial VFX -->
+  <link rel="icon" type="image/png" href="assets/logo.png">
+
+  <!-- Tipos de letra, estilos e bibliotecas servidos pelo próprio site -->
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/gestor.css">
+  <style>
+    html.gate body {
+      visibility: hidden;
+    }
+
+    /* someone without access sees only this card, never the empty panel.
+       same card as the code entry on index.html, in the municipality's red (#aa182c) */
+    #noAccess {
+      display: none;
+    }
+
+    html.denied body > *:not(#noAccess) {
+      display: none !important;
+    }
+
+    html.denied #noAccess {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 1.5rem;
+    }
+
+    #noAccess .card {
+      width: 100%;
+      max-width: 440px;
+      padding: 2rem;
+      border: 1px solid #e2e8f0;
+      border-radius: 1rem;
+      background: #ffffff;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      text-align: center;
+    }
+
+    #noAccess .icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 3rem;
+      height: 3rem;
+      margin: 0 auto 1rem;
+      border-radius: 9999px;
+      background: #f8e4e7;
+      color: #aa182c;
+      font-size: 1.25rem;
+    }
+
+    #noAccess h1 {
+      margin-bottom: 0.5rem;
+      color: #0f172a;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    #noAccess p {
+      margin-bottom: 1.5rem;
+      color: #64748b;
+      font-size: 0.875rem;
+      line-height: 1.625;
+    }
+
+    #noAccess a {
+      display: block;
+      padding: 0.75rem 1.5rem;
+      border-radius: 0.75rem;
+      background: #aa182c;
+      color: #ffffff;
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    #noAccess a:hover {
+      background: #851121;
+    }
+
+    #noAccess a:focus-visible {
+      outline: 2px solid #aa182c;
+      outline-offset: 2px;
+    }
+
+    html.dark #noAccess .card {
+      border-color: #1e293b;
+      background: #151f32;
+    }
+
+    html.dark #noAccess .icon {
+      background: rgba(170, 24, 44, 0.25);
+      color: #f1a3ad;
+    }
+
+    html.dark #noAccess a:focus-visible {
+      outline-color: #ffffff;
+    }
+
+    html.dark #noAccess h1 {
+      color: #ffffff;
+    }
+
+    html.dark #noAccess p {
+      color: #94a3b8;
+    }
+  </style>
+  <script src="vendor/lucide.min.js"></script>
+  <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+  <script src="vendor/chart.umd.min.js"></script>
+  <script src="vendor/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/gestor.js"></script>
+
+  <!-- Restauro Precoce de Acessibilidade & Aparência -->
+  <script>
+    (function () {
+      try {
+        // Restaurar Tema e Modo Precoce
+        var mode = localStorage.getItem('theme_mode') || 'auto';
+        var savedTheme = localStorage.getItem('theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var isDark = mode === 'dark' || (mode === 'auto' && (savedTheme === 'dark' || (!savedTheme && prefersDark))) || (mode === 'a11y' && (savedTheme === 'dark' || (!savedTheme && prefersDark)));
+        if (mode === 'light' || mode === 'reading') isDark = false;
+        if (isDark) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+        if (mode === 'reading') {
+          document.documentElement.classList.add('theme-reading');
+          document.documentElement.classList.remove('dark');
+        } else if (mode === 'a11y') {
+          document.documentElement.classList.add('theme-a11y');
+        }
+
+        // Restaurar Tamanho da Letra
+        var fontScale = localStorage.getItem('vfx_font_scale');
+        if (fontScale && fontScale !== '100') {
+          document.documentElement.style.fontSize = fontScale + '%';
+        }
+
+        // Restaurar Alto Contraste
+        if (localStorage.getItem('vfx_high_contrast') === 'true') {
+          document.documentElement.classList.add('high-contrast');
+        }
+      } catch (e) { }
+    })();
+  </script>
+
+  <style>
+    body {
+      font-family: "Inter", sans-serif;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Barra de deslocamento suave e adaptada aos dois modos */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+
+    .dark ::-webkit-scrollbar-track {
+      background: #090d16;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+
+    .dark ::-webkit-scrollbar-thumb {
+      background: #25334c;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    .dark ::-webkit-scrollbar-thumb:hover {
+      background: #384c6e;
+    }
+
+    /* Transição suave e profissional entre Modo Claro e Escuro */
+    body,
+    nav,
+    main,
+    footer,
+    .theme-transition {
+      transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+    }
+
+    canvas {
+      transition: none !important;
+    }
+
+    /* Animação suave para cartões de topo */
+    .dashboard-card-smooth {
+      transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.25s ease;
+    }
+
+    .dashboard-card-smooth:hover {
+      transform: translateY(-2px);
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+
+      #printArea,
+      #printArea * {
+        visibility: visible;
+      }
+
+      #printArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white;
+        color: black;
+      }
+    }
+
+    .footer-safe-padding {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0.5rem));
+    }
+
+    /* Acessibilidade: alto contraste e tipografia */
+    html.high-contrast {
+      filter: contrast(110%);
+    }
+
+    html.high-contrast.dark {
+      background-color: #000000 !important;
+      color: #ffffff !important;
+    }
+
+    html.high-contrast.dark body {
+      background-color: #000000 !important;
+      color: #ffffff !important;
+    }
+
+    html.high-contrast.dark .bg-white,
+    html.high-contrast.dark .bg-slate-900,
+    html.high-contrast.dark .bg-slate-950,
+    html.high-contrast.dark [class*="bg-[#0b0f19]"],
+    html.high-contrast.dark [class*="bg-[#0f172a]"],
+    html.high-contrast.dark [class*="bg-[#151f32]"],
+    html.high-contrast.dark [class*="dark:bg-[#151f32]"],
+    html.high-contrast.dark [class*="dark:bg-[#0b0f19]"] {
+      background-color: #05070c !important;
+      border-color: #64748b !important;
+    }
+
+    html.high-contrast.dark button,
+    html.high-contrast.dark input,
+    html.high-contrast.dark select,
+    html.high-contrast.dark textarea {
+      border-color: #cbd5e1 !important;
+    }
+
+    html.high-contrast.dark .text-slate-400,
+    html.high-contrast.dark .text-slate-500 {
+      color: #cbd5e1 !important;
+    }
+
+    html.high-contrast:not(.dark) {
+      background-color: #ffffff !important;
+      color: #000000 !important;
+    }
+
+    html.high-contrast:not(.dark) body {
+      background-color: #ffffff !important;
+      color: #000000 !important;
+    }
+
+    html.high-contrast:not(.dark) .bg-slate-50,
+    html.high-contrast:not(.dark) .bg-slate-100 {
+      background-color: #ffffff !important;
+    }
+
+    html.high-contrast:not(.dark) button,
+    html.high-contrast:not(.dark) input,
+    html.high-contrast:not(.dark) select,
+    html.high-contrast:not(.dark) textarea {
+      border-color: #000000 !important;
+    }
+
+    html.high-contrast:not(.dark) .text-slate-400,
+    html.high-contrast:not(.dark) .text-slate-500,
+    html.high-contrast:not(.dark) .text-slate-600 {
+      color: #000000 !important;
+    }
+
+    html.high-contrast a {
+      text-decoration: underline !important;
+      font-weight: 700 !important;
+    }
+
+    /* Modo de leitura */
+    html.theme-reading body {
+      background-color: #fbf7ee !important;
+      color: #2b261f !important;
+    }
+
+    html.theme-reading.dark body {
+      background-color: #1a1815 !important;
+      color: #eae3d5 !important;
+    }
+
+    html.theme-reading #mainAppHeader {
+      background-color: rgba(253, 251, 247, 0.95) !important;
+      border-bottom: 1px solid #eae1d3 !important;
+      box-shadow: 0 1px 4px rgba(90, 65, 30, 0.04) !important;
+    }
+
+    html.theme-reading #mainAppHeader button,
+    html.theme-reading #mainAppHeader a,
+    html.theme-reading #mainAppHeader span {
+      color: #382918;
+    }
+
+    /* Iniciais do Utilizador no Cabeçalho (Sempre branco nítido no círculo escuro) */
+    html.theme-reading #btnHeaderSignIn,
+    html.theme-reading #btnUserAvatar,
+    html.theme-reading #btnHeaderAvatar,
+    html.theme-reading #headerAvatarText,
+    html.theme-reading #btnHeaderSignIn span,
+    html.theme-reading #btnUserAvatar span,
+    html.theme-reading #btnHeaderAvatar span,
+    html.theme-reading.dark #btnHeaderSignIn,
+    html.theme-reading.dark #btnUserAvatar,
+    html.theme-reading.dark #btnHeaderAvatar,
+    html.theme-reading.dark #headerAvatarText,
+    html.theme-reading.dark #btnHeaderSignIn span,
+    html.theme-reading.dark #btnUserAvatar span,
+    html.theme-reading.dark #btnHeaderAvatar span {
+      color: #ffffff !important;
+      background-color: #1e293b !important;
+    }
+
+    html.theme-reading #msFlyoutAvatarCircle,
+    html.theme-reading.dark #msFlyoutAvatarCircle {
+      color: #ffffff !important;
+      background-color: #1e293b !important;
+    }
+
+    html.theme-reading.dark #mainAppHeader button,
+    html.theme-reading.dark #mainAppHeader a,
+    html.theme-reading.dark #mainAppHeader span {
+      color: #eae3d5;
+    }
+
+    /* Abas do Cabeçalho em Modo Leitura: Dinâmico por estado .tab-active */
+    html.theme-reading #mainAppHeader .header-action-btn:not(.tab-active) {
+      background-color: transparent !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+      color: #5c5244 !important;
+    }
+
+    html.theme-reading #mainAppHeader .header-action-btn:not(.tab-active):hover {
+      background-color: rgba(245, 238, 223, 0.7) !important;
+      border-color: transparent !important;
+    }
+
+    html.theme-reading #mainAppHeader #header-tab-documents.tab-active {
+      background-color: rgba(255, 228, 230, 0.9) !important;
+      color: #e11d48 !important;
+      border: 1px solid #fecdd3 !important;
+    }
+
+    html.theme-reading #mainAppHeader #header-tab-documents.tab-active span,
+    html.theme-reading #mainAppHeader #header-tab-documents.tab-active i,
+    html.theme-reading #mainAppHeader #header-tab-documents.tab-active svg {
+      color: #e11d48 !important;
+    }
+
+    html.theme-reading #mainAppHeader #header-tab-suggestions.tab-active {
+      background-color: rgba(254, 237, 222, 0.95) !important;
+      color: #f26522 !important;
+      border: 1px solid #fed7aa !important;
+    }
+
+    html.theme-reading #mainAppHeader #header-tab-suggestions.tab-active span,
+    html.theme-reading #mainAppHeader #header-tab-suggestions.tab-active i,
+    html.theme-reading #mainAppHeader #header-tab-suggestions.tab-active svg {
+      color: #f26522 !important;
+    }
+
+    html.theme-reading.dark #mainAppHeader .header-action-btn:not(.tab-active) {
+      background-color: transparent !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+      color: #eae3d5 !important;
+    }
+
+    html.theme-reading.dark #mainAppHeader .header-action-btn:not(.tab-active):hover {
+      background-color: rgba(255, 255, 255, 0.05) !important;
+      border-color: transparent !important;
+    }
+
+    html.theme-reading.dark #mainAppHeader #header-tab-documents.tab-active {
+      background-color: #3f121d !important;
+      color: #fecdd3 !important;
+      border: 1px solid rgba(225, 29, 72, 0.3) !important;
+    }
+
+    html.theme-reading.dark #mainAppHeader #header-tab-documents.tab-active span,
+    html.theme-reading.dark #mainAppHeader #header-tab-documents.tab-active i,
+    html.theme-reading.dark #mainAppHeader #header-tab-documents.tab-active svg {
+      color: #fecdd3 !important;
+    }
+
+    html.theme-reading.dark #mainAppHeader #header-tab-suggestions.tab-active {
+      background-color: #381e11 !important;
+      color: #fed7aa !important;
+      border: 1px solid rgba(242, 101, 34, 0.3) !important;
+    }
+
+    html.theme-reading.dark #mainAppHeader #header-tab-suggestions.tab-active span,
+    html.theme-reading.dark #mainAppHeader #header-tab-suggestions.tab-active i,
+    html.theme-reading.dark #mainAppHeader #header-tab-suggestions.tab-active svg {
+      color: #fed7aa !important;
+    }
+
+    html.theme-reading #themeToggleSegmented {
+      background-color: #ede5d5 !important;
+      border-color: #dcd1be !important;
+    }
+
+    html.theme-reading #theme-toggle-thumb {
+      background-color: #fdfaf3 !important;
+      border-color: #d2bc99 !important;
+      box-shadow: 0 1px 4px rgba(90, 65, 30, 0.12) !important;
+    }
+
+    html.theme-reading .bg-white {
+      background-color: #fdfbf7 !important;
+    }
+
+    html.theme-reading .bg-slate-50,
+    html.theme-reading .bg-slate-100 {
+      background-color: #f5eedf !important;
+    }
+
+    html.theme-reading .border-slate-200,
+    html.theme-reading .border-slate-100 {
+      border-color: #eae1d3 !important;
+    }
+
+    html.theme-reading #mobile-sidebar {
+      background-color: #fbf7ee !important;
+      border-right-color: #eae1d3 !important;
+    }
+
+    html.theme-reading #dropdown-areas-menu,
+    html.theme-reading #dropdown-pilares-menu {
+      background-color: #fdfbf7 !important;
+      border-color: #eae1d3 !important;
+      box-shadow: 0 10px 30px -4px rgba(90, 65, 30, 0.1) !important;
+    }
+
+    /* Tabela de Colaboradores e Auditoria em Modo de Leitura */
+    html.theme-reading table thead tr {
+      background-color: #f5eedf !important;
+      color: #57534e !important;
+      border-bottom-color: #eae1d3 !important;
+    }
+
+    html.theme-reading table tbody tr {
+      border-bottom-color: #eae1d3 !important;
+      color: #2b261f !important;
+    }
+
+    html.theme-reading table tbody tr:hover {
+      background-color: #f7f2e5 !important;
+    }
+
+    html.theme-reading .border-dashed {
+      border-color: #dcd1be !important;
+      background-color: rgba(245, 238, 223, 0.4) !important;
+    }
+
+    html.theme-reading #addCollabModal>div,
+    html.theme-reading #editCollabModal>div,
+    html.theme-reading #auditLogsModal>div,
+    html.theme-reading #privacyModal>div,
+    html.theme-reading #accessibilityModal>div {
+      background-color: #fdfbf7 !important;
+      border-color: #eae1d3 !important;
+    }
+
+    html.theme-reading input,
+    html.theme-reading textarea,
+    html.theme-reading select {
+      background-color: #fffdfa !important;
+      border-color: #dcd1be !important;
+      color: #2b261f !important;
+    }
+
+    /* Rodapé Uniformizado em Modo de Leitura */
+    html.theme-reading footer {
+      background-color: rgba(253, 251, 247, 0.95) !important;
+      border-top: 1px solid #eae1d3 !important;
+    }
+
+    html.theme-reading.dark footer {
+      background-color: rgba(26, 24, 21, 0.98) !important;
+      border-top: 1px solid #3b352c !important;
+    }
+
+    html.theme-reading footer p,
+    html.theme-reading footer span {
+      color: #78716c !important;
+    }
+
+    html.theme-reading.dark footer p,
+    html.theme-reading.dark footer span {
+      color: #a89a84 !important;
+    }
+
+    html.theme-reading footer button {
+      color: #44403c !important;
+    }
+
+    html.theme-reading.dark footer button {
+      color: #eae3d5 !important;
+    }
+
+    html.theme-reading footer button:hover {
+      color: #0284c7 !important;
+    }
+
+    html.theme-reading.dark .bg-white,
+    html.theme-reading.dark .bg-slate-900,
+    html.theme-reading.dark [class*="bg-[#090d16]"],
+    html.theme-reading.dark [class*="bg-[#101726]"] {
+      background-color: #221f1a !important;
+      border-color: #3b352c !important;
+    }
+
+    /* Modo de acessibilidade (legibilidade reforçada e foco elevado) */
+    html.theme-a11y body {
+      letter-spacing: 0.025em;
+      line-height: 1.65;
+    }
+
+    html.theme-a11y button:focus-visible,
+    html.theme-a11y a:focus-visible,
+    html.theme-a11y input:focus-visible,
+    html.theme-a11y select:focus-visible {
+      outline: 3px solid #0284c7 !important;
+      outline-offset: 2px !important;
+    }
+
+    /* Ergonomia tipográfica em modo escuro */
+    html.dark:not(.high-contrast) {
+      color-scheme: dark;
+    }
+
+    /* Fundo e texto base descansados para a visão (Slate-200 / #e2e8f0 em vez de branco puro) */
+    html.dark:not(.high-contrast) body {
+      color: #e2e8f0;
+    }
+
+    /* Cabeçalhos e Títulos: Pérola Suave (#f1f5f9) eliminando o choque e halo de #ffffff */
+    html.dark:not(.high-contrast) h1,
+    html.dark:not(.high-contrast) h2,
+    html.dark:not(.high-contrast) h3,
+    html.dark:not(.high-contrast) h4,
+    html.dark:not(.high-contrast) h5,
+    html.dark:not(.high-contrast) h6 {
+      color: #f1f5f9;
+      letter-spacing: -0.01em;
+    }
+
+    /* Suavização de elementos explicitamente marcados com dark:text-white para tom pérola descansado */
+    html.dark:not(.high-contrast) .dark\:text-white {
+      color: #f1f5f9 !important;
+    }
+
+    /* Parágrafos e textos descritivos: Slate-300 (#cbd5e1) com excelente conforto visual */
+    html.dark:not(.high-contrast) p {
+      color: #cbd5e1;
+    }
+
+    /* Elevação de contraste suave para textos de apoio, contadores e etiquetas secundárias */
+    html.dark:not(.high-contrast) .text-slate-400:not([class*="dark:text-"]):not(.text-amber-400):not(.text-emerald-400):not(.text-sky-400):not(.text-rose-400):not(.text-indigo-400) {
+      color: #94a3b8;
+    }
+
+    html.dark:not(.high-contrast) .text-slate-500:not([class*="dark:text-"]):not(.text-amber-500):not(.text-emerald-500):not(.text-sky-500):not(.text-rose-500) {
+      color: #94a3b8;
+    }
+
+    html.dark:not(.high-contrast) .text-slate-600:not([class*="dark:text-"]) {
+      color: #cbd5e1;
+    }
+
+    /* Classes utilitárias dark:text refinadas para consistência */
+    html.dark:not(.high-contrast) .dark\:text-slate-400 {
+      color: #94a3b8 !important;
+    }
+
+    html.dark:not(.high-contrast) .dark\:text-slate-300 {
+      color: #cbd5e1 !important;
+    }
+
+    html.dark:not(.high-contrast) .dark\:text-slate-200 {
+      color: #e2e8f0 !important;
+    }
+
+    html.dark:not(.high-contrast) .dark\:text-slate-100 {
+      color: #f1f5f9 !important;
+    }
+
+    /* Inputs, Áreas de Pesquisa e Placeholders em Modo Escuro: Nítidos e legíveis sem cansar */
+    html.dark:not(.high-contrast) input::placeholder,
+    html.dark:not(.high-contrast) textarea::placeholder {
+      color: #94a3b8 !important;
+      opacity: 0.9 !important;
+    }
+
+    html.dark:not(.high-contrast) input,
+    html.dark:not(.high-contrast) select,
+    html.dark:not(.high-contrast) textarea {
+      color: #f1f5f9;
+    }
+
+    /* Suavização de contornos e caixas de texto internas em modo escuro */
+    html.dark:not(.high-contrast) .dark\:bg-\[\#0c1220\] {
+      background-color: #11192a !important;
+      border-color: rgba(51, 65, 85, 0.7) !important;
+    }
+  </style>
+</head>
+
+<body
+  class="min-h-screen bg-slate-50 text-slate-800 dark:bg-[#090d16] dark:text-slate-100 flex flex-col antialiased selection:bg-indigo-500/30">
+
+  <!-- Mensagem para quem não tem acesso (a mesma para todos os casos) -->
+  <main id="noAccess" role="alert">
+    <div class="card">
+      <div class="icon"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></div>
+      <h1>Sem acesso a esta área</h1>
+      <p>Reveja os seus dados de acesso ou peça ajuda à equipa do projeto.</p>
+      <a href="index.html">Voltar à página de entrada</a>
+    </div>
+  </main>
+
+  <!-- Barra de navegação superior (enquadrada com o leitor e documento) -->
+  <nav id="mainAppHeader"
+    class="sticky top-0 w-full flex-shrink-0 z-[5000] bg-white/95 dark:bg-[#090d16]/95 backdrop-blur-xl border-b border-slate-200/90 dark:border-slate-800/80 shadow-xs dark:shadow-none transition-colors duration-300 select-none">
+    <div class="w-full px-2 sm:px-4 lg:px-6 h-[50px] sm:h-[58px] flex items-center justify-between flex-nowrap">
+
+      <!-- Esquerda: Mobile Menu Toggle + Emblema VFX Circular + | + TOPO -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+        <!-- Mobile Toggle (Apenas em ecrãs pequenos) -->
+        <button onclick="toggleMobileMenu(true)"
+          class="md:hidden p-1.5 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors outline-none cursor-pointer"
+          title="Menu Principal">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+
+        <!-- Botão Emblema VFX Circular -->
+        <button onclick="showLandingPage()" class="flex items-center group outline-none cursor-pointer flex-shrink-0"
+          title="Início / Apresentação (Plano Estratégico)">
+          <div
+            class="w-7 h-7 sm:w-8 sm:h-8 rounded-full shadow-[0_0_10px_rgba(220,38,38,0.2)] group-hover:shadow-[0_0_15px_rgba(220,38,38,0.5)] transition-all bg-[#aa182c] p-0.5 flex items-center justify-center">
+            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full" aria-hidden="true">
+              <path d="M 40 110 C 60 55, 140 55, 160 110" fill="none" stroke="#ffffff" stroke-width="5"
+                stroke-linecap="round" />
+              <path d="M 35 115 C 50 45, 150 45, 165 115" fill="none" stroke="#ffffff" stroke-width="2"
+                stroke-linecap="round" opacity="0.8" />
+              <rect x="65" y="75" width="6" height="40" fill="#ffffff" transform="skewX(-5)" />
+              <rect x="85" y="65" width="6" height="50" fill="#ffffff" transform="skewX(-2)" />
+              <rect x="105" y="65" width="6" height="50" fill="#ffffff" transform="skewX(2)" />
+              <rect x="125" y="75" width="6" height="40" fill="#ffffff" transform="skewX(5)" />
+              <text x="100" y="155" font-family="'Inter', Arial, sans-serif" font-weight="900" font-size="56"
+                fill="#ffffff" text-anchor="middle" letter-spacing="-1.5">vfx</text>
+            </svg>
+          </div>
+        </button>
+
+        <!-- Divisor vertical -->
+        <div class="w-px h-5 bg-slate-300 dark:bg-slate-800 mx-1.5 lg:mx-2.5"></div>
+
+        <!-- Botão Topo -->
+        <button onclick="scrollToTop()"
+          class="p-1 sm:px-2 text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white rounded-lg text-[10px] sm:text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition-colors outline-none cursor-pointer"
+          title="Voltar ao Topo">
+          <i data-lucide="arrow-up" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+          <span>TOPO</span>
+        </button>
+      </div>
+
+      <!-- Centro: Navegação Desktop (Painel, Áreas, Instalações, Pilares, Documentos, Área de Gestor) -->
+      <div class="hidden md:flex items-center gap-1 lg:gap-2 justify-center flex-grow">
+        <!-- Divisor vertical antes do Painel -->
+        <div class="w-px h-5 bg-slate-300 dark:bg-slate-800 mx-1.5 lg:mx-2.5"></div>
+
+        <!-- Painel -->
+        <a href="estrategia.html#painel" id="header-tab-dashboard"
+          class="header-action-btn flex-shrink-0 p-2 sm:px-3 sm:py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 transition-colors outline-none text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer"
+          title="Ir para o Painel Estratégico (estrategia.html)">
+          <i data-lucide="layout-grid" class="w-4 h-4 header-action-icon opacity-75"></i>
+          <span>Painel</span>
+        </a>
+
+        <!-- Divisor vertical entre Painel e Áreas -->
+        <div class="w-px h-5 bg-slate-300 dark:bg-slate-800 mx-1.5 lg:mx-2.5"></div>
+
+        <!-- Dropdown Áreas (Sem informação 'Sem dados') -->
+        <div class="relative group flex-shrink-0" id="areas-dropdown-container">
+          <button id="header-tab-areas-main" type="button" onclick="toggleDropdown(event, 'areas')"
+            class="header-action-btn p-2 sm:px-3 sm:py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-400 transition-colors outline-none cursor-pointer"
+            title="Módulo de Áreas Setoriais (Em estruturação)">
+            <i data-lucide="layers" class="w-4 h-4 header-action-icon opacity-60"></i>
+            <span>Áreas</span>
+            <i data-lucide="chevron-down" id="areas-chevron"
+              class="w-3 h-3 ml-0.5 opacity-50 transition-transform group-hover:rotate-180 header-action-icon"></i>
+          </button>
+
+          <!-- Menu Dropdown Áreas com nomes mantidos e visual limpo -->
+          <div id="dropdown-areas-menu"
+            class="absolute top-full left-1/2 -translate-x-1/2 mt-1 w-56 rounded-2xl shadow-2xl bg-white dark:bg-[#151f32] border border-slate-200 dark:border-slate-700/80 hidden group-hover:flex flex-col p-1.5 z-[9999] transition-all duration-200 animate-scale-up before:content-[''] before:absolute before:-top-3 before:left-0 before:right-0 before:h-3">
+            <button type="button"
+              onclick="showToast('Área Associativo: dados em estruturação.', 'info'); closeAllDropdowns();"
+              class="dropdown-item flex items-center justify-between w-full text-left px-3 py-2 text-xs font-semibold rounded-xl hover:bg-slate-100 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 transition-colors outline-none cursor-pointer">
+              <div class="flex items-center gap-2.5">
+                <i data-lucide="users" class="w-4 h-4 text-slate-400 dark:text-slate-500 flex-shrink-0"></i>
+                <div>
+                  <p class="font-bold text-xs text-slate-700 dark:text-slate-300">Associativo</p>
+                  <p class="text-[10px] text-slate-400 font-normal">Clubes &amp; Associações</p>
+                </div>
+              </div>
+            </button>
+            <button type="button"
+              onclick="showToast('Área Desporto: dados em estruturação.', 'info'); closeAllDropdowns();"
+              class="dropdown-item flex items-center justify-between w-full text-left px-3 py-2 text-xs font-semibold rounded-xl hover:bg-slate-100 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 transition-colors outline-none cursor-pointer">
+              <div class="flex items-center gap-2.5">
+                <i data-lucide="activity" class="w-4 h-4 text-slate-400 dark:text-slate-500 flex-shrink-0"></i>
+                <div>
+                  <p class="font-bold text-xs text-slate-700 dark:text-slate-300">Desporto</p>
+                  <p class="text-[10px] text-slate-400 font-normal">Atividades &amp; Prática</p>
+                </div>
+              </div>
+            </button>
+            <button type="button"
+              onclick="showToast('Área Saúde: dados em estruturação.', 'info'); closeAllDropdowns();"
+              class="dropdown-item flex items-center justify-between w-full text-left px-3 py-2 text-xs font-semibold rounded-xl hover:bg-slate-100 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 transition-colors outline-none cursor-pointer">
+              <div class="flex items-center gap-2.5">
+                <i data-lucide="heart" class="w-4 h-4 text-slate-400 dark:text-slate-500 flex-shrink-0"></i>
+                <div>
+                  <p class="font-bold text-xs text-slate-700 dark:text-slate-300">Saúde</p>
+                  <p class="text-[10px] text-slate-400 font-normal">Bem-estar Municipal</p>
+                </div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Instalações -->
+        <button id="header-tab-instalacoes" onclick="showToast('Instalações: dados em estruturação.', 'info')"
+          class="header-action-btn flex-shrink-0 p-2 sm:px-3 sm:py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 transition-colors outline-none text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-400 cursor-pointer"
+          title="Instalações Desportivas (Dados em estruturação)">
+          <i data-lucide="map-pin" class="w-4 h-4 header-action-icon opacity-60"></i>
+          <span>Instalações</span>
+        </button>
+
+        <!-- Dropdown Pilares -->
+        <div class="relative group flex-shrink-0" id="analise-dropdown-container">
+          <button id="header-tab-analise-main" type="button" onclick="toggleDropdown(event, 'analise')"
+            class="header-action-btn p-2 sm:px-3 sm:py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-400 transition-colors outline-none cursor-pointer"
+            title="Pilares Estratégicos (Dados em estruturação)">
+            <i data-lucide="pie-chart" class="w-4 h-4 header-action-icon opacity-60"></i>
+            <span>Pilares</span>
+            <i data-lucide="chevron-down" id="analise-chevron"
+              class="w-3 h-3 ml-0.5 opacity-50 transition-transform group-hover:rotate-180 header-action-icon"></i>
+          </button>
+
+          <!-- Menu Dropdown Pilares -->
+          <div id="dropdown-analise-menu"
+            class="absolute top-full left-1/2 -translate-x-1/2 mt-1 w-56 rounded-2xl shadow-2xl bg-white dark:bg-[#151f32] border border-slate-200 dark:border-slate-700/80 hidden group-hover:flex flex-col p-1.5 z-[9999] transition-all duration-200 animate-scale-up before:content-[''] before:absolute before:-top-3 before:left-0 before:right-0 before:h-3">
+            <button type="button"
+              onclick="showToast('Pilar Eventos: dados em estruturação.', 'info'); closeAllDropdowns();"
+              class="dropdown-item flex items-center justify-between w-full text-left px-3 py-2 text-xs font-semibold rounded-xl hover:bg-slate-100 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 transition-colors outline-none cursor-pointer">
+              <div class="flex items-center gap-2.5">
+                <i data-lucide="calendar-days" class="w-4 h-4 text-slate-400 dark:text-slate-500 flex-shrink-0"></i>
+                <div>
+                  <p class="font-bold text-xs text-slate-700 dark:text-slate-300">Eventos</p>
+                  <p class="text-[10px] text-slate-400 font-normal">Calendário Desportivo</p>
+                </div>
+              </div>
+            </button>
+            <button type="button"
+              onclick="showToast('Pilar Praticantes: dados em estruturação.', 'info'); closeAllDropdowns();"
+              class="dropdown-item flex items-center justify-between w-full text-left px-3 py-2 text-xs font-semibold rounded-xl hover:bg-slate-100 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 transition-colors outline-none cursor-pointer">
+              <div class="flex items-center gap-2.5">
+                <i data-lucide="users" class="w-4 h-4 text-slate-400 dark:text-slate-500 flex-shrink-0"></i>
+                <div>
+                  <p class="font-bold text-xs text-slate-700 dark:text-slate-300">Praticantes</p>
+                  <p class="text-[10px] text-slate-400 font-normal">Atletas Federados</p>
+                </div>
+              </div>
+            </button>
+            <button type="button"
+              onclick="showToast('Pilar Treinadores: dados em estruturação.', 'info'); closeAllDropdowns();"
+              class="dropdown-item flex items-center justify-between w-full text-left px-3 py-2 text-xs font-semibold rounded-xl hover:bg-slate-100 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 transition-colors outline-none cursor-pointer">
+              <div class="flex items-center gap-2.5">
+                <i data-lucide="award" class="w-4 h-4 text-slate-400 dark:text-slate-500 flex-shrink-0"></i>
+                <div>
+                  <p class="font-bold text-xs text-slate-700 dark:text-slate-300">Treinadores</p>
+                  <p class="text-[10px] text-slate-400 font-normal">Corpo Técnico</p>
+                </div>
+              </div>
+            </button>
+            <button type="button"
+              onclick="showToast('Pilar Finanças: dados em estruturação.', 'info'); closeAllDropdowns();"
+              class="dropdown-item flex items-center justify-between w-full text-left px-3 py-2 text-xs font-semibold rounded-xl hover:bg-slate-100 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 transition-colors outline-none cursor-pointer">
+              <div class="flex items-center gap-2.5">
+                <i data-lucide="euro" class="w-4 h-4 text-slate-400 dark:text-slate-500 flex-shrink-0"></i>
+                <div>
+                  <p class="font-bold text-xs text-slate-700 dark:text-slate-300">Finanças</p>
+                  <p class="text-[10px] text-slate-400 font-normal">Apoios &amp; Subsídios</p>
+                </div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Divisor vertical antes de Documentos -->
+        <div class="w-px h-5 bg-slate-300 dark:bg-slate-800 mx-1.5 lg:mx-2.5"></div>
+
+        <!-- Documentos (volta à página de leitura) -->
+        <a href="index.html#documents" id="header-tab-documents"
+          class="header-action-btn flex-shrink-0 p-2 sm:px-3 sm:py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 transition-colors outline-none text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer"
+          title="Voltar à Central de Documentos">
+          <i data-lucide="files" class="w-4 h-4 header-action-icon opacity-75"></i>
+          <span>Documentos</span>
+        </a>
+      </div>
+
+      <!-- Direita: Identificador Gestor + Alternância de Cor (Lua/Sol) + Roda Dentada (Definições) + Avatar 'A' -->
+      <div class="flex items-center flex-shrink-0 gap-1.5 sm:gap-2.5">
+        <!-- Identificador Visual: Área de Gestor (Apenas Indicativo Visual - Não Clicável) -->
+        <div id="headerGestorBadge"
+          class="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-300/80 dark:border-emerald-700/80 select-none shadow-2xs cursor-default"
+          title="Área de Gestão">
+          <i data-lucide="shield-check" class="w-4 h-4 sm:w-4.5 sm:h-4.5"></i>
+        </div>
+
+        <!-- Alternância de Cor / Tema: Switch 3 Opções (1. Sol - Claro, 2. Lua - Escuro, 3. Livro - Leitura) -->
+        <div id="themeToggleSegmented"
+          class="relative flex items-center justify-between w-[92px] h-[32px] p-[2.5px] rounded-full transition-all duration-300 ease-in-out select-none border border-slate-300/90 dark:border-slate-700/80 bg-slate-200/90 dark:bg-[#202738] shadow-2xs"
+          role="group" aria-label="Opções de Tema: Claro, Escuro e Leitura">
+
+          <!-- Círculo Deslizante Indicador (Thumb) -->
+          <span id="theme-toggle-thumb"
+            class="absolute top-[2px] left-[2.5px] w-[27px] h-[27px] rounded-full transition-all duration-300 ease-in-out shadow-xs bg-white dark:bg-[#101726] border border-slate-200 dark:border-slate-700/80 pointer-events-none"></span>
+
+          <!-- Ícone Sol (Modo Claro) -->
+          <button type="button" onclick="setThemeMode('light')" id="theme-btn-light"
+            class="relative z-10 w-[28px] h-[27px] rounded-full flex items-center justify-center transition-all duration-200 cursor-pointer outline-none touch-manipulation group"
+            title="1. Sol - Modo Claro" aria-label="1. Sol - Modo Claro">
+            <i data-lucide="sun" id="icon-sun"
+              class="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 group-hover:text-amber-500 transition-colors duration-200"></i>
+          </button>
+
+          <!-- Ícone Lua (Modo Escuro) -->
+          <button type="button" onclick="setThemeMode('dark')" id="theme-btn-dark"
+            class="relative z-10 w-[28px] h-[27px] rounded-full flex items-center justify-center transition-all duration-200 cursor-pointer outline-none touch-manipulation group"
+            title="2. Lua - Modo Escuro" aria-label="2. Lua - Modo Escuro">
+            <i data-lucide="moon" id="icon-moon"
+              class="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 group-hover:text-sky-400 transition-colors duration-200"></i>
+          </button>
+
+          <!-- Ícone Livro (Modo Leitura) -->
+          <button type="button" onclick="setThemeMode('reading')" id="theme-btn-reading"
+            class="relative z-10 w-[28px] h-[27px] rounded-full flex items-center justify-center transition-all duration-200 cursor-pointer outline-none touch-manipulation group"
+            title="3. Livro - Modo Leitura" aria-label="3. Livro - Modo Leitura">
+            <i data-lucide="book-open" id="icon-book"
+              class="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 group-hover:text-amber-600 transition-colors duration-200"></i>
+          </button>
+        </div>
+
+        <!-- Botão Definições da Plataforma (Roda Dentada) & Dropdown Moderno -->
+        <div class="relative" id="headerSettingsDropdownWrapper">
+          <button type="button" id="btnHeaderSettings" onclick="toggleConfigDropdown(event)"
+            class="p-1.5 sm:p-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 rounded-lg transition cursor-pointer"
+            title="Definições Rápidas (Aparência e Acessibilidade)" aria-label="Definições Rápidas">
+            <i data-lucide="settings" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+          </button>
+
+          <!-- Menu Suspenso de Definições Rápidas -->
+          <div id="settingsDropdownCard"
+            class="hidden absolute right-0 top-full mt-2 w-64 sm:w-68 bg-white dark:bg-[#182030] text-slate-800 dark:text-slate-200 rounded-2xl shadow-xl border border-slate-200/90 dark:border-slate-700/70 p-4 z-[9999] select-none animate-scale-up">
+
+            <!-- Cabeçalho: Título "Definições" e Botão Fechar -->
+            <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100 dark:border-slate-800/80">
+              <span class="text-sm font-bold text-slate-800 dark:text-slate-100 tracking-tight">Definições</span>
+              <button type="button" onclick="closeConfigDropdown()"
+                class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5 rounded-lg transition cursor-pointer"
+                title="Fechar" aria-label="Fechar Definições">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <!-- Secção "TEMA" (Auto, Acessibilidade) - Modo Leitura integrado na barra de cabeçalho -->
+            <div class="mb-3.5">
+              <span
+                class="block text-[11px] font-bold text-slate-400 dark:text-slate-500 mb-2 uppercase tracking-wider">TEMA</span>
+              <div class="grid grid-cols-2 gap-2">
+
+                <!-- Automático -->
+                <button type="button" onclick="setThemeMode('auto')" id="ddThemeAuto"
+                  class="group flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl border border-slate-200/80 dark:border-slate-700/60 bg-slate-50/60 hover:bg-slate-100 dark:bg-slate-800/40 dark:hover:bg-slate-800/80 transition cursor-pointer active:scale-95 shadow-2xs"
+                  title="Modo Automático (Adapta ao Sistema)">
+                  <div class="w-7 h-7 flex items-center justify-center text-emerald-500">
+                    <i data-lucide="monitor" class="w-5 h-5 stroke-[2]"></i>
+                  </div>
+                  <span class="text-xs font-semibold text-slate-700 dark:text-slate-200 mt-1">Auto</span>
+                </button>
+
+                <!-- Acessibilidade -->
+                <button type="button" onclick="setThemeMode('a11y')" id="ddThemeA11y"
+                  class="group flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl border border-slate-200/80 dark:border-slate-700/60 bg-slate-50/60 hover:bg-slate-100 dark:bg-slate-800/40 dark:hover:bg-slate-800/80 transition cursor-pointer active:scale-95 shadow-2xs"
+                  title="Modo de Acessibilidade (Navegação Aumentada e Legibilidade Reforçada)"
+                  aria-label="Modo de Acessibilidade">
+                  <div class="w-7 h-7 flex items-center justify-center text-[#0284c7] dark:text-[#38bdf8]">
+                    <i class="fa-solid fa-wheelchair-move text-[22px]"></i>
+                  </div>
+                </button>
+
+              </div>
+            </div>
+
+            <!-- Secção "TAMANHO DA LETRA" -->
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-800/80 mb-3.5">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">TAMANHO
+                  DA LETRA</span>
+                <span id="ddFontScaleLabel" class="text-xs font-bold text-slate-600 dark:text-slate-300">100%</span>
+              </div>
+              <div
+                class="flex items-center justify-center max-w-[200px] mx-auto rounded-full border border-slate-200/90 dark:border-slate-700/80 bg-white dark:bg-slate-800/70 p-0.5 shadow-2xs">
+                <!-- Botão A- -->
+                <button type="button" onclick="stepFontScale(-1)" id="ddBtnFontMinus"
+                  class="flex-1 py-1 px-4 text-center rounded-full text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-700 font-bold text-xs transition cursor-pointer active:scale-95 flex items-center justify-center"
+                  title="Diminuir tamanho da letra">
+                  A-
+                </button>
+                <div class="w-[1px] h-3.5 bg-slate-200 dark:bg-slate-700"></div>
+                <!-- Botão A+ -->
+                <button type="button" onclick="stepFontScale(1)" id="ddBtnFontPlus"
+                  class="flex-1 py-1 px-4 text-center rounded-full text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-700 font-bold text-xs transition cursor-pointer active:scale-95 flex items-center justify-center"
+                  title="Aumentar tamanho da letra">
+                  A+
+                </button>
+              </div>
+            </div>
+
+            <!-- Secção "Alto Contraste" -->
+            <div class="pt-2 pb-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between">
+              <span class="text-sm font-semibold text-slate-700 dark:text-slate-200">Alto Contraste</span>
+              <button type="button" onclick="toggleHighContrast()" id="ddHighContrastSwitch" role="switch"
+                aria-checked="false"
+                class="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none bg-slate-300 dark:bg-slate-600">
+                <span id="ddHighContrastThumb"
+                  class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out translate-x-0"></span>
+              </button>
+            </div>
+
+            <!-- Secção "Repor Padrão" -->
+            <div class="py-2.5 border-t border-slate-100 dark:border-slate-800/80">
+              <button type="button" onclick="resetAccessibilityDefaults()"
+                class="text-xs font-semibold text-slate-400 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 transition cursor-pointer">
+                Repor Padrão
+              </button>
+            </div>
+
+
+          </div>
+        </div>
+
+        <!-- Controlo de Sessão Microsoft: Avatar com Letra 'A' / 'G' -->
+        <div class="relative" id="msAuthHeaderWrapper">
+          <button type="button" id="btnHeaderSignIn" onclick="window.location.href='index.html'"
+            class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#1e293b] hover:bg-[#334155] border border-slate-300 dark:border-slate-700 text-white font-bold text-xs flex items-center justify-center transition cursor-pointer hover:ring-2 hover:ring-sky-500 shadow-xs"
+            title="Entrar com o código pessoal">
+            <span>A</span>
+          </button>
+
+          <!-- Avatar e Card de Sessão Microsoft (Quando autenticado) -->
+          <div id="headerUserSessionContainer" class="hidden relative">
+            <button type="button" id="btnUserAvatar" onclick="toggleMsAccountFlyout()"
+              class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#1e293b] hover:bg-[#334155] border border-slate-300 dark:border-slate-700 text-white font-bold text-xs flex items-center justify-center transition cursor-pointer hover:ring-2 hover:ring-sky-500 shadow-xs"
+              title="Ver a sessão e sair">
+              <span id="headerAvatarText">G</span>
+            </button>
+
+            <!-- Card / Popover da Conta Microsoft -->
+            <div id="msAccountFlyout"
+              class="hidden absolute right-0 top-full mt-2 w-80 sm:w-[350px] bg-white dark:bg-[#182234] text-slate-900 dark:text-white rounded-xl shadow-2xl border border-slate-200 dark:border-slate-700 z-[9999] p-4 animate-scale-up select-none">
+
+              <!-- Topo do Card -->
+              <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+                <div class="flex items-center">
+                  <img src="assets/Logo(2026)CM.png" alt="Câmara Municipal"
+                    class="h-7 sm:h-8 w-auto object-contain flex-shrink-0 dark:hidden">
+                  <img src="assets/Logo(2026)CM_dark.png" alt="Câmara Municipal"
+                    class="h-7 sm:h-8 w-auto object-contain flex-shrink-0 hidden dark:block">
+                </div>
+
+                <button type="button" onclick="logoutCurrentUser(); toggleMsAccountFlyout(false);"
+                  class="text-xs text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:underline cursor-pointer transition font-medium">
+                  Terminar sessão
+                </button>
+              </div>
+
+              <!-- Meio do Card: Avatar + Informação do Utilizador -->
+              <div class="flex items-start gap-3.5 pt-4 pb-1">
+                <div class="relative flex-shrink-0">
+                  <div
+                    class="w-16 h-16 rounded-full p-0.5 bg-white dark:bg-slate-800 border-2 border-slate-300 dark:border-slate-600 shadow-sm flex items-center justify-center">
+                    <div
+                      class="w-full h-full rounded-full border-2 border-slate-900 dark:border-white p-0.5 flex items-center justify-center">
+                      <div id="msFlyoutAvatarCircle"
+                        class="w-full h-full rounded-full bg-slate-200 dark:bg-slate-600 flex items-center justify-center font-bold text-xl text-slate-800 dark:text-slate-100 uppercase tracking-tight">
+                        GP
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Detalhes da Conta -->
+                <div class="flex-1 min-w-0 text-left pt-0.5">
+                  <p id="msFlyoutUserName"
+                    class="text-sm font-bold text-slate-900 dark:text-white truncate leading-tight">
+                    —
+                  </p>
+                  <p id="msFlyoutUserEmail" class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                    Acesso por código pessoal
+                  </p>
+                  <p id="msFlyoutUserRole"
+                    class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate mt-1.5">
+                    Gestor
+                  </p>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </nav>
+
+  <!-- Banner de estado de ligação à rede / modo offline -->
+  <div id="offlineIndicatorBanner"
+    class="hidden bg-amber-500 text-slate-950 font-bold text-[11px] sm:text-xs py-1.5 px-3 sm:px-6 text-center flex items-center justify-center gap-2 shadow-sm z-[9000] select-none transition-all duration-300">
+    <i class="fa-solid fa-wifi-slash text-xs"></i>
+    <span>Sem ligação à internet. Os dados do painel só voltam a ser lidos
+      quando a ligação regressar.</span>
+  </div>
+
+  <!-- Menu mobile lateral -->
+  <div id="mobile-sidebar-backdrop"
+    class="md:hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[6000] hidden opacity-0 transition-opacity duration-300"
+    onclick="toggleMobileMenu(false)"></div>
+  <div id="mobile-sidebar"
+    class="md:hidden fixed top-0 left-0 w-[260px] h-[100dvh] max-h-screen bg-white dark:bg-[#090d16] border-r border-slate-200 dark:border-slate-800 z-[6001] transform -translate-x-full transition-transform duration-300 flex flex-col overflow-hidden shadow-2xl pt-safe select-none">
+    <div class="flex items-center justify-between p-4 border-b border-slate-100 dark:border-slate-800/60 shrink-0">
+      <span class="font-black text-slate-800 dark:text-white uppercase tracking-wider text-sm flex items-center gap-2">
+        <i data-lucide="menu" class="w-4 h-4 text-rose-600"></i> Navegação
+      </span>
+      <button onclick="toggleMobileMenu(false)"
+        class="p-1.5 text-slate-500 hover:text-slate-800 dark:hover:text-white bg-slate-100 dark:bg-slate-800 rounded-full transition-colors outline-none cursor-pointer">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+    <div class="flex-1 min-h-0 overflow-y-auto p-3 space-y-1.5 pb-24">
+      <a href="estrategia.html#painel" onclick="toggleMobileMenu(false);"
+        class="flex items-center gap-3 w-full p-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none">
+        <i data-lucide="layout-grid" class="w-5 h-5 opacity-70"></i> Painel Estratégico
+      </a>
+      <a href="index.html#documents" id="mobile-tab-documents" onclick="toggleMobileMenu(false);"
+        class="flex items-center gap-3 w-full p-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none">
+        <i data-lucide="files" class="w-5 h-5 opacity-70"></i> Documentos
+      </a>
+      <button onclick="showToast('Instalações: dados em estruturação.', 'info'); toggleMobileMenu(false);"
+        class="flex items-center gap-3 w-full p-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none">
+        <i data-lucide="map-pin" class="w-5 h-5 opacity-70"></i> Instalações
+      </button>
+      <div class="pt-4 pb-2 px-3 text-[10px] font-black uppercase tracking-widest text-slate-400">PILARES</div>
+      <button onclick="showToast('Pilar Eventos: dados em estruturação.', 'info'); toggleMobileMenu(false);"
+        class="flex items-center gap-3 w-full p-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none">
+        <i data-lucide="calendar-days" class="w-5 h-5 opacity-70"></i> Eventos
+      </button>
+      <button onclick="showToast('Pilar Praticantes: dados em estruturação.', 'info'); toggleMobileMenu(false);"
+        class="flex items-center gap-3 w-full p-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none">
+        <i data-lucide="users" class="w-5 h-5 opacity-70"></i> Praticantes
+      </button>
+      <button onclick="showToast('Pilar Treinadores: dados em estruturação.', 'info'); toggleMobileMenu(false);"
+        class="flex items-center gap-3 w-full p-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none">
+        <i data-lucide="award" class="w-5 h-5 opacity-70"></i> Treinadores
+      </button>
+      <button onclick="showToast('Pilar Finanças: dados em estruturação.', 'info'); toggleMobileMenu(false);"
+        class="flex items-center gap-3 w-full p-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none">
+        <i data-lucide="euro" class="w-5 h-5 opacity-70"></i> Finanças
+      </button>
+      <div class="pt-4 pb-2 px-3 text-[10px] font-black uppercase tracking-widest text-slate-400">ÁREAS SETORIAIS</div>
+      <button onclick="showToast('Área Associativo: dados em estruturação.', 'info'); toggleMobileMenu(false);"
+        class="flex items-center gap-3 w-full p-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none">
+        <i data-lucide="users" class="w-5 h-5 opacity-70"></i> Associativo
+      </button>
+      <button onclick="showToast('Área Desporto: dados em estruturação.', 'info'); toggleMobileMenu(false);"
+        class="flex items-center gap-3 w-full p-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none">
+        <i data-lucide="activity" class="w-5 h-5 opacity-70"></i> Desporto
+      </button>
+      <button onclick="showToast('Área Saúde: dados em estruturação.', 'info'); toggleMobileMenu(false);"
+        class="flex items-center gap-3 w-full p-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none">
+        <i data-lucide="heart" class="w-5 h-5 opacity-70"></i> Saúde
+      </button>
+    </div>
+  </div>
+
+
+
+  <!-- Modal de definições da plataforma -->
+  <div id="configModal"
+    class="fixed inset-0 z-[7000] bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4 select-none">
+    <div
+      class="bg-white dark:bg-[#151f32] rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 animate-scale-up flex flex-col max-h-[90vh]">
+
+      <!-- Cabeçalho -->
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800 flex-shrink-0">
+        <div class="flex items-center gap-3">
+          <div
+            class="w-9 h-9 rounded-xl bg-indigo-500/10 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+            <i data-lucide="settings" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-slate-900 dark:text-white text-base">Definições da Plataforma</h3>
+            <p class="text-[11px] text-slate-400">Preferências visuais e acessibilidade</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeConfigModal()"
+          class="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1 rounded-lg transition cursor-pointer"
+          aria-label="Fechar Definições">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Conteúdo com Scroll -->
+      <div class="py-4 space-y-5 overflow-y-auto pr-1">
+
+        <!-- Aparência e acessibilidade -->
+        <div class="space-y-4">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+            <div class="flex items-center gap-2">
+              <span
+                class="w-6 h-6 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-bold text-xs flex items-center justify-center">1</span>
+              <h4 class="font-bold text-slate-900 dark:text-white text-sm">Aparência e Acessibilidade</h4>
+            </div>
+            <span class="text-[10px] text-slate-400 font-medium">Personalização da leitura</span>
+          </div>
+
+          <!-- Temas (Claro, Escuro ou Automático do Sistema) -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                <i data-lucide="palette" class="w-3.5 h-3.5 text-indigo-500"></i>
+                <span>Tema da Interface</span>
+              </label>
+              <span id="themeCurrentLabel"
+                class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">Automático</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5">
+              <!-- Opção Claro -->
+              <button type="button" onclick="setThemeMode('light')" id="themeOptionLight"
+                class="theme-card relative p-3 rounded-xl border text-left transition-all duration-200 cursor-pointer flex flex-col justify-between h-22 group">
+                <div class="flex items-center justify-between w-full">
+                  <div class="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-500 flex items-center justify-center">
+                    <i data-lucide="sun" class="w-4 h-4"></i>
+                  </div>
+                  <span
+                    class="theme-check hidden w-4 h-4 rounded-full bg-indigo-600 text-white items-center justify-center text-[10px]">
+                    <i data-lucide="check" class="w-3 h-3"></i>
+                  </span>
+                </div>
+                <div>
+                  <p class="text-xs font-bold text-slate-800 dark:text-white">Claro</p>
+                  <p class="text-[10px] text-slate-500 dark:text-slate-400">Luminoso</p>
+                </div>
+              </button>
+
+              <!-- Opção Escuro -->
+              <button type="button" onclick="setThemeMode('dark')" id="themeOptionDark"
+                class="theme-card relative p-3 rounded-xl border text-left transition-all duration-200 cursor-pointer flex flex-col justify-between h-22 group">
+                <div class="flex items-center justify-between w-full">
+                  <div class="w-7 h-7 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center">
+                    <i data-lucide="moon" class="w-4 h-4"></i>
+                  </div>
+                  <span
+                    class="theme-check hidden w-4 h-4 rounded-full bg-indigo-600 text-white items-center justify-center text-[10px]">
+                    <i data-lucide="check" class="w-3 h-3"></i>
+                  </span>
+                </div>
+                <div>
+                  <p class="text-xs font-bold text-slate-800 dark:text-white">Escuro</p>
+                  <p class="text-[10px] text-slate-500 dark:text-slate-400">Conforto visual</p>
+                </div>
+              </button>
+
+              <!-- Opção Automático do Sistema -->
+              <button type="button" onclick="setThemeMode('auto')" id="themeOptionAuto"
+                class="theme-card relative p-3 rounded-xl border text-left transition-all duration-200 cursor-pointer flex flex-col justify-between h-22 group">
+                <div class="flex items-center justify-between w-full">
+                  <div class="w-7 h-7 rounded-lg bg-teal-500/15 text-teal-500 flex items-center justify-center">
+                    <i data-lucide="monitor" class="w-4 h-4"></i>
+                  </div>
+                  <span
+                    class="theme-check hidden w-4 h-4 rounded-full bg-indigo-600 text-white items-center justify-center text-[10px]">
+                    <i data-lucide="check" class="w-3 h-3"></i>
+                  </span>
+                </div>
+                <div>
+                  <p class="text-xs font-bold text-slate-800 dark:text-white">Automático</p>
+                  <p class="text-[10px] text-slate-500 dark:text-slate-400">Do sistema</p>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Ajustar o Tamanho da Letra -->
+          <div
+            class="space-y-2.5 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                <i data-lucide="type" class="w-3.5 h-3.5 text-indigo-500"></i>
+                <span>Tamanho da Letra</span>
+              </label>
+              <span id="fontScaleDisplayBadge"
+                class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+                100% (Padrão)
+              </span>
+            </div>
+
+            <!-- Botões Rápidos de Escala -->
+            <div class="grid grid-cols-4 gap-2">
+              <button type="button" onclick="setFontScale('90')" id="btnFontScale90"
+                class="font-scale-btn py-2 px-1 text-center rounded-lg border text-xs font-medium transition cursor-pointer">
+                <span class="block text-[11px] font-bold">90%</span>
+                <span class="text-[9px] text-slate-400 block">Pequeno</span>
+              </button>
+              <button type="button" onclick="setFontScale('100')" id="btnFontScale100"
+                class="font-scale-btn py-2 px-1 text-center rounded-lg border text-xs font-medium transition cursor-pointer">
+                <span class="block text-[11px] font-bold">100%</span>
+                <span class="text-[9px] text-slate-400 block">Padrão</span>
+              </button>
+              <button type="button" onclick="setFontScale('115')" id="btnFontScale115"
+                class="font-scale-btn py-2 px-1 text-center rounded-lg border text-xs font-medium transition cursor-pointer">
+                <span class="block text-[11px] font-bold">115%</span>
+                <span class="text-[9px] text-slate-400 block">Grande</span>
+              </button>
+              <button type="button" onclick="setFontScale('125')" id="btnFontScale125"
+                class="font-scale-btn py-2 px-1 text-center rounded-lg border text-xs font-medium transition cursor-pointer">
+                <span class="block text-[11px] font-bold">125%</span>
+                <span class="text-[9px] text-slate-400 block">Muito Grande</span>
+              </button>
+            </div>
+
+            <!-- Ajuste Fino e Amostra -->
+            <div class="flex items-center justify-between gap-3 pt-1">
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="stepFontScale(-1)" id="btnFontMinus"
+                  class="w-7 h-7 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center font-bold text-xs transition cursor-pointer"
+                  title="Diminuir letra">
+                  A-
+                </button>
+                <button type="button" onclick="setFontScale('100')"
+                  class="px-2 h-7 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center text-[10px] font-semibold transition cursor-pointer"
+                  title="Redefinir tamanho para 100%">
+                  Normal
+                </button>
+                <button type="button" onclick="stepFontScale(1)" id="btnFontPlus"
+                  class="w-7 h-7 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center font-bold text-xs transition cursor-pointer"
+                  title="Aumentar letra">
+                  A+
+                </button>
+              </div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 italic truncate flex-1 text-right pl-2">
+                Texto de exemplo para leitura
+              </p>
+            </div>
+          </div>
+
+          <!-- Configurações de Alto Contraste -->
+          <div
+            class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-2">
+                <i data-lucide="contrast" class="w-3.5 h-3.5 text-indigo-500"></i>
+                <label for="highContrastSwitch"
+                  class="text-xs font-bold text-slate-800 dark:text-slate-200 cursor-pointer">
+                  Alto Contraste
+                </label>
+                <span id="highContrastBadge"
+                  class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
+                  Desativado
+                </span>
+              </div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                Aumenta o contraste e reforça contornos para facilitar a leitura.
+              </p>
+            </div>
+
+            <!-- Switch Toggle -->
+            <button type="button" onclick="toggleHighContrast()" id="highContrastSwitch" role="switch"
+              aria-checked="false"
+              class="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none bg-slate-300 dark:bg-slate-700">
+              <span id="highContrastThumb"
+                class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out translate-x-0"></span>
+            </button>
+          </div>
+        </div>
+
+
+      </div>
+
+      <!-- Rodapé do Modal -->
+      <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between flex-shrink-0">
+        <button type="button" onclick="resetAccessibilityDefaults()"
+          class="px-3 py-1.5 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+          Repor Predefinições
+        </button>
+        <button type="button" onclick="closeConfigModal()"
+          class="px-5 py-2 rounded-xl bg-slate-900 dark:bg-slate-700 text-white font-semibold text-xs hover:bg-slate-800 dark:hover:bg-slate-600 transition cursor-pointer">
+          Concluído
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Conteúdo principal -->
+  <main class="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 w-full theme-transition">
+
+    <!-- Área de visão geral de desempenho e leitura da equipa -->
+    <div id="dashboardView" class="w-full space-y-6 hidden animate-fade-in">
+
+      <!-- Banner de boas-vindas / resumo executivo -->
+      <div
+        class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-white via-slate-50/90 to-indigo-50/40 dark:from-[#0d1627] dark:via-[#131f38] dark:to-[#0a0f1d] text-slate-800 dark:text-white p-6 sm:p-8 shadow-sm dark:shadow-2xl border border-slate-200/90 dark:border-slate-800/90 dashboard-card-smooth">
+        <div
+          class="absolute -right-10 -bottom-10 w-72 h-72 bg-emerald-500/10 dark:bg-emerald-500/10 rounded-full blur-3xl pointer-events-none">
+        </div>
+        <div
+          class="absolute right-40 top-0 w-64 h-64 bg-indigo-500/10 dark:bg-indigo-500/10 rounded-full blur-3xl pointer-events-none">
+        </div>
+
+        <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div class="space-y-2 max-w-3xl">
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+              Visão Geral de Desempenho e Leitura da Equipa
+            </h2>
+            <p class="text-slate-600 dark:text-slate-300 text-xs sm:text-sm leading-relaxed">
+              Veja quem já entrou e abriu o documento, as avaliações e as notas por página de todos os leitores.
+              Cada pessoa aparece só pela etiqueta ("Leitor NN"); a lista de quem é quem não está neste site.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de Documento em Análise (filtro por documento, atualizar e exportar) -->
+      <div
+        class="flex items-center justify-between flex-wrap gap-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-400 font-medium pt-1 px-3 sm:px-4">
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <i class="fa-solid fa-file-pdf text-rose-500 text-sm"></i>
+          <span>Documento em análise:</span>
+          <div class="relative inline-flex items-center">
+            <select id="dashboardDocSelect" onchange="onDashboardDocChanged(this.value)"
+              class="appearance-none font-bold text-xs sm:text-sm text-slate-900 dark:text-white bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700/80 pl-3.5 pr-8 py-1.5 rounded-xl border border-slate-200/90 dark:border-slate-700/80 shadow-2xs outline-none transition cursor-pointer focus:ring-2 focus:ring-indigo-500 max-w-xs sm:max-w-md truncate"
+              title="Escolha o documento para filtrar a visão geral de desempenho">
+              <!-- Populado dinamicamente com os documentos -->
+            </select>
+            <i
+              class="fa-solid fa-chevron-down absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 pointer-events-none"></i>
+          </div>
+          <span id="selectedDocDashboardName" class="hidden"></span>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="dataStatusDetail" class="text-[11px] text-slate-500 dark:text-slate-400"></span>
+          <button type="button" onclick="reloadPanelData()" title="Ler de novo os dados da base de dados"
+            class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-[11px] font-semibold transition cursor-pointer flex items-center gap-1.5">
+            <i id="iconReloadData" class="fa-solid fa-arrows-rotate text-xs"></i>
+            <span>Atualizar</span>
+          </button>
+          <button type="button" onclick="exportManagerFullReport()" title="Uma linha por leitor"
+            class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-[11px] font-semibold transition cursor-pointer flex items-center gap-1.5">
+            <i class="fa-solid fa-file-csv text-xs"></i>
+            <span>Resumo (CSV)</span>
+          </button>
+          <button type="button" onclick="exportNotesReport()" title="Uma linha por nota e por comentário geral"
+            class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-[11px] font-semibold transition cursor-pointer flex items-center gap-1.5">
+            <i class="fa-solid fa-file-csv text-xs"></i>
+            <span>Notas (CSV)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Cards de métricas principais -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+
+        <!-- Card 1: Colaboradores -->
+        <div
+          class="bg-white dark:bg-[#151f32] p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-xs dark:shadow-none hover:shadow-md dark:hover:border-slate-700/80 transition-all duration-300 dashboard-card-smooth flex flex-col justify-between group">
+          <div class="flex items-center justify-between">
+            <span
+              class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Leitores</span>
+            <div
+              class="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-600 dark:bg-indigo-950/60 dark:border-indigo-800/60 dark:text-indigo-400 flex items-center justify-center text-sm shadow-2xs group-hover:scale-105 transition-transform">
+              <i class="fa-solid fa-users"></i>
+            </div>
+          </div>
+          <div class="mt-4">
+            <div class="flex items-baseline gap-2">
+              <span id="kpiCollabs" class="text-3xl font-extrabold text-slate-900 dark:text-white">0</span>
+              <span class="text-xs font-semibold text-slate-400">leitores</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-1">
+              <span id="kpiCollabsActive" class="text-emerald-600 dark:text-emerald-400 font-bold">0 entraram</span>
+              <span>no portal</span>
+            </p>
+          </div>
+          <div
+            class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+            <span>Já entraram</span>
+            <span id="kpiCollabsPerc" class="font-bold text-slate-800 dark:text-slate-200">0%</span>
+          </div>
+        </div>
+
+        <!-- Card 2: Abriram o documento -->
+        <div
+          class="bg-white dark:bg-[#151f32] p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-xs dark:shadow-none hover:shadow-md dark:hover:border-slate-700/80 transition-all duration-300 dashboard-card-smooth flex flex-col justify-between group">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-sky-600 dark:text-sky-400 uppercase tracking-wider">Abriram o
+              documento</span>
+            <div
+              class="w-10 h-10 rounded-xl bg-sky-50 border border-sky-100 text-sky-600 dark:bg-sky-950/60 dark:border-sky-800/60 dark:text-sky-400 flex items-center justify-center text-sm shadow-2xs group-hover:scale-105 transition-transform">
+              <i class="fa-solid fa-book-open-reader"></i>
+            </div>
+          </div>
+          <div class="mt-4">
+            <div class="flex items-baseline gap-2">
+              <span id="kpiAvgProgress" class="text-3xl font-extrabold text-sky-600 dark:text-sky-400">0%</span>
+              <span class="text-xs font-semibold text-slate-400">dos leitores</span>
+            </div>
+            <div class="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full mt-2.5 overflow-hidden">
+              <div id="kpiProgressBar"
+                class="bg-gradient-to-r from-sky-500 to-indigo-600 h-full rounded-full transition-all duration-500 w-0">
+              </div>
+            </div>
+          </div>
+          <div
+            class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+            <span>Entradas no portal</span>
+            <span id="kpiMaxPage" class="font-bold text-slate-800 dark:text-slate-200">0</span>
+          </div>
+        </div>
+
+        <!-- Card 3: Apontamentos e Notas -->
+        <div
+          class="bg-white dark:bg-[#151f32] p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-xs dark:shadow-none hover:shadow-md dark:hover:border-slate-700/80 transition-all duration-300 dashboard-card-smooth flex flex-col justify-between group">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider">Notas &amp;
+              Anotações</span>
+            <div
+              class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-100 text-amber-600 dark:bg-amber-950/60 dark:border-amber-800/60 dark:text-amber-400 flex items-center justify-center text-sm shadow-2xs group-hover:scale-105 transition-transform">
+              <i class="fa-solid fa-note-sticky"></i>
+            </div>
+          </div>
+          <div class="mt-4">
+            <div class="flex items-baseline gap-2">
+              <span id="kpiNotes" class="text-3xl font-extrabold text-amber-600 dark:text-amber-400">0</span>
+              <span class="text-xs font-semibold text-slate-400">apontamentos</span>
+            </div>
+            <div class="flex items-center gap-1.5 mt-2 text-[10px]">
+              <span
+                class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-900/60 font-bold"
+                id="kpiTagImportante">0 #Importante</span>
+              <span
+                class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-900/60 font-bold"
+                id="kpiTagDuvida">0 #Dúvida</span>
+            </div>
+          </div>
+          <div
+            class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+            <span>Revisões pedidas</span>
+            <span id="kpiTagRevisao" class="font-bold text-slate-800 dark:text-slate-200">0</span>
+          </div>
+        </div>
+
+        <!-- Card 4: Avaliações e Satisfação -->
+        <div
+          class="bg-white dark:bg-[#151f32] p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-xs dark:shadow-none hover:shadow-md dark:hover:border-slate-700/80 transition-all duration-300 dashboard-card-smooth flex flex-col justify-between group">
+          <div class="flex items-center justify-between">
+            <span
+              class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">Avaliação
+              Média</span>
+            <div
+              class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:border-emerald-800/60 dark:text-emerald-400 flex items-center justify-center text-sm shadow-2xs group-hover:scale-105 transition-transform">
+              <i class="fa-solid fa-star"></i>
+            </div>
+          </div>
+          <div class="mt-4">
+            <div class="flex items-baseline gap-2">
+              <span id="kpiAvgRating" class="text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">0</span>
+              <span class="text-xs font-semibold text-slate-400">/ 5 estrelas</span>
+            </div>
+            <div id="kpiStars" class="flex items-center gap-1 text-amber-400 text-xs mt-2">
+              <i class="fa-solid fa-star text-slate-200 dark:text-slate-700"></i>
+              <i class="fa-solid fa-star text-slate-200 dark:text-slate-700"></i>
+              <i class="fa-solid fa-star text-slate-200 dark:text-slate-700"></i>
+              <i class="fa-solid fa-star text-slate-200 dark:text-slate-700"></i>
+              <i class="fa-solid fa-star text-slate-200 dark:text-slate-700"></i>
+            </div>
+          </div>
+          <div
+            class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+            <span>Questionários recebidos</span>
+            <span id="kpiReviewsCount" class="font-bold text-slate-800 dark:text-slate-200">0 submissões</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Linha de gráficos visuais (chart.JS - tema dinâmico claro / escuro) -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+
+        <!-- Gráfico 1: Escalões de Leitura -->
+        <div
+          class="bg-white dark:bg-[#151f32] p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-xs dark:shadow-none hover:shadow-md transition-all duration-300 dashboard-card-smooth flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="font-bold text-slate-800 dark:text-white text-sm">Percurso dos Leitores</h3>
+              <p class="text-[11px] text-slate-400 dark:text-slate-400">Quantos entraram, abriram o documento e avaliaram</p>
+            </div>
+            <div
+              class="w-8 h-8 rounded-lg bg-sky-50 border border-sky-100 text-sky-600 dark:bg-sky-950/60 dark:border-sky-800/60 dark:text-sky-400 flex items-center justify-center text-xs">
+              <i class="fa-solid fa-chart-simple"></i>
+            </div>
+          </div>
+          <div class="h-48 relative">
+            <canvas id="progressChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Gráfico 2: Categorias de Apontamentos -->
+        <div
+          class="bg-white dark:bg-[#151f32] p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-xs dark:shadow-none hover:shadow-md transition-all duration-300 dashboard-card-smooth flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="font-bold text-slate-800 dark:text-white text-sm">Categorias de Apontamentos</h3>
+              <p class="text-[11px] text-slate-400 dark:text-slate-400">Divisão de notas por hashtags identificadas</p>
+            </div>
+            <div
+              class="w-8 h-8 rounded-lg bg-amber-50 border border-amber-100 text-amber-600 dark:bg-amber-950/60 dark:border-amber-800/60 dark:text-amber-400 flex items-center justify-center text-xs">
+              <i class="fa-solid fa-tags"></i>
+            </div>
+          </div>
+          <div class="h-48 relative">
+            <canvas id="tagsChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Gráfico 3: Avaliações Globais -->
+        <div
+          class="bg-white dark:bg-[#151f32] p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-xs dark:shadow-none hover:shadow-md transition-all duration-300 dashboard-card-smooth flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="font-bold text-slate-800 dark:text-white text-sm">Classificações da Equipa</h3>
+              <p class="text-[11px] text-slate-400 dark:text-slate-400">Frequência de pontuação de 1 a 5 estrelas</p>
+            </div>
+            <div
+              class="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:border-emerald-800/60 dark:text-emerald-400 flex items-center justify-center text-xs">
+              <i class="fa-solid fa-chart-pie"></i>
+            </div>
+          </div>
+          <div class="h-48 relative">
+            <canvas id="ratingsChart"></canvas>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Seção principal: auditoria detalhada e tabela de colaboradores -->
+      <div
+        class="bg-white dark:bg-[#151f32] rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-xs overflow-hidden dashboard-card-smooth">
+
+        <!-- Barra de Filtros e Pesquisa Avançada -->
+        <div
+          class="p-4 sm:p-5 border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-50/80 dark:bg-[#0c1220]/80 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+
+          <div class="flex flex-1 flex-wrap sm:flex-nowrap items-center gap-2.5">
+            <!-- Campo de Busca -->
+            <div class="relative flex-1 min-w-[220px]">
+              <i
+                class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 dark:text-slate-500 text-xs"></i>
+              <input type="text" id="searchInput" oninput="renderCollabsTable()"
+                placeholder="Pesquisar por etiqueta ou perfil..."
+                class="w-full pl-8 pr-3 py-2 text-xs border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-[#090d16] text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition outline-none">
+            </div>
+
+            <!-- Filtro por Departamento -->
+            <div class="w-full sm:w-auto">
+              <select id="departmentFilter" onchange="renderCollabsTable()" title="Filtrar por perfil"
+                aria-label="Filtrar por perfil"
+                class="w-full sm:w-56 py-2 px-3 text-xs border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-[#090d16] text-slate-700 dark:text-slate-200 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 font-medium transition outline-none cursor-pointer">
+                <option value="">Todos os Perfis</option>
+              </select>
+            </div>
+
+            <!-- Filtro por Estado -->
+            <div class="w-full sm:w-auto">
+              <select id="statusFilter" onchange="renderCollabsTable()" title="Filtrar por estado"
+                aria-label="Filtrar por estado"
+                class="w-full sm:w-40 py-2 px-3 text-xs border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-[#090d16] text-slate-700 dark:text-slate-200 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 font-medium transition outline-none cursor-pointer">
+                <option value="all">Todos os Estados</option>
+                <option value="notEntered">Ainda não entrou</option>
+                <option value="opened">Abriu o documento</option>
+                <option value="evaluated">Com Avaliação</option>
+                <option value="hasNotes">Com Apontamentos</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Ações à Direita: contador de leitores -->
+          <div class="flex items-center gap-2.5 flex-shrink-0">
+            <span id="resultsCounter" class="text-xs text-slate-500 dark:text-slate-400 font-medium">0
+              leitores</span>
+          </div>
+
+        </div>
+
+        <!-- Tabela de Colaboradores -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr
+                class="bg-slate-50/90 dark:bg-[#0c1220]/90 text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider border-b border-slate-200/80 dark:border-slate-800/80">
+                <th class="py-3.5 px-4 sm:px-6">Leitor</th>
+                <th class="py-3.5 px-4">Perfil</th>
+                <th class="py-3.5 px-4">Acessos</th>
+                <th class="py-3.5 px-4 text-center">Notas</th>
+                <th class="py-3.5 px-4 text-center">Avaliação</th>
+                <th class="py-3.5 px-4">Último Acesso</th>
+                <th class="py-3.5 px-4 text-right">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="collabsTableBody" class="divide-y divide-slate-100 dark:divide-slate-800/60 text-xs">
+              <!-- Renderizado dinamicamente -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Paginação / Rodapé da Tabela -->
+        <div
+          class="p-4 border-t border-slate-200/80 dark:border-slate-800/80 bg-slate-50/80 dark:bg-[#0c1220]/80 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+          <div>
+            <span>Mostrando </span>
+            <span id="footerShowingCount" class="font-bold text-slate-800 dark:text-slate-200">0</span>
+            <span> de </span>
+            <span id="footerTotalCount" class="font-bold text-slate-800 dark:text-slate-200">0</span>
+            <span> leitores</span>
+          </div>
+          <div class="text-[11px] text-slate-400 dark:text-slate-500">
+            <span id="dataLoadedAt">Dados lidos da base de dados</span>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+    <!-- Fim do dashboard view -->
+
+
+  </main>
+
+
+
+  <!-- Rodapé uniformizado -->
+  <footer
+    class="mt-auto w-full border-t border-slate-200/80 dark:border-slate-800/80 bg-white/40 dark:bg-[#090d16]/60 backdrop-blur-md py-2.5 sm:py-3 px-3 sm:px-6 text-center select-none z-30 footer-safe-padding">
+    <div class="max-w-4xl mx-auto flex flex-col items-center justify-center gap-1 sm:gap-1.5 text-center">
+      <p class="text-[10px] sm:text-[11.5px] text-slate-500 dark:text-slate-400 font-normal leading-tight text-center">
+        &copy; 2026 Plano Estratégico de Desenvolvimento Desportivo.
+      </p>
+      <p
+        class="text-[9.5px] min-[360px]:text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-normal flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-center leading-tight">
+        <span class="whitespace-nowrap">Câmara Municipal de Vila Franca de Xira</span>
+        <span class="text-slate-300 dark:text-slate-700 font-light hidden min-[340px]:inline">|</span>
+        <button type="button" onclick="openPrivacyModal()"
+          class="text-[8.5px] min-[360px]:text-[9px] sm:text-[10px] font-bold text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 uppercase tracking-wider transition-colors cursor-pointer outline-none whitespace-nowrap touch-manipulation py-0.5">
+          PRIVACIDADE &amp; DADOS
+        </button>
+      </p>
+    </div>
+  </footer>
+
+
+  <!-- Toast notifications -->
+
+  <!-- Modal informativo: privacidade e dados -->
+  <div id="privacyModal"
+    class="hidden fixed inset-0 z-[100000] bg-slate-900/60 backdrop-blur-sm items-center justify-center p-4 sm:p-6 select-none animate-fade-in"
+    onclick="if(event.target === this) closePrivacyModal();">
+    <div
+      class="bg-white dark:bg-[#151f32] text-slate-900 dark:text-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-scale-up text-left"
+      onclick="event.stopPropagation();">
+
+      <!-- Cabeçalho do Modal -->
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div
+            class="w-8 h-8 rounded-lg bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 flex items-center justify-center text-sm border border-sky-200/60 dark:border-sky-800/60">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Privacidade e Dados</h3>
+            <p class="text-[10px] text-slate-400">Resumo de Recolha, Tratamento e Finalidade</p>
+          </div>
+        </div>
+        <button type="button" onclick="closePrivacyModal()"
+          class="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1 rounded-lg transition cursor-pointer"
+          title="Fechar">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Conteúdo Informativo Superficial -->
+      <div class="p-5 sm:p-6 space-y-3.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed text-left">
+        <div
+          class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/60 space-y-1">
+          <p class="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+            <i data-lucide="database" class="w-3.5 h-3.5 text-sky-600 dark:text-sky-400"></i>
+            <span>1. Recolha de Dados</span>
+          </p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">
+            A plataforma processa dados agregados, métricas e indicadores de desenvolvimento desportivo municipal, bem
+            como registos de leitura e notas de acompanhamento efetuadas pelos utilizadores credenciados.
+          </p>
+        </div>
+
+        <div
+          class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/60 space-y-1">
+          <p class="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+            <i data-lucide="target" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400"></i>
+            <span>2. Tratamento e Finalidade</span>
+          </p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">
+            A informação recolhida destina-se única e exclusivamente ao planeamento desportivo institucional,
+            monitorização da execução dos pilares estratégicos e suporte fundamentado à tomada de decisão da autarquia.
+          </p>
+        </div>
+
+        <div
+          class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/60 space-y-1">
+          <p class="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+            <i data-lucide="lock" class="w-3.5 h-3.5 text-amber-600 dark:text-amber-400"></i>
+            <span>3. Confidencialidade e Enquadramento Legal</span>
+          </p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">
+            O tratamento de dados observa os princípios de licitude, lealdade e transparência no cumprimento do
+            Regulamento Geral sobre a Proteção de Dados (RGPD), estando circunscrito ao âmbito institucional do
+            Município de Vila Franca de Xira.
+          </p>
+        </div>
+      </div>
+
+      <!-- Rodapé do Modal -->
+      <div
+        class="px-5 py-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900/40">
+        <span class="text-[10px] text-slate-400">Município de Vila Franca de Xira</span>
+        <button type="button" onclick="closePrivacyModal()"
+          class="px-4 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-700 dark:hover:bg-slate-600 font-semibold text-xs transition cursor-pointer shadow-xs">
+          Fechar
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Javascript de gestão e analytics -->
+  <script>
+    const AUDIT_STORAGE_KEY = 'vfx_reading_portal_audit_collabs_v1';
+    const SP_CONFIG_KEY = 'vfx_sp_config_v1';
+    const AUTH_SESSION_KEY = 'vfx_auth_session';
+
+    let isSessionLocked = false;
+    let currentSelectedCollab = null;
+    let progressChartInstance = null;
+    let tagsChartInstance = null;
+    let ratingsChartInstance = null;
+    let currentUser = null;
+
+    // Sistema de Storage Seguro com Fallback em Memória Volátil
+    const memoryStorage = {};
+    function safeGetItem(key) {
+      try {
+        return sessionStorage.getItem(key) || localStorage.getItem(key) || memoryStorage[key] || null;
+      } catch (e) {
+        return memoryStorage[key] || null;
+      }
+    }
+    function safeSetItem(key, value) {
+      try {
+        sessionStorage.setItem(key, value);
+      } catch (e) { }
+      try {
+        localStorage.setItem(key, value);
+      } catch (e) {
+        memoryStorage[key] = value;
+      }
+    }
+    function safeRemoveItem(key) {
+      try {
+        sessionStorage.removeItem(key);
+      } catch (e) { }
+      try {
+        localStorage.removeItem(key);
+      } catch (e) {
+        delete memoryStorage[key];
+      }
+    }
+
+    /* Purga de credenciais e dados voláteis */
+    function purgeSessionAndVolatileData(clearAuth = false) {
+      if (clearAuth) {
+        try {
+          sessionStorage.removeItem(AUTH_SESSION_KEY);
+          localStorage.removeItem(AUTH_SESSION_KEY);
+        } catch (e) { }
+        safeRemoveItem(AUTH_SESSION_KEY);
+        currentUser = null;
+      }
+
+      for (const k in memoryStorage) {
+        if (k !== AUTH_SESSION_KEY) delete memoryStorage[k];
+      }
+
+      const sensitiveInputs = [
+        'msLoginInputModal', 'collabNameInput', 'collabEmailInput',
+        'spSiteUrlInput', 'spListNameInput', 'spTenantIdInput', 'spClientIdInput'
+      ];
+      sensitiveInputs.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+    }
+
+    function enforceZeroBrowserStorage() {
+      purgeSessionAndVolatileData();
+    }
+
+    // Os dados vêm da base de dados, por js/gestor.js
+    function getAuditCollaborators() {
+      return Gestor.rows(currentSelectedDoc);
+    }
+
+    let currentSelectedDoc = "";
+
+    // Mostra todos os leitores, incluindo os que ainda não entraram
+    function getFilteredCollabsForSelectedDoc(allCollabs) {
+      return allCollabs || [];
+    }
+
+    function getDocumentsPageList() {
+      return Gestor.docs.map(d => d.title);
+    }
+
+    async function reloadPanelData() {
+      const icon = document.getElementById('iconReloadData');
+      if (icon) icon.classList.add('animate-spin');
+      try {
+        await Gestor.load();
+        refreshDashboard();
+        showToast('Dados atualizados.', 'success');
+      } catch (e) {
+        console.error(e);
+        showToast('Não foi possível ler os dados. Verifique a ligação ou entre de novo com o seu código.', 'error');
+      } finally {
+        if (icon) icon.classList.remove('animate-spin');
+      }
+    }
+
+    // Popula o seletor de documentos em análise na Visão Geral estritamente com os documentos da página "Documentos"
+    function populateDashboardDocSelect() {
+      const selectEl = document.getElementById("dashboardDocSelect");
+      if (!selectEl) return;
+
+      const docs = getDocumentsPageList();
+
+      if (docs.length === 0) {
+        selectEl.innerHTML = `<option value="">Nenhum documento adicionado</option>`;
+        selectEl.value = "";
+        return;
+      }
+
+      // Se o documento selecionado atualmente não estiver na lista dos documentos ativos, seleciona o primeiro
+      if (!docs.includes(currentSelectedDoc)) {
+        currentSelectedDoc = docs[0];
+      }
+
+      let options = '';
+      docs.forEach(doc => {
+        options += `<option value="${escapeHtml(doc)}" ${doc === currentSelectedDoc ? 'selected' : ''}>${escapeHtml(doc)}</option>`;
+      });
+      selectEl.innerHTML = options;
+      selectEl.value = currentSelectedDoc;
+    }
+
+    // Mudança manual de documento na Visão Geral
+    function onDashboardDocChanged(val) {
+      if (!val) return;
+      currentSelectedDoc = val;
+      if (typeof openDropdownsState !== 'undefined' && openDropdownsState.clear) {
+        openDropdownsState.clear();
+      }
+      const selectedDocTitleEl = document.getElementById("selectedDocDashboardName");
+      if (selectedDocTitleEl) selectedDocTitleEl.textContent = currentSelectedDoc;
+      refreshDashboard();
+      showToast(`A analisar dados do documento: "${currentSelectedDoc}"`, "info");
+    }
+
+    // Carrega dados e atualiza todo o dashboard para o documento selecionado
+    function refreshDashboard() {
+      populateDashboardDocSelect();
+      const allCollabs = getAuditCollaborators();
+      const collabs = getFilteredCollabsForSelectedDoc(allCollabs, currentSelectedDoc);
+      updateKPIs(collabs);
+      populateDepartmentFilter(collabs);
+      renderCollabsTable(collabs);
+      updateCharts(collabs);
+      const loaded = Gestor.loadedAt ? Gestor.loadedAt.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }) : '';
+      const loadedAt = document.getElementById('dataLoadedAt');
+      if (loadedAt) loadedAt.textContent = loaded ? `Dados lidos da base de dados às ${loaded}` : '';
+      const statusDetail = document.getElementById('dataStatusDetail');
+      if (statusDetail) statusDetail.textContent = loaded ? `Atualizado às ${loaded}` : '';
+    }
+
+    // Atualiza os Cards de KPIs
+    function updateKPIs(collabs) {
+      const totalCollabs = collabs.length;
+      const entered = collabs.filter(c => c.entries > 0).length;
+      const opened = collabs.filter(c => c.opens > 0).length;
+      const totalEntries = collabs.reduce((sum, c) => sum + c.entries, 0);
+      let totalNotes = 0;
+      let totalEvaluations = 0;
+      let sumRatings = 0;
+
+      let tagImportante = 0;
+      let tagDuvida = 0;
+      let tagRevisao = 0;
+
+      collabs.forEach(c => {
+        const notes = c.notes || [];
+        totalNotes += notes.length;
+        notes.forEach(n => {
+          const text = (n.text || '').toLowerCase();
+          if (text.includes('#importante')) tagImportante++;
+          if (text.includes('#dúvida') || text.includes('#duvida')) tagDuvida++;
+          if (text.includes('#revisão') || text.includes('#revisao')) tagRevisao++;
+        });
+
+        const evals = c.evaluations || [];
+        if (evals.length > 0) {
+          totalEvaluations += evals.length;
+          evals.forEach(ev => {
+            sumRatings += Number(ev.classificacao) || 0;
+          });
+        }
+      });
+
+      const percent = (part) => totalCollabs > 0 ? Math.round(part / totalCollabs * 100) : 0;
+      const avgRating = totalEvaluations > 0 ? (sumRatings / totalEvaluations).toFixed(1) : '0';
+
+      document.getElementById('kpiCollabs').textContent = totalCollabs;
+      document.getElementById('kpiCollabsActive').textContent = `${entered} entraram`;
+      document.getElementById('kpiCollabsPerc').textContent = `${percent(entered)}%`;
+
+      document.getElementById('kpiAvgProgress').textContent = `${percent(opened)}%`;
+      document.getElementById('kpiProgressBar').style.width = `${percent(opened)}%`;
+      document.getElementById('kpiMaxPage').textContent = totalEntries;
+
+      document.getElementById('kpiNotes').textContent = totalNotes;
+      document.getElementById('kpiTagImportante').textContent = `${tagImportante} #Importante`;
+      document.getElementById('kpiTagDuvida').textContent = `${tagDuvida} #Dúvida`;
+      document.getElementById('kpiTagRevisao').textContent = tagRevisao;
+
+      document.getElementById('kpiAvgRating').textContent = avgRating;
+      document.getElementById('kpiReviewsCount').textContent = `${totalEvaluations} submissões`;
+
+      // Atualiza estrelas
+      const numStars = Math.round(Number(avgRating));
+      let starsHtml = '';
+      for (let i = 1; i <= 5; i++) {
+        starsHtml += `<i class="fa-solid fa-star ${numStars > 0 && i <= numStars ? 'text-amber-400' : 'text-slate-200 dark:text-slate-700'}"></i>`;
+      }
+      document.getElementById('kpiStars').innerHTML = starsHtml;
+    }
+
+    // Popula dropdown de departamentos com valores únicos
+    function populateDepartmentFilter(collabs) {
+      const select = document.getElementById('departmentFilter');
+      const currentVal = select.value;
+      const depts = new Set();
+      collabs.forEach(c => {
+        if (c.department && c.department.trim()) {
+          depts.add(c.department.trim());
+        }
+      });
+
+      let options = '<option value="">Todos os Perfis</option>';
+      Array.from(depts).sort().forEach(d => {
+        options += `<option value="${escapeHtml(d)}" ${d === currentVal ? 'selected' : ''}>${escapeHtml(d)}</option>`;
+      });
+      select.innerHTML = options;
+    }
+
+    // Renderiza a tabela de colaboradores
+    // Estado dos dropdowns de análise abertos na tabela (iniciam todos fechados para escolha do gestor)
+    const openDropdownsState = new Set();
+
+    function renderCollabsTable(collabsForDoc = null) {
+      const collabs = collabsForDoc !== null ? collabsForDoc : getFilteredCollabsForSelectedDoc(getAuditCollaborators(), currentSelectedDoc);
+      const searchQuery = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+      const deptFilter = document.getElementById('departmentFilter').value;
+      const statusFilter = document.getElementById('statusFilter').value;
+
+      const filtered = collabs.filter(c => {
+        // Busca
+        if (searchQuery) {
+          const matchName = (c.name || '').toLowerCase().includes(searchQuery);
+          const matchDept = (c.department || '').toLowerCase().includes(searchQuery);
+          if (!matchName && !matchDept) return false;
+        }
+
+        // Departamento
+        if (deptFilter && c.department !== deptFilter) {
+          return false;
+        }
+
+        // Estado
+        if (statusFilter === 'notEntered' && c.entries > 0) return false;
+        if (statusFilter === 'opened' && c.opens === 0) return false;
+        if (statusFilter === 'evaluated' && (!c.evaluations || c.evaluations.length === 0)) return false;
+        if (statusFilter === 'hasNotes' && (!c.notes || c.notes.length === 0)) return false;
+
+        return true;
+      });
+
+      const tbody = document.getElementById('collabsTableBody');
+      const resultsCounter = document.getElementById('resultsCounter');
+      const footerShowingCount = document.getElementById('footerShowingCount');
+      const footerTotalCount = document.getElementById('footerTotalCount');
+
+      resultsCounter.textContent = `${filtered.length} leitores`;
+      footerShowingCount.textContent = filtered.length;
+      footerTotalCount.textContent = collabs.length;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-12 text-center text-slate-400 dark:text-slate-500">
+              <div class="flex flex-col items-center justify-center space-y-2">
+                <i class="fa-solid fa-book-open-reader text-3xl text-slate-300 dark:text-slate-600"></i>
+                <p class="font-bold text-sm text-slate-600 dark:text-slate-300">Nenhum leitor corresponde à pesquisa</p>
+                <p class="text-xs text-slate-400 dark:text-slate-500 max-w-sm">Altere a pesquisa ou os filtros para ver os leitores deste documento.</p>
+              </div>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      let tableHtml = '';
+      filtered.forEach(c => {
+        const emailKey = (c.email || '').toLowerCase();
+        const safeId = 'collab_' + (c.id || emailKey).replace(/[^a-zA-Z0-9_]/g, '_');
+        const displayName = c.name || 'Leitor';
+        const codeInfo = (c.expired ? 'Código expirado a ' : 'Código válido até ') + c.validUntil;
+        const initials = (displayName.match(/\d+$/) || [displayName.slice(0, 2).toUpperCase()])[0];
+        const state = c.opens > 0 ? 'Abriu o documento' : (c.entries > 0 ? 'Entrou, não abriu' : 'Ainda não entrou');
+        const stateClass = c.opens > 0
+          ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/50'
+          : (c.entries > 0
+            ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800/50'
+            : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700');
+        const notes = c.notes || [];
+        const notesCount = notes.length;
+        const evals = c.evaluations || [];
+        const hasEval = evals.length > 0;
+        const lastEvalRating = hasEval ? evals[0].classificacao : null;
+        const isOpen = openDropdownsState.has(emailKey);
+
+        let starsHtml = '<span class="text-slate-400 dark:text-slate-600 text-xs">-</span>';
+        if (hasEval) {
+          starsHtml = `
+            <div class="inline-flex items-center gap-1 font-bold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded-md border border-amber-200 dark:border-amber-800/50">
+              <i class="fa-solid fa-star text-[10px]"></i>
+              <span>${lastEvalRating}/5</span>
+            </div>
+          `;
+        }
+
+        // HTML das Notas no Dropdown
+        let notesItemsHtml = '';
+        if (notes.length === 0) {
+          notesItemsHtml = `
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#111a2e] border border-dashed border-slate-200 dark:border-slate-800 text-center text-xs text-slate-400 dark:text-slate-500">
+              Sem apontamentos registados.
+            </div>
+          `;
+        } else {
+          notes.forEach((n, idx) => {
+            notesItemsHtml += `
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#111a2e] border border-slate-200 dark:border-slate-800/90 text-xs space-y-2 shadow-2xs">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-[#1e2348] px-2 py-0.5 rounded text-[11px] border border-indigo-200 dark:border-indigo-700/60">
+                    ${n.page ? 'Pág. ' + n.page : 'Geral'}
+                  </span>
+                  <span class="text-slate-400 dark:text-slate-500">${n.timestamp || n.date || ''}</span>
+                </div>
+                <p class="text-slate-700 dark:text-slate-300 text-xs leading-relaxed font-normal">${escapeHtml(n.text)}</p>
+              </div>
+            `;
+          });
+        }
+
+        // HTML da Avaliação no Dropdown
+        let evalItemHtml = '';
+        if (!hasEval) {
+          evalItemHtml = `
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#111a2e] border border-dashed border-slate-200 dark:border-slate-800 text-center text-xs text-slate-400 dark:text-slate-500">
+              Avaliação ainda não submetida.
+            </div>
+          `;
+        } else {
+          const ev = evals[0];
+          let starsIconHtml = '';
+          for (let i = 1; i <= 5; i++) {
+            starsIconHtml += `<i class="fa-solid fa-star text-xs ${i <= ev.classificacao ? 'text-amber-400' : 'text-slate-300 dark:text-slate-700'}"></i>`;
+          }
+          evalItemHtml = `
+            <div class="space-y-3.5 text-xs">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-1.5 text-amber-400 text-xs">
+                  <div class="flex items-center gap-1">
+                    ${starsIconHtml}
+                  </div>
+                  <span class="font-bold text-xs text-slate-900 dark:text-white ml-1">(${ev.classificacao}/5)</span>
+                </div>
+                <span class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-0.5 rounded-md border border-emerald-300 dark:border-emerald-600/50">
+                  Avaliado
+                </span>
+              </div>
+              <div class="space-y-0.5">
+                <span class="text-slate-400 text-[11px] block font-normal">Clareza:</span>
+                <span class="font-medium text-slate-800 dark:text-slate-200 text-xs">${escapeHtml(ev.clareza || '—')}</span>
+              </div>
+              <div class="space-y-0.5">
+                <span class="text-slate-400 text-[11px] block font-normal">Parte de maior interesse:</span>
+                <span class="font-medium text-slate-800 dark:text-slate-200 text-xs">${escapeHtml(ev.seccaoInteresse || '—')}</span>
+              </div>
+              ${ev.comentarios ? `
+                <div class="space-y-1 pt-0.5">
+                  <span class="text-slate-400 text-[11px] block font-normal">Comentários:</span>
+                  <div class="bg-slate-50 dark:bg-[#070d19] p-3.5 rounded-xl border border-slate-200 dark:border-slate-800/80 text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-normal">
+                    ${escapeHtml(ev.comentarios)}
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }
+
+        // Linha Principal
+        tableHtml += `
+          <tr id="row-${safeId}" class="${isOpen ? 'bg-slate-100/60 dark:bg-slate-800/30' : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/40'} transition group border-b border-slate-100 dark:border-slate-800/60 cursor-pointer" onclick="toggleCollabDropdown('${encodeURIComponent(c.email)}')">
+            
+            <!-- Colaborador -->
+            <td class="py-3.5 px-4 sm:px-6">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-slate-800 dark:bg-slate-700 text-white flex items-center justify-center font-bold text-xs flex-shrink-0 shadow-2xs group-hover:bg-slate-700 dark:group-hover:bg-slate-600 transition-colors">
+                  ${initials}
+                </div>
+                <div class="min-w-0">
+                  <h4 class="font-bold text-slate-900 dark:text-white truncate">${escapeHtml(displayName)}</h4>
+                  <p class="text-[11px] text-slate-400 dark:text-slate-400 truncate">${escapeHtml(codeInfo)}</p>
+                </div>
+              </div>
+            </td>
+
+            <!-- Departamento -->
+            <td class="py-3.5 px-4">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80">
+                ${escapeHtml(c.department || 'Geral')}
+              </span>
+            </td>
+
+            <!-- Acessos -->
+            <td class="py-3.5 px-4 min-w-[140px]">
+              <div class="space-y-1">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold border ${stateClass}">${state}</span>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">${c.entries} ${c.entries === 1 ? 'entrada' : 'entradas'} · ${c.opens} ${c.opens === 1 ? 'abertura' : 'aberturas'}</p>
+              </div>
+            </td>
+
+            <!-- Notas -->
+            <td class="py-3.5 px-4 text-center">
+              ${notesCount > 0 ? `
+                <span class="inline-flex items-center gap-1 font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 px-2 py-0.5 rounded-full border border-amber-200 dark:border-amber-800/50 text-[11px]">
+                  <i class="fa-solid fa-note-sticky text-[10px]"></i>
+                  <span>${notesCount}</span>
+                </span>
+              ` : `
+                <span class="text-slate-300 dark:text-slate-600 text-xs">-</span>
+              `}
+            </td>
+
+            <!-- Avaliação -->
+            <td class="py-3.5 px-4 text-center">
+              ${starsHtml}
+            </td>
+
+            <!-- Último Acesso -->
+            <td class="py-3.5 px-4 text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">
+              ${c.lastAccess || '—'}
+            </td>
+
+            <!-- Ações: Botão Dropdown em vez de Pop-up -->
+            <td class="py-3.5 px-4 text-right whitespace-nowrap" onclick="event.stopPropagation()">
+              <div class="flex items-center justify-end gap-1.5">
+                <button type="button" onclick="toggleCollabDropdown('${encodeURIComponent(c.email)}')" id="btn-dropdown-${safeId}" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 border cursor-pointer shadow-2xs ${isOpen ? 'bg-slate-200/90 hover:bg-slate-300/80 dark:bg-[#1a263d] dark:hover:bg-[#223250] text-slate-900 dark:text-slate-100 border-slate-300 dark:border-slate-700' : 'bg-slate-100 hover:bg-slate-200 dark:bg-[#11192a] dark:hover:bg-[#18233a] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800'}" title="Expandir/Recolher Área de Análise">
+                  <i class="fa-solid fa-chart-pie text-xs text-slate-500 dark:text-slate-400"></i>
+                  <span>Análise</span>
+                  <i class="fa-solid fa-chevron-down text-[10px] transition-transform duration-300 text-slate-400 dark:text-slate-500 ${isOpen ? 'rotate-180' : ''}" id="chevron-${safeId}"></i>
+                </button>
+                <button type="button" onclick="exportCollabReport('${encodeURIComponent(c.email)}')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title="Descarregar Relatório .txt">
+                  <i class="fa-solid fa-file-arrow-down"></i>
+                </button>
+              </div>
+            </td>
+
+          </tr>
+
+          <!-- Linha dropdown expansível (em vez do pop-up) -->
+          <tr id="dropdown-row-${safeId}" class="${isOpen ? '' : 'hidden'} bg-slate-50/80 dark:bg-[#080d1a] border-b border-slate-200/80 dark:border-slate-800/80 transition-all duration-300">
+            <td colspan="7" class="p-3 sm:p-5">
+              <div class="bg-white dark:bg-[#0b1329] p-4 sm:p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800/90 shadow-sm space-y-5">
+                
+                <!-- Barra de Topo do Dropdown -->
+                <div class="flex items-center justify-between gap-3">
+                  <div>
+                    <h4 class="font-semibold text-slate-900 dark:text-slate-100 text-sm sm:text-base">${escapeHtml(displayName)}</h4>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-2">
+                      <span>1º Acesso: ${c.firstAccess || '—'}</span>
+                      <span>•</span>
+                      <span>Último: ${c.lastAccess || '—'}</span>
+                      <span>•</span>
+                      <span>${escapeHtml(codeInfo)}</span>
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Colunas de Análise Detalhada -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-5">
+                  
+                  <!-- Coluna 1: Acessos -->
+                  <div class="p-4 sm:p-5 rounded-2xl bg-slate-50/90 dark:bg-[#070c18] border border-slate-200 dark:border-slate-800/80 space-y-4">
+                    <div class="flex items-center justify-between">
+                      <span class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        <i class="fa-solid fa-right-to-bracket text-sky-400 text-sm"></i>
+                        <span>Acessos</span>
+                      </span>
+                      <span class="text-xs text-slate-500 dark:text-slate-400">${state}</span>
+                    </div>
+
+                    <div class="space-y-3 text-xs">
+                      <div class="flex items-center justify-between">
+                        <span class="text-slate-500 dark:text-slate-400 font-medium">Entradas no portal:</span>
+                        <strong class="font-bold text-slate-900 dark:text-white">${c.entries}</strong>
+                      </div>
+                      <div class="flex items-center justify-between">
+                        <span class="text-slate-500 dark:text-slate-400 font-medium">Aberturas deste documento:</span>
+                        <strong class="font-bold text-slate-900 dark:text-white">${c.opens}</strong>
+                      </div>
+                      <div class="pt-1">
+                        <span class="block mb-2 text-[11px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">QUANDO:</span>
+                        <div class="space-y-1.5 max-h-56 overflow-y-auto pr-1">
+                          ${c.events.length === 0 ? '<p class="text-slate-400 dark:text-slate-500">Ainda sem acessos.</p>' : c.events.map(e => `
+                            <div class="flex items-center justify-between px-2.5 py-1 rounded-md bg-white dark:bg-[#121c2e] border border-slate-200 dark:border-slate-700/80">
+                              <span class="font-semibold text-slate-700 dark:text-slate-200">${e.event === 'open' ? 'Abriu o documento' : 'Entrou'}</span>
+                              <span class="text-slate-500 dark:text-slate-400">${e.when}</span>
+                            </div>
+                          `).join('')}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Coluna 2: Apontamentos e Notas -->
+                  <div class="p-4 sm:p-5 rounded-2xl bg-slate-50/90 dark:bg-[#070c18] border border-slate-200 dark:border-slate-800/80 space-y-4">
+                    <div class="flex items-center justify-between">
+                      <span class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        <i class="fa-solid fa-note-sticky text-amber-400 text-sm"></i>
+                        <span>Apontamentos (${notesCount})</span>
+                      </span>
+                      <span class="text-xs text-slate-500 dark:text-slate-400">Notas de leitura</span>
+                    </div>
+
+                    <div class="space-y-3 max-h-72 overflow-y-auto pr-1">
+                      ${notesItemsHtml}
+                    </div>
+                  </div>
+
+                  <!-- Coluna 3: Avaliação e Satisfação -->
+                  <div class="p-4 sm:p-5 rounded-2xl bg-slate-50/90 dark:bg-[#070c18] border border-slate-200 dark:border-slate-800/80 space-y-4">
+                    <div class="flex items-center justify-between">
+                      <span class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        <i class="fa-solid fa-star text-emerald-400 text-sm"></i>
+                        <span>Avaliação &amp; Satisfação</span>
+                      </span>
+                      <span class="text-xs text-slate-500 dark:text-slate-400">${hasEval ? (evals[0].dataHora || evals[0].date) : 'Pendente'}</span>
+                    </div>
+
+                    ${evalItemHtml}
+                  </div>
+
+                </div>
+              </div>
+            </td>
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML = tableHtml;
+    }
+
+    // Alternar o Dropdown de Análise de um Colaborador na Tabela
+    function toggleCollabDropdown(encodedEmail) {
+      const emailKey = decodeURIComponent(encodedEmail || '').toLowerCase();
+      if (!emailKey) return;
+
+      if (openDropdownsState.has(emailKey)) {
+        openDropdownsState.delete(emailKey);
+      } else {
+        openDropdownsState.add(emailKey);
+      }
+      renderCollabsTable();
+    }
+
+    // Compatibilidade: se for chamado openCollabDossier, aciona o Dropdown em vez do pop-up
+    function openCollabDossier(email) {
+      toggleCollabDropdown(email);
+    }
+
+    function closeCollabDossierModal() {
+      // Nenhum pop-up necessário
+    }
+
+    // Inicializa e atualiza os Gráficos Chart.js
+    function updateCharts(collabs) {
+      const canvasProg = document.getElementById('progressChart');
+      const canvasTags = document.getElementById('tagsChart');
+      const canvasRatings = document.getElementById('ratingsChart');
+      if (!canvasProg || !canvasTags || !canvasRatings) return;
+
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? '#94a3b8' : '#64748b';
+      const gridColor = isDark ? 'rgba(51, 65, 85, 0.35)' : 'rgba(226, 232, 240, 0.7)';
+      const surfaceBorder = isDark ? '#151f32' : '#ffffff';
+      const legendTextColor = isDark ? '#cbd5e1' : '#475569';
+
+      // Percurso dos leitores: entrar, abrir, avaliar
+      const notEntered = collabs.filter(c => c.entries === 0).length;
+      const enteredCount = collabs.filter(c => c.entries > 0).length;
+      const openedCount = collabs.filter(c => c.opens > 0).length;
+      const evaluatedCount = collabs.filter(c => (c.evaluations || []).length > 0).length;
+
+      const ctxProg = canvasProg.getContext('2d');
+      if (progressChartInstance) progressChartInstance.destroy();
+      progressChartInstance = new Chart(ctxProg, {
+        type: 'bar',
+        data: {
+          labels: ['Não entraram', 'Entraram', 'Abriram', 'Avaliaram'],
+          datasets: [{
+            label: 'Leitores',
+            data: [notEntered, enteredCount, openedCount, evaluatedCount],
+            backgroundColor: ['#94a3b8', '#38bdf8', '#818cf8', '#10b981'],
+            borderRadius: 6,
+            maxBarThickness: 42
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: isDark ? '#0f172a' : '#ffffff',
+              titleColor: isDark ? '#ffffff' : '#0f172a',
+              bodyColor: isDark ? '#cbd5e1' : '#475569',
+              borderColor: isDark ? '#334155' : '#e2e8f0',
+              borderWidth: 1,
+              padding: 10,
+              cornerRadius: 10
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: textColor, font: { family: "'Inter', sans-serif", size: 11, weight: '500' } },
+              grid: { display: false }
+            },
+            y: {
+              beginAtZero: true,
+              ticks: { precision: 0, color: textColor, font: { family: "'Inter', sans-serif", size: 11, weight: '500' } },
+              grid: { color: gridColor }
+            }
+          }
+        }
+      });
+
+      // Gráfico de Etiquetas de Notas
+      let tagImp = 0, tagDuv = 0, tagRev = 0, tagGeral = 0;
+      collabs.forEach(c => {
+        (c.notes || []).forEach(n => {
+          const t = (n.text || '').toLowerCase();
+          if (t.includes('#importante')) tagImp++;
+          else if (t.includes('#dúvida') || t.includes('#duvida')) tagDuv++;
+          else if (t.includes('#revisão') || t.includes('#revisao')) tagRev++;
+          else tagGeral++;
+        });
+      });
+
+      const ctxTags = canvasTags.getContext('2d');
+      if (tagsChartInstance) tagsChartInstance.destroy();
+      tagsChartInstance = new Chart(ctxTags, {
+        type: 'doughnut',
+        data: {
+          labels: ['#Importante', '#Dúvida', '#Revisão', 'Outros'],
+          datasets: [{
+            data: [tagImp, tagDuv, tagRev, tagGeral],
+            backgroundColor: ['#f43f5e', '#f59e0b', '#0ea5e9', '#64748b'],
+            borderColor: surfaceBorder,
+            borderWidth: 2,
+            hoverOffset: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                boxWidth: 12,
+                font: { family: "'Inter', sans-serif", size: 11, weight: '600' },
+                color: legendTextColor,
+                padding: 14
+              }
+            },
+            tooltip: {
+              backgroundColor: isDark ? '#0f172a' : '#ffffff',
+              titleColor: isDark ? '#ffffff' : '#0f172a',
+              bodyColor: isDark ? '#cbd5e1' : '#475569',
+              borderColor: isDark ? '#334155' : '#e2e8f0',
+              borderWidth: 1,
+              padding: 10,
+              cornerRadius: 10
+            }
+          },
+          cutout: '68%'
+        }
+      });
+
+      // Gráfico de Avaliações
+      const starCounts = [0, 0, 0, 0, 0];
+      collabs.forEach(c => {
+        (c.evaluations || []).forEach(ev => {
+          const st = Math.min(5, Math.max(1, Math.round(ev.classificacao || 0)));
+          starCounts[st - 1]++;
+        });
+      });
+
+      const ctxRatings = canvasRatings.getContext('2d');
+      if (ratingsChartInstance) ratingsChartInstance.destroy();
+      ratingsChartInstance = new Chart(ctxRatings, {
+        type: 'polarArea',
+        data: {
+          labels: ['1 ★', '2 ★', '3 ★', '4 ★', '5 ★'],
+          datasets: [{
+            data: starCounts,
+            backgroundColor: [
+              'rgba(244, 63, 94, 0.75)',
+              'rgba(249, 115, 22, 0.75)',
+              'rgba(234, 179, 8, 0.75)',
+              'rgba(59, 130, 246, 0.75)',
+              'rgba(16, 185, 129, 0.75)'
+            ],
+            borderColor: surfaceBorder,
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                boxWidth: 12,
+                font: { family: "'Inter', sans-serif", size: 11, weight: '600' },
+                color: legendTextColor,
+                padding: 14
+              }
+            },
+            tooltip: {
+              backgroundColor: isDark ? '#0f172a' : '#ffffff',
+              titleColor: isDark ? '#ffffff' : '#0f172a',
+              bodyColor: isDark ? '#cbd5e1' : '#475569',
+              borderColor: isDark ? '#334155' : '#e2e8f0',
+              borderWidth: 1,
+              padding: 10,
+              cornerRadius: 10
+            }
+          },
+          scales: {
+            r: {
+              ticks: { display: false },
+              grid: { color: gridColor },
+              angleLines: { color: gridColor }
+            }
+          }
+        }
+      });
+    }
+
+    // Exportação do registo de um leitor (.txt)
+    function exportCollabReport(email) {
+      const collabs = getAuditCollaborators();
+      const c = collabs.find(item => item.email.toLowerCase() === email.toLowerCase());
+      if (!c) return;
+
+      let content = `REGISTO DE LEITURA - ${c.name}\n`;
+      content += `Documento: ${currentSelectedDoc}\n`;
+      content += `Emitido em: ${new Date().toLocaleString('pt-PT')}\n\n`;
+
+      content += `Perfil: ${c.department}\n`;
+      content += `Código válido até: ${c.validUntil}\n`;
+      content += `Entradas no portal: ${c.entries}\n`;
+      content += `Aberturas do documento: ${c.opens}\n`;
+      content += `Primeiro acesso: ${c.firstAccess || '-'}\n`;
+      content += `Último acesso: ${c.lastAccess || '-'}\n\n`;
+
+      content += `NOTAS (${c.notes.length}):\n`;
+      c.notes.forEach(n => {
+        content += `[${n.page ? 'Página ' + n.page : 'Geral'}] ${n.timestamp}\n${n.text}\n---\n`;
+      });
+      content += `\n`;
+
+      content += `AVALIAÇÃO:\n`;
+      if (c.evaluations.length === 0) content += `Ainda não submetida.\n`;
+      c.evaluations.forEach(ev => {
+        content += `Classificação: ${ev.classificacao}/5\n`;
+        content += `Clareza: ${ev.clareza || '-'}\n`;
+        content += `Parte de maior interesse: ${ev.seccaoInteresse || '-'}\n`;
+        content += `Comentário geral: ${ev.comentarios || '-'}\n`;
+        content += `Submetida em: ${ev.dataHora}\n`;
+      });
+
+      downloadTextFile(content, `registo_${c.email}_${new Date().toISOString().slice(0, 10)}.txt`, 'text/plain;charset=utf-8');
+      showToast(`Registo de ${c.name} descarregado.`, 'success');
+    }
+
+    function downloadTextFile(content, fileName, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // Prevenção contra CSV Formula Injection (CWE-1236)
+    function sanitizeCsvCell(val) {
+      if (val === null || val === undefined) return '""';
+      let str = String(val);
+      if (/^[=+\-@\t\r]/.test(str)) {
+        str = "'" + str;
+      }
+      return `"${str.replace(/"/g, '""')}"`;
+    }
+
+    // Exportação em CSV. O separador é o ponto e vírgula, que é o que o Excel em português espera
+    function downloadCsv(rows, fileName) {
+      const csv = "\uFEFF" + rows.map(row => row.map(sanitizeCsvCell).join(";")).join("\r\n");
+      downloadTextFile(csv, fileName, 'text/csv;charset=utf-8;');
+    }
+
+    // Uma linha por leitor
+    function exportManagerFullReport() {
+      const collabs = getAuditCollaborators();
+      if (collabs.length === 0) {
+        showToast('Não há leitores para exportar.', 'warning');
+        return;
+      }
+
+      const rows = [["Etiqueta", "Perfil", "Código válido até", "Entradas", "Aberturas", "Primeiro acesso", "Último acesso", "Notas", "Classificação", "Clareza", "Parte de maior interesse", "Comentário geral"]];
+      collabs.forEach(c => {
+        const ev = c.evaluations[0] || {};
+        rows.push([c.name, c.department, c.validUntil, c.entries, c.opens, c.firstAccess, c.lastAccess, c.notes.length,
+          ev.classificacao || '', ev.clareza || '', ev.seccaoInteresse || '', ev.comentarios || '']);
+      });
+
+      downloadCsv(rows, `leitores_${new Date().toISOString().slice(0, 10)}.csv`);
+      showToast('Resumo por leitor exportado em CSV.', 'success');
+    }
+
+    // Uma linha por nota e por comentário geral
+    function exportNotesReport() {
+      const rows = [["Etiqueta", "Página", "Data", "Texto"]];
+      getAuditCollaborators().forEach(c => {
+        c.notes.forEach(n => rows.push([c.name, n.page || 'Geral', n.timestamp, n.text]));
+        c.evaluations.forEach(ev => {
+          if (ev.comentarios) rows.push([c.name, 'Geral', ev.dataHora, ev.comentarios]);
+        });
+      });
+      if (rows.length === 1) {
+        showToast('Ainda não há notas para exportar.', 'warning');
+        return;
+      }
+
+      downloadCsv(rows, `notas_${new Date().toISOString().slice(0, 10)}.csv`);
+      showToast('Notas exportadas em CSV.', 'success');
+    }
+
+    // Utilitário de escape HTML
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Sistema de Toasts
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+
+      let colors = 'bg-slate-900 text-white border-slate-700';
+      let icon = 'fa-circle-info text-sky-400';
+      if (type === 'success') {
+        colors = 'bg-emerald-950 text-emerald-100 border-emerald-800';
+        icon = 'fa-circle-check text-emerald-400';
+      } else if (type === 'warning') {
+        colors = 'bg-amber-950 text-amber-100 border-amber-800';
+        icon = 'fa-triangle-exclamation text-amber-400';
+      } else if (type === 'danger') {
+        colors = 'bg-rose-950 text-rose-100 border-rose-800';
+        icon = 'fa-circle-xmark text-rose-400';
+      }
+
+      toast.className = `p-3.5 rounded-xl border shadow-xl flex items-center gap-2.5 text-xs font-semibold max-w-sm transition-all duration-300 pointer-events-auto ${colors}`;
+      toast.innerHTML = `
+        <i class="fa-solid ${icon} text-sm flex-shrink-0"></i>
+        <span class="flex-1">${msg}</span>
+      `;
+
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(10px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    // Fechar modais ao premir Esc
+    window.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' || e.key === 'Esc') {
+        if (isSessionLocked) return;
+        closeConfigModal();
+        closePrivacyModal();
+        closeConfigDropdown();
+        closeAllDropdowns();
+      }
+    });
+
+    /* Controladores de interface e cabeçalho unificado de utilizador.HTML */
+
+    /*
+     * Gestão de aparência e acessibilidade
+     * Temas: claro, escuro ou automático do sistema
+     * Ajustar o tamanho da letra (escala rem proporcional)
+     * Configurações de alto contraste para facilitar a leitura
+     */
+    const A11Y_FONT_KEY = 'vfx_font_scale';
+    const A11Y_CONTRAST_KEY = 'vfx_high_contrast';
+    const A11Y_THEME_MODE_KEY = 'theme_mode';
+    const PREFERS_DARK_MQL = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+    function getSystemTheme() {
+      return (PREFERS_DARK_MQL && PREFERS_DARK_MQL.matches) ? 'dark' : 'light';
+    }
+
+    function getStoredThemeMode() {
+      try {
+        return localStorage.getItem(A11Y_THEME_MODE_KEY) || 'auto';
+      } catch (e) {
+        return 'auto';
+      }
+    }
+
+    function applyThemeMode(mode, silent) {
+      const root = document.documentElement;
+
+      // Limpar classes de modos de visualização especiais
+      root.classList.remove('theme-reading', 'theme-a11y');
+
+      let effectiveDark = false;
+      if (mode === 'reading') {
+        root.classList.add('theme-reading');
+        root.classList.remove('dark');
+        effectiveDark = false;
+      } else if (mode === 'dark') {
+        root.classList.add('dark');
+        effectiveDark = true;
+      } else if (mode === 'light') {
+        root.classList.remove('dark');
+        effectiveDark = false;
+      } else if (mode === 'auto') {
+        effectiveDark = (getSystemTheme() === 'dark');
+        if (effectiveDark) {
+          root.classList.add('dark');
+        } else {
+          root.classList.remove('dark');
+        }
+      } else if (mode === 'a11y') {
+        root.classList.add('theme-a11y');
+        effectiveDark = (getSystemTheme() === 'dark');
+        if (effectiveDark) {
+          root.classList.add('dark');
+        } else {
+          root.classList.remove('dark');
+        }
+      }
+
+      try {
+        localStorage.setItem(A11Y_THEME_MODE_KEY, mode);
+        localStorage.setItem('theme', mode === 'reading' ? 'reading' : (effectiveDark ? 'dark' : 'light'));
+      } catch (e) { }
+
+      updateThemeIcons();
+      if (typeof refreshDashboard === 'function') {
+        refreshDashboard();
+      }
+      updateAccessibilityUI();
+
+      if (!silent && typeof showToast === 'function') {
+        const labels = {
+          'light': '1. Sol: Modo Claro ativado',
+          'dark': '2. Lua: Modo Escuro ativado',
+          'reading': '3. Livro: Modo de Leitura ativado (Conforto Ocular)',
+          'auto': 'Modo Automático (Sistema)',
+          'a11y': 'Modo de Acessibilidade'
+        };
+        showToast(labels[mode] || `Tema: ${mode}`, 'info');
+      }
+    }
+
+    function setThemeMode(mode) {
+      applyThemeMode(mode, false);
+    }
+
+    function toggleLights() {
+      const currentMode = getStoredThemeMode();
+      let nextMode = 'light';
+      if (currentMode === 'light') {
+        nextMode = 'dark';
+      } else if (currentMode === 'dark') {
+        nextMode = 'reading';
+      } else {
+        nextMode = 'light';
+      }
+      setThemeMode(nextMode);
+    }
+
+    function toggleThemeMode() {
+      toggleLights();
+    }
+
+    function setFontScale(scale, silent) {
+      const validScales = ['90', '100', '115', '125'];
+      if (!validScales.includes(String(scale))) scale = '100';
+      scale = String(scale);
+
+      const root = document.documentElement;
+      if (scale === '100') {
+        root.style.fontSize = '';
+      } else {
+        root.style.fontSize = `${scale}%`;
+      }
+
+      try {
+        localStorage.setItem(A11Y_FONT_KEY, scale);
+      } catch (e) { }
+
+      updateAccessibilityUI();
+
+      if (!silent && typeof showToast === 'function') {
+        const labels = { '90': 'Pequeno (90%)', '100': 'Padrão (100%)', '115': 'Grande (115%)', '125': 'Muito Grande (125%)' };
+        showToast(`Tamanho da letra ajustado para ${labels[scale] || scale + '%'}.`, 'info');
+      }
+    }
+
+    function stepFontScale(direction) {
+      const validScales = ['90', '100', '115', '125'];
+      let currentScale = '100';
+      try {
+        currentScale = localStorage.getItem(A11Y_FONT_KEY) || '100';
+      } catch (e) { }
+      let idx = validScales.indexOf(String(currentScale));
+      if (idx === -1) idx = 1;
+      const newIdx = Math.max(0, Math.min(validScales.length - 1, idx + direction));
+      setFontScale(validScales[newIdx], false);
+    }
+
+    function setHighContrast(enable, silent) {
+      const root = document.documentElement;
+      if (enable) {
+        root.classList.add('high-contrast');
+      } else {
+        root.classList.remove('high-contrast');
+      }
+
+      try {
+        localStorage.setItem(A11Y_CONTRAST_KEY, enable ? 'true' : 'false');
+      } catch (e) { }
+
+      updateAccessibilityUI();
+
+      if (!silent && typeof showToast === 'function') {
+        showToast(`Alto contraste ${enable ? 'ativado' : 'desativado'}.`, 'info');
+      }
+    }
+
+    function toggleHighContrast() {
+      const isHigh = document.documentElement.classList.contains('high-contrast');
+      setHighContrast(!isHigh, false);
+    }
+
+    function resetAccessibilityDefaults() {
+      setFontScale('100', true);
+      setHighContrast(false, true);
+      setThemeMode('auto');
+      if (typeof showToast === 'function') {
+        showToast('Definições de acessibilidade e aparência repostas.', 'info');
+      }
+    }
+
+    function updateAccessibilityUI() {
+      const currentMode = getStoredThemeMode();
+      let currentScale = '100';
+      let isHighContrast = false;
+      try {
+        currentScale = localStorage.getItem(A11Y_FONT_KEY) || '100';
+        isHighContrast = localStorage.getItem(A11Y_CONTRAST_KEY) === 'true';
+      } catch (e) { }
+
+      // Atualizar Cartões de Tema
+      const modes = ['light', 'dark', 'auto'];
+      modes.forEach(m => {
+        const card = document.getElementById(`themeOption${m.charAt(0).toUpperCase() + m.slice(1)}`);
+        if (!card) return;
+        const isSelected = (currentMode === m);
+        const checkIcon = card.querySelector('.theme-check');
+
+        if (isSelected) {
+          card.classList.add('border-indigo-600', 'bg-indigo-50/60', 'dark:bg-indigo-950/30', 'ring-2', 'ring-indigo-500/30');
+          card.classList.remove('border-slate-200', 'dark:border-slate-800', 'bg-white', 'dark:bg-[#101726]');
+          if (checkIcon) {
+            checkIcon.classList.remove('hidden');
+            checkIcon.classList.add('flex');
+          }
+        } else {
+          card.classList.remove('border-indigo-600', 'bg-indigo-50/60', 'dark:bg-indigo-950/30', 'ring-2', 'ring-indigo-500/30');
+          card.classList.add('border-slate-200', 'dark:border-slate-800', 'bg-white', 'dark:bg-[#101726]');
+          if (checkIcon) {
+            checkIcon.classList.add('hidden');
+            checkIcon.classList.remove('flex');
+          }
+        }
+      });
+
+      const themeCurrentLabel = document.getElementById('themeCurrentLabel');
+      if (themeCurrentLabel) {
+        const labels = { 'light': 'Claro', 'dark': 'Escuro', 'auto': 'Automático (Sistema)' };
+        themeCurrentLabel.textContent = labels[currentMode] || 'Automático';
+      }
+
+      // Atualizar Botões de Escala de Fonte
+      const scales = ['90', '100', '115', '125'];
+      scales.forEach(s => {
+        const btn = document.getElementById(`btnFontScale${s}`);
+        if (!btn) return;
+        const isSelected = (currentScale === s);
+        if (isSelected) {
+          btn.className = 'font-scale-btn py-2 px-1 text-center rounded-lg border border-indigo-600 bg-indigo-600 text-white font-bold text-xs shadow-xs transition cursor-pointer';
+        } else {
+          btn.className = 'font-scale-btn py-2 px-1 text-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-medium transition cursor-pointer';
+        }
+      });
+
+      const badge = document.getElementById('fontScaleDisplayBadge');
+      if (badge) {
+        const scaleNames = { '90': '90% (Pequeno)', '100': '100% (Padrão)', '115': '115% (Grande)', '125': '125% (Muito Grande)' };
+        badge.textContent = scaleNames[currentScale] || `${currentScale}%`;
+      }
+
+      const minusBtn = document.getElementById('btnFontMinus');
+      const plusBtn = document.getElementById('btnFontPlus');
+      if (minusBtn) minusBtn.disabled = (currentScale === '90');
+      if (plusBtn) plusBtn.disabled = (currentScale === '125');
+
+      // Atualizar Switch de Alto Contraste
+      const switchBtn = document.getElementById('highContrastSwitch');
+      const switchThumb = document.getElementById('highContrastThumb');
+      const contrastBadge = document.getElementById('highContrastBadge');
+
+      if (switchBtn && switchThumb) {
+        switchBtn.setAttribute('aria-checked', isHighContrast ? 'true' : 'false');
+        if (isHighContrast) {
+          switchBtn.classList.remove('bg-slate-300', 'dark:bg-slate-700');
+          switchBtn.classList.add('bg-indigo-600');
+          switchThumb.classList.remove('translate-x-0');
+          switchThumb.classList.add('translate-x-5');
+        } else {
+          switchBtn.classList.remove('bg-indigo-600');
+          switchBtn.classList.add('bg-slate-300', 'dark:bg-slate-700');
+          switchThumb.classList.remove('translate-x-5');
+          switchThumb.classList.add('translate-x-0');
+        }
+      }
+
+      if (contrastBadge) {
+        if (isHighContrast) {
+          contrastBadge.className = 'px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30';
+          contrastBadge.textContent = 'Ativado';
+        } else {
+          contrastBadge.className = 'px-2 py-0.5 rounded-full text-[9px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400';
+          contrastBadge.textContent = 'Desativado';
+        }
+      }
+
+      // Atualizar Menu Suspenso (Dropdown) de Definições Rápidas (Auto e Acessibilidade)
+      const btnAuto = document.getElementById('ddThemeAuto');
+      const btnA11y = document.getElementById('ddThemeA11y');
+
+      const activeCardClass = 'group flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl border-2 border-sky-500 bg-sky-50/80 dark:bg-sky-950/40 text-sky-800 dark:text-sky-200 shadow-xs transition cursor-pointer active:scale-95 font-bold ring-1 ring-sky-500/20';
+      const inactiveCardClass = 'group flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl border border-slate-200/80 dark:border-slate-700/60 bg-slate-50/60 hover:bg-slate-100 dark:bg-slate-800/40 dark:hover:bg-slate-800/80 text-slate-700 dark:text-slate-200 transition cursor-pointer active:scale-95 shadow-2xs';
+
+      if (btnAuto) {
+        btnAuto.className = (currentMode === 'auto') ? activeCardClass : inactiveCardClass;
+      }
+      if (btnA11y) {
+        btnA11y.className = (currentMode === 'a11y') ? activeCardClass : inactiveCardClass;
+      }
+
+      const ddFontScaleLabel = document.getElementById('ddFontScaleLabel');
+      if (ddFontScaleLabel) {
+        ddFontScaleLabel.textContent = `${currentScale}%`;
+      }
+      const ddBtnMinus = document.getElementById('ddBtnFontMinus');
+      const ddBtnPlus = document.getElementById('ddBtnFontPlus');
+      if (ddBtnMinus) ddBtnMinus.disabled = (currentScale === '90');
+      if (ddBtnPlus) ddBtnPlus.disabled = (currentScale === '125');
+
+      const ddSwitch = document.getElementById('ddHighContrastSwitch');
+      const ddThumb = document.getElementById('ddHighContrastThumb');
+      if (ddSwitch && ddThumb) {
+        ddSwitch.setAttribute('aria-checked', isHighContrast ? 'true' : 'false');
+        if (isHighContrast) {
+          ddSwitch.classList.remove('bg-slate-300', 'dark:bg-slate-600');
+          ddSwitch.classList.add('bg-sky-600');
+          ddThumb.classList.remove('translate-x-0');
+          ddThumb.classList.add('translate-x-5');
+        } else {
+          ddSwitch.classList.remove('bg-sky-600');
+          ddSwitch.classList.add('bg-slate-300', 'dark:bg-slate-600');
+          ddThumb.classList.remove('translate-x-5');
+          ddThumb.classList.add('translate-x-0');
+        }
+      }
+
+      if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+      }
+    }
+
+    function initAccessibilitySettings() {
+      const mode = getStoredThemeMode();
+      applyThemeMode(mode, true);
+
+      let scale = '100';
+      let highContrast = false;
+      try {
+        scale = localStorage.getItem(A11Y_FONT_KEY) || '100';
+        highContrast = localStorage.getItem(A11Y_CONTRAST_KEY) === 'true';
+      } catch (e) { }
+
+      setFontScale(scale, true);
+      setHighContrast(highContrast, true);
+
+      if (PREFERS_DARK_MQL) {
+        PREFERS_DARK_MQL.addEventListener('change', () => {
+          if (getStoredThemeMode() === 'auto') {
+            applyThemeMode('auto', true);
+          }
+        });
+      }
+
+      window.addEventListener('storage', (e) => {
+        if (e.key === A11Y_THEME_MODE_KEY || e.key === 'theme') {
+          applyThemeMode(getStoredThemeMode(), true);
+        }
+        if (e.key === A11Y_FONT_KEY) {
+          setFontScale(e.newValue || '100', true);
+        }
+        if (e.key === A11Y_CONTRAST_KEY) {
+          setHighContrast(e.newValue === 'true', true);
+        }
+      });
+
+      updateAccessibilityUI();
+    }
+
+    function updateThemeIcons() {
+      const root = document.documentElement;
+      const isReading = root.classList.contains("theme-reading");
+      const isDark = root.classList.contains("dark");
+      const currentMode = getStoredThemeMode();
+
+      const thumb = document.getElementById("theme-toggle-thumb");
+      const iconSun = document.getElementById("icon-sun");
+      const iconMoon = document.getElementById("icon-moon");
+      const iconBook = document.getElementById("icon-book");
+      const btnLight = document.getElementById("theme-btn-light");
+      const btnDark = document.getElementById("theme-btn-dark");
+      const btnReading = document.getElementById("theme-btn-reading");
+
+      let activeIndex = 0; // 0 = Sol (Claro), 1 = Lua (Escuro), 2 = Livro (Leitura)
+      if (isReading || currentMode === 'reading') {
+        activeIndex = 2;
+      } else if (isDark || currentMode === 'dark') {
+        activeIndex = 1;
+      } else {
+        activeIndex = 0;
+      }
+
+      if (thumb) {
+        const offset = activeIndex * 29; // 0px, 29px, 58px
+        thumb.style.transform = `translateX(${offset}px)`;
+        if (activeIndex === 2) {
+          thumb.className = "absolute top-[2px] left-[2.5px] w-[27px] h-[27px] rounded-full transition-all duration-300 ease-in-out shadow-xs bg-[#fdfaf3] border border-[#d2bc99] pointer-events-none";
+        } else if (activeIndex === 1) {
+          thumb.className = "absolute top-[2px] left-[2.5px] w-[27px] h-[27px] rounded-full transition-all duration-300 ease-in-out shadow-xs bg-[#101726] border border-slate-700/80 pointer-events-none";
+        } else {
+          thumb.className = "absolute top-[2px] left-[2.5px] w-[27px] h-[27px] rounded-full transition-all duration-300 ease-in-out shadow-xs bg-white border border-slate-200 pointer-events-none";
+        }
+      }
+
+      if (iconSun) {
+        if (activeIndex === 0) {
+          iconSun.className = "w-3.5 h-3.5 text-amber-500 scale-110 transition-all duration-200";
+        } else {
+          iconSun.className = "w-3.5 h-3.5 text-slate-400 dark:text-slate-500 group-hover:text-amber-500 transition-all duration-200";
+        }
+      }
+
+      if (iconMoon) {
+        if (activeIndex === 1) {
+          iconMoon.className = "w-3.5 h-3.5 text-sky-400 dark:text-sky-300 scale-110 transition-all duration-200";
+        } else {
+          iconMoon.className = "w-3.5 h-3.5 text-slate-400 dark:text-slate-500 group-hover:text-sky-400 transition-all duration-200";
+        }
+      }
+
+      if (iconBook) {
+        if (activeIndex === 2) {
+          iconBook.className = "w-3.5 h-3.5 text-amber-700 dark:text-amber-500 scale-110 transition-all duration-200";
+        } else {
+          iconBook.className = "w-3.5 h-3.5 text-slate-400 dark:text-slate-500 group-hover:text-amber-600 transition-all duration-200";
+        }
+      }
+
+      if (btnLight) btnLight.setAttribute("aria-pressed", activeIndex === 0 ? "true" : "false");
+      if (btnDark) btnDark.setAttribute("aria-pressed", activeIndex === 1 ? "true" : "false");
+      if (btnReading) btnReading.setAttribute("aria-pressed", activeIndex === 2 ? "true" : "false");
+
+      if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+      }
+    }
+
+    function toggleMobileMenu(show) {
+      const sidebar = document.getElementById('mobile-sidebar');
+      const backdrop = document.getElementById('mobile-sidebar-backdrop');
+      if (!sidebar || !backdrop) return;
+      if (show) {
+        backdrop.classList.remove('hidden');
+        setTimeout(() => {
+          backdrop.classList.remove('opacity-0');
+          sidebar.classList.remove('-translate-x-full');
+        }, 10);
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('opacity-0');
+        setTimeout(() => {
+          backdrop.classList.add('hidden');
+        }, 300);
+      }
+    }
+
+    function toggleDropdown(e, name) {
+      if (e) {
+        e.stopPropagation();
+        e.preventDefault();
+      }
+      const menu = document.getElementById(`dropdown-${name}-menu`);
+      if (!menu) return;
+      const isHidden = menu.classList.contains('hidden');
+      closeAllDropdowns();
+      if (isHidden) {
+        menu.classList.remove('hidden');
+        menu.classList.add('flex');
+      }
+    }
+
+    function closeAllDropdowns() {
+      ['areas', 'analise'].forEach(name => {
+        const menu = document.getElementById(`dropdown-${name}-menu`);
+        if (menu) {
+          menu.classList.add('hidden');
+          menu.classList.remove('flex');
+        }
+      });
+    }
+
+    function toggleM365AppLauncher() {
+      const launcher = document.getElementById('m365AppLauncher');
+      if (!launcher) return;
+      launcher.classList.toggle('hidden');
+    }
+
+    function toggleMsAccountFlyout(force) {
+      const flyout = document.getElementById('msAccountFlyout');
+      if (!flyout) return;
+      if (typeof force === 'boolean') {
+        flyout.classList.toggle('hidden', !force);
+      } else {
+        flyout.classList.toggle('hidden');
+      }
+    }
+
+    function scrollToTop() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showLandingPage() {
+      window.location.href = 'estrategia.html';
+    }
+
+    function showDashboardView(docName) {
+      if (isSessionLocked) return;
+      const docsView = document.getElementById("docsView");
+      const dashboardView = document.getElementById("dashboardView");
+      const suggestionsView = document.getElementById("suggestionsView");
+      const tabDocs = document.getElementById("header-tab-documents");
+      const selectedDocTitleEl = document.getElementById("selectedDocDashboardName");
+
+      if (docsView) docsView.classList.add("hidden");
+      if (dashboardView) dashboardView.classList.remove("hidden");
+      if (suggestionsView) suggestionsView.classList.add("hidden");
+
+      currentSelectedDoc = docName || currentSelectedDoc;
+      if (typeof openDropdownsState !== 'undefined' && openDropdownsState.clear) {
+        openDropdownsState.clear();
+      }
+
+      if (selectedDocTitleEl) {
+        selectedDocTitleEl.textContent = currentSelectedDoc;
+      }
+      populateDashboardDocSelect();
+
+      if (tabDocs) {
+        tabDocs.className = "header-action-btn flex-shrink-0 p-2 sm:px-3 sm:py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 transition-colors outline-none text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer";
+        tabDocs.innerHTML = '<i data-lucide="files" class="w-4 h-4 header-action-icon opacity-75"></i><span>Documentos</span>';
+      }
+
+      const tabSuggestionsDash = document.getElementById("header-tab-suggestions");
+      if (tabSuggestionsDash) {
+        tabSuggestionsDash.className = "header-action-btn flex-shrink-0 p-2 sm:px-3 sm:py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 transition-colors outline-none text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer relative";
+        tabSuggestionsDash.innerHTML = '<i data-lucide="message-square" class="w-4 h-4 header-action-icon opacity-75"></i><span>Sugestões</span><span id="headerSuggestionsBadgeDash" class="header-suggestions-badge hidden min-w-[16px] h-4 px-1 bg-amber-500 text-white rounded-full text-[10px] font-black items-center justify-center shadow-xs">0</span>';
+      }
+
+      const mobDocBtnDash = document.getElementById("mobile-tab-documents");
+      if (mobDocBtnDash) mobDocBtnDash.className = "flex items-center gap-3 w-full p-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none text-left";
+      const mobSugBtnDash = document.getElementById("mobile-tab-suggestions");
+      if (mobSugBtnDash) mobSugBtnDash.className = "flex items-center gap-3 w-full p-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none text-left";
+
+      try {
+        history.replaceState(null, null, "#dashboard");
+      } catch (e) { }
+
+      refreshDashboard();
+      updateAuthHeaderUI();
+      scrollToTop();
+      if (window.lucide) lucide.createIcons();
+      showToast(`Visão Geral de Desempenho: "${currentSelectedDoc}"`, "info");
+    }
+
+    // Controlo do Dropdown de Definições Rápidas
+    function toggleConfigDropdown(e = null) {
+      if (e && e.stopPropagation) e.stopPropagation();
+      const card = document.getElementById('settingsDropdownCard');
+      if (!card) return;
+      const willOpen = card.classList.contains('hidden');
+      if (willOpen) {
+        card.classList.remove('hidden');
+        updateAccessibilityUI();
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+      } else {
+        card.classList.add('hidden');
+      }
+    }
+
+    function closeConfigDropdown() {
+      const card = document.getElementById('settingsDropdownCard');
+      if (card && !card.classList.contains('hidden')) {
+        card.classList.add('hidden');
+      }
+    }
+
+    function toggleDdDadosDetails() {
+      const details = document.getElementById('ddDadosDetails');
+      const chevron = document.getElementById('ddDadosChevron');
+      if (!details) return;
+      const isHidden = details.classList.contains('hidden');
+      if (isHidden) {
+        details.classList.remove('hidden');
+        if (chevron) chevron.classList.add('rotate-180');
+      } else {
+        details.classList.add('hidden');
+        if (chevron) chevron.classList.remove('rotate-180');
+      }
+    }
+
+    function openConfigModal() {
+      const modal = document.getElementById('configModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        updateAccessibilityUI();
+      }
+    }
+
+    function closeConfigModal() {
+      const modal = document.getElementById('configModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function openPrivacyModal() {
+      const modal = document.getElementById('privacyModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+      }
+    }
+
+    function closePrivacyModal() {
+      const modal = document.getElementById('privacyModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function logoutCurrentUser() {
+      Gestor.leave();
+    }
+
+    function formatFirstAndLastName(user) {
+      if (!user) return '';
+      if (user.firstName && user.lastName) return `${user.firstName} ${user.lastName}`.trim();
+
+      const rawName = (user.name || user.displayName || user.fullName || '').trim();
+      let emailPersonName = '';
+      if (user.email) {
+        const userPart = user.email.split('@')[0];
+        if (userPart && !/^(gestor|utilizador|admin|auditor|g|u)$/i.test(userPart)) {
+          const emailParts = userPart.split(/[._-]/).filter(Boolean).map(p => p.charAt(0).toUpperCase() + p.slice(1).toLowerCase());
+          if (emailParts.length >= 2) {
+            emailPersonName = `${emailParts[0]} ${emailParts[emailParts.length - 1]}`;
+          } else if (emailParts.length === 1 && emailParts[0].length > 1) {
+            emailPersonName = emailParts[0];
+          }
+        }
+      }
+
+      if (emailPersonName && (!rawName || /^(g|u|gestor|utilizador|gestor de projeto|utilizador municipal)$/i.test(rawName))) {
+        return emailPersonName;
+      }
+
+      if (rawName && !/^(g|u|gestor|utilizador)$/i.test(rawName)) {
+        if (/^gestor(\s+de\s+projeto)?$/i.test(rawName) || /^utilizador(\s+municipal)?$/i.test(rawName)) {
+          return emailPersonName || rawName;
+        }
+        const clean = rawName.replace(/^(dr\.|dra\.|eng\.|engª|arq\.|arqª|prof\.|profª)\s+/i, '').trim();
+        const parts = clean.split(/\s+/).filter(Boolean);
+        if (parts.length >= 2) return `${parts[0]} ${parts[parts.length - 1]}`;
+        if (parts.length === 1) return emailPersonName || parts[0];
+      }
+
+      if (emailPersonName) return emailPersonName;
+      const isGestor = (user.role === 'Gestor' || user.role === 'Admin' || (user.email && user.email.toLowerCase().includes('gestor')));
+      return isGestor ? 'Gestor de Projeto' : 'Utilizador Municipal';
+    }
+
+    function getUserInitials(name, role = 'Utilizador') {
+      const fallback = role === 'Gestor' ? 'GP' : 'UM';
+      if (!name) return fallback;
+      const trimmed = name.trim();
+      if (/^gestor$/i.test(trimmed)) return 'G';
+      if (/^utilizador$/i.test(trimmed)) return 'U';
+      if (/^gestor\s+de\s+projeto$/i.test(trimmed)) return 'GP';
+      if (/^utilizador\s+municipal$/i.test(trimmed)) return 'UM';
+
+      const clean = trimmed.replace(/^(dr\.|dra\.|eng\.|engª|arq\.|arqª|prof\.|profª)\s+/i, '').trim();
+      const parts = clean.split(/\s+/).filter(Boolean);
+      if (parts.length >= 2) {
+        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+      }
+      if (parts.length === 1 && parts[0].length >= 1) {
+        return parts[0].substring(0, Math.min(2, parts[0].length)).toUpperCase();
+      }
+      return fallback;
+    }
+
+    function updateAuthHeaderUI() {
+      const btnSignIn = document.getElementById('btnHeaderSignIn');
+      const sessionContainer = document.getElementById('headerUserSessionContainer');
+      const avatarText = document.getElementById('headerAvatarText');
+      const flyoutName = document.getElementById('msFlyoutUserName');
+      const flyoutEmail = document.getElementById('msFlyoutUserEmail');
+      const flyoutRole = document.getElementById('msFlyoutUserRole');
+      const flyoutCircle = document.getElementById('msFlyoutAvatarCircle');
+
+      const btnLoginHeader = document.getElementById('btnLoginHeader');
+      const profileHeader = document.getElementById('userProfileHeader');
+      const waffleAvatar = document.getElementById('userAvatarText');
+      const waffleName = document.getElementById('userDisplayName');
+      const waffleEmail = document.getElementById('userDisplayEmail');
+
+      if (currentUser) {
+        if (btnSignIn) btnSignIn.classList.add('hidden');
+        if (sessionContainer) sessionContainer.classList.remove('hidden');
+        const isGestor = (currentUser.role === 'Gestor' || currentUser.role === 'Admin' || currentUser.role === 'Auditor' || !currentUser.role || currentUser.name === 'Gestor de Projeto' || currentUser.name === 'Gestor');
+        const roleLabel = isGestor ? 'Gestor' : 'Utilizador';
+        const firstAndLastName = formatFirstAndLastName(currentUser);
+        const initials = getUserInitials(firstAndLastName, roleLabel);
+
+        if (avatarText) avatarText.textContent = initials;
+        if (flyoutName) flyoutName.textContent = firstAndLastName;
+        if (flyoutEmail) flyoutEmail.textContent = currentUser.email || 'Acesso por código pessoal';
+        if (flyoutRole) flyoutRole.textContent = roleLabel;
+        if (flyoutCircle) flyoutCircle.textContent = initials;
+
+        if (btnLoginHeader) btnLoginHeader.classList.add('hidden');
+        if (profileHeader) {
+          profileHeader.classList.remove('hidden');
+          profileHeader.classList.add('flex');
+        }
+        if (waffleAvatar) waffleAvatar.textContent = initials;
+        if (waffleName) waffleName.textContent = firstAndLastName;
+        if (waffleEmail) waffleEmail.textContent = currentUser.email || 'Acesso por código pessoal';
+      } else {
+        if (btnSignIn) btnSignIn.classList.remove('hidden');
+        if (sessionContainer) sessionContainer.classList.add('hidden');
+        if (btnLoginHeader) btnLoginHeader.classList.remove('hidden');
+        if (profileHeader) {
+          profileHeader.classList.add('hidden');
+          profileHeader.classList.remove('flex');
+        }
+      }
+    }
+
+    // Monitorização de conectividade de rede (Online / Offline)
+    function updateNetworkStatusUI() {
+      const isOnline = navigator.onLine;
+      const banner = document.getElementById('offlineIndicatorBanner');
+      if (!banner) return;
+      if (!isOnline) {
+        banner.classList.remove('hidden');
+        showToast('Sem ligação à internet. Os dados no ecrã podem estar desatualizados.', 'warning');
+      } else {
+        if (!banner.classList.contains('hidden')) {
+          banner.className = 'bg-emerald-600 text-white font-bold text-[11px] sm:text-xs py-1.5 px-3 text-center flex items-center justify-center gap-2 shadow-sm z-[9000] select-none transition-all duration-300';
+          banner.innerHTML = '<i class="fa-solid fa-wifi text-xs"></i><span>Ligação à internet restabelecida com sucesso.</span>';
+          setTimeout(() => {
+            banner.classList.add('hidden');
+            banner.className = 'hidden bg-amber-500 text-slate-950 font-bold text-[11px] sm:text-xs py-1.5 px-3 sm:px-6 text-center flex items-center justify-center gap-2 shadow-sm z-[9000] select-none transition-all duration-300';
+          }, 3500);
+        }
+      }
+    }
+    window.addEventListener('online', updateNetworkStatusUI);
+    window.addEventListener('offline', updateNetworkStatusUI);
+
+    // Purga imediata em eventos de encerramento do separador ou saída da plataforma sem terminar a sessão
+    window.addEventListener('beforeunload', () => {
+      purgeSessionAndVolatileData(false);
+    });
+    window.addEventListener('pagehide', () => {
+      purgeSessionAndVolatileData(false);
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        purgeSessionAndVolatileData(false);
+      }
+    });
+
+    // Fechar dropdowns ao clicar fora
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#areas-dropdown-container') && !e.target.closest('#analise-dropdown-container')) {
+        closeAllDropdowns();
+      }
+      if (!e.target.closest('#btnM365Waffle') && !e.target.closest('#m365AppLauncher')) {
+        const launcher = document.getElementById('m365AppLauncher');
+        if (launcher && !launcher.classList.contains('hidden')) launcher.classList.add('hidden');
+      }
+      if (!e.target.closest('#btnUserAvatar') && !e.target.closest('#msAccountFlyout')) {
+        const flyout = document.getElementById('msAccountFlyout');
+        if (flyout && !flyout.classList.contains('hidden')) flyout.classList.add('hidden');
+      }
+      if (!e.target.closest('#headerSettingsDropdownWrapper')) {
+        closeConfigDropdown();
+      }
+    });
+
+    // Inicialização ao carregar a página
+    window.addEventListener('DOMContentLoaded', async () => {
+      // Só entra quem a base de dados reconhece como gestor. Os outros veem a mensagem de sem acesso
+      let allowed = false;
+      try {
+        allowed = await Gestor.start();
+      } catch (e) {
+        console.error(e);
+      }
+      if (!allowed) {
+        document.documentElement.classList.add('denied');
+        document.documentElement.classList.remove('gate');
+        return;
+      }
+
+      currentUser = {
+        id: Gestor.me.id,
+        name: Gestor.me.label,
+        email: '',
+        role: 'Gestor',
+        department: 'Acesso por código pessoal'
+      };
+      document.documentElement.classList.remove('gate');
+
+      // Acompanha a mudança de tema feita noutro separador
+      window.addEventListener('storage', (e) => {
+        if (e.key === 'theme') {
+          const isLight = e.newValue === 'light';
+          if (isLight) {
+            document.documentElement.classList.remove('dark');
+          } else {
+            document.documentElement.classList.add('dark');
+          }
+          updateThemeIcons();
+        }
+      });
+
+      showDashboardView(Gestor.docs.length ? Gestor.docs[0].title : '');
+
+      if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+      }
+      updateNetworkStatusUI();
+      initAccessibilitySettings();
+      updateAuthHeaderUI();
+    });
+  </script>
+</body>
+
+</html>
