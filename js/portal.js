@@ -16,6 +16,11 @@ const Portal = {
     return this.docs.find((d) => d.name.toLowerCase() === title) || null;
   },
 
+  // only decides what the page shows. what a session can read is decided by the database
+  isManager() {
+    return !!this.reader && (this.reader.role === 'manager' || this.reader.role === 'admin');
+  },
+
   // the page keys everything by e-mail. there is none, so one is made from the label
   userFromReader() {
     const slug = this.reader.label.toLowerCase().replace(/\s+/g, '-');
@@ -23,7 +28,7 @@ const Portal = {
       id: this.reader.id,
       name: this.reader.label,
       email: slug + '@codigo.pessoal',
-      role: this.reader.role === 'manager' ? 'Gestor' : 'Utilizador',
+      role: this.isManager() ? 'Gestor' : 'Utilizador',
       department: 'Acesso por código pessoal'
     };
   },
@@ -108,6 +113,12 @@ const Portal = {
       // keep the code out of the address bar and the history
       try { history.replaceState(null, '', location.pathname); } catch (e) {}
       this.say('');
+      // managers and admins start in the manager area. only right after the code:
+      // coming back to this page later, with the session still open, stays here
+      if (this.isManager()) {
+        location.replace('gestor.html');
+        return;
+      }
       await this.open(true);
     } catch (e) {
       console.error(e);
