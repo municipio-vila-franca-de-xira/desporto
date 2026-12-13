@@ -44,7 +44,7 @@
   <script>
     (function () {
       try {
-        // 1. Restaurar Tema e Modo Precoce (1. Sol - Claro, 2. Lua - Escuro, 3. Livro - Leitura)
+        // Restaurar Tema e Modo Precoce (1. Sol - Claro, 2. Lua - Escuro, 3. Livro - Leitura)
         var mode = localStorage.getItem('theme_mode') || 'auto';
         var savedTheme = localStorage.getItem('theme');
         var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -67,13 +67,13 @@
           document.documentElement.classList.add('theme-a11y');
         }
 
-        // 2. Restaurar Tamanho da Letra
+        // Restaurar Tamanho da Letra
         var fontScale = localStorage.getItem('vfx_font_scale');
         if (fontScale && fontScale !== '100') {
           document.documentElement.style.fontSize = fontScale + '%';
         }
 
-        // 3. Restaurar Alto Contraste
+        // Restaurar Alto Contraste
         if (localStorage.getItem('vfx_high_contrast') === 'true') {
           document.documentElement.classList.add('high-contrast');
         }
@@ -82,6 +82,17 @@
   </script>
 
   <style>
+    /* Escudo do cartão de entrada, no vermelho da Câmara */
+    #codeEntryIcon {
+      background: #f8e4e7;
+      color: #aa182c;
+    }
+
+    html.dark #codeEntryIcon {
+      background: rgba(170, 24, 44, 0.25);
+      color: #f1a3ad;
+    }
+
     body {
       font-family: "Inter", sans-serif;
       text-rendering: optimizeLegibility;
@@ -359,10 +370,10 @@
       }
     }
 
-    /* ============================================================
-       RESPONSIVIDADE E ISOLAMENTO: DESATIVAÇÃO DO MODO DIVIDIDO EM JANELAS < 1280px
-       (Garante que ao dividir o ecrã no browser a visualização passa automaticamente para Leitura)
-       ============================================================ */
+    /*
+     * Responsividade e isolamento: desativação do modo dividido em janelas < 1280px
+     * (Garante que ao dividir o ecrã no browser a visualização passa automaticamente para Leitura)
+     */
     @media (max-width: 1279px) {
 
       /* Barra divisória de redimensionamento é sempre oculta em ecrãs < 1280px */
@@ -393,9 +404,7 @@
       }
     }
 
-    /* ============================================================
-       MODO ECRÃ INTEIRO (FULL SCREEN): RECOLHER/OCULTAR RODAPÉ COMO NO CABEÇALHO
-       ============================================================ */
+    /* Modo ecrã inteiro (full screen): recolher/ocultar rodapé como no cabeçalho */
     :fullscreen #readerFooter,
     html.is-fullscreen #readerFooter,
     body.is-fullscreen #readerFooter,
@@ -415,9 +424,7 @@
       display: none !important;
     }
 
-    /* ==========================================================================
-       ACESSIBILIDADE: ALTO CONTRASTE E TIPOGRAFIA
-       ========================================================================== */
+    /* Acessibilidade: alto contraste e tipografia */
     html.high-contrast {
       filter: contrast(110%);
     }
@@ -489,10 +496,8 @@
       font-weight: 700 !important;
     }
 
-    /* ==========================================================================
-       MODO DE LEITURA INTEGRAL (DESDE O CABEÇALHO ATÉ AO RODAPÉ, INCLUINDO O DOCUMENTO)
-       ========================================================================== */
-    /* 1. Base e Fundo Global */
+    /* Modo de leitura integral (desde o cabeçalho até ao rodapé, incluindo o documento) */
+    /* Base e Fundo Global */
     html.theme-reading,
     html.theme-reading body {
       background-color: #fbf7ee !important;
@@ -505,7 +510,7 @@
       color: #eae3d5 !important;
     }
 
-    /* 2. Cabeçalho Principal (#mainAppHeader) */
+    /* Cabeçalho Principal (#mainAppHeader) */
     html.theme-reading #mainAppHeader {
       background-color: rgba(253, 251, 247, 0.95) !important;
       border-bottom: 1px solid #eae1d3 !important;
@@ -639,7 +644,7 @@
       box-shadow: 0 1px 4px rgba(90, 65, 30, 0.12) !important;
     }
 
-    /* 3. Barra de Ferramentas do Leitor (#canvasToolbar) e Sub-cabeçalho (#readerAreaHeader) */
+    /* Barra de Ferramentas do Leitor (#canvasToolbar) e Sub-cabeçalho (#readerAreaHeader) */
     html.theme-reading #canvasToolbar {
       background-color: #fdfbf7 !important;
       border-bottom: 1px solid #eae1d3 !important;
@@ -762,7 +767,7 @@
       visibility: visible !important;
     }
 
-    /* 4. Área de Leitura & Fundo do Canvas (#canvasScrollContainer) */
+    /* Área de Leitura & Fundo do Canvas (#canvasScrollContainer) */
     html.theme-reading #viewReader {
       background-color: #fbf7ee !important;
     }
@@ -785,7 +790,7 @@
       background-image: radial-gradient(circle at 50% 50%, rgba(100, 85, 65, 0.35) 1px, transparent 1px) !important;
     }
 
-    /* 5. O PRÓPRIO DOCUMENTO: Papel e Renderização no Canvas */
+    /* O PRÓPRIO DOCUMENTO: Papel e Renderização no Canvas */
     html.theme-reading #canvasWrapper,
     html.theme-reading .scrolling-page-card {
       background-color: #fffdf9 !important;
@@ -816,7 +821,7 @@
       transition: filter 0.3s ease;
     }
 
-    /* 6. Barra Divisória (Resizer) */
+    /* Barra Divisória (Resizer) */
     html.theme-reading #splitPaneResizer {
       background-color: #e5dac7 !important;
     }
@@ -825,7 +830,7 @@
       background-color: #3b352c !important;
     }
 
-    /* 7. Coluna Direita (Formulário, Avaliação, Notas) */
+    /* Coluna Direita (Formulário, Avaliação, Notas) */
     html.theme-reading #formSection,
     html.theme-reading #formContainer,
     html.theme-reading #notesPanelContainer {
@@ -875,7 +880,7 @@
       color: #eae1d1 !important;
     }
 
-    /* 8. Rodapés Uniformizados (desde o cabeçalho até ao rodapé) */
+    /* Rodapés Uniformizados (desde o cabeçalho até ao rodapé) */
     html.theme-reading footer {
       background-color: rgba(253, 251, 247, 0.95) !important;
       border-top: 1px solid #eae1d3 !important;
@@ -908,7 +913,7 @@
       color: #0284c7 !important;
     }
 
-    /* 9. Central de Documentos (#viewDocuments), Sugestões (#viewSuggestions) & Vista Login */
+    /* Central de Documentos (#viewDocuments), Sugestões (#viewSuggestions) & Vista Login */
     html.theme-reading #viewDocuments,
     html.theme-reading #viewSuggestions,
     html.theme-reading #viewLogin {
@@ -947,7 +952,7 @@
       background-color: #faf5ea !important;
     }
 
-    /* 10. Modais e Menus Suspensos */
+    /* Modais e Menus Suspensos */
     html.theme-reading #settingsDropdownCard,
     html.theme-reading #configModal>div,
     html.theme-reading #msAccountFlyout,
@@ -973,7 +978,7 @@
       border-right-color: #eae1d3 !important;
     }
 
-    /* 11. Cores utilitárias gerais no Modo Leitura (Conforme estrategia.html) */
+    /* Cores utilitárias gerais no Modo Leitura */
     html.theme-reading .bg-white {
       background-color: #fdfbf7 !important;
     }
@@ -1049,9 +1054,7 @@
       color: #a89a84 !important;
     }
 
-    /* ==========================================================================
-       MODO DE ACESSIBILIDADE (LEGIBILIDADE REFORÇADA E FOCO ELEVADO)
-       ========================================================================== */
+    /* Modo de acessibilidade (legibilidade reforçada e foco elevado) */
     html.theme-a11y body {
       letter-spacing: 0.025em;
       line-height: 1.65;
@@ -1065,9 +1068,7 @@
       outline-offset: 2px !important;
     }
 
-    /* ==========================================================================
-       ERGONOMIA TIPOGRÁFICA EM MODO ESCURO (LEITURA TRANQUILA, SUAVE & SEM FADIGA)
-       ========================================================================== */
+    /* Ergonomia tipográfica em modo escuro */
     html.dark:not(.high-contrast) {
       color-scheme: dark;
     }
@@ -1173,9 +1174,7 @@
       -webkit-text-fill-color: #1e293b !important;
     }
 
-    /* ==========================================================================
-       RESPONSIVIDADE DO PAINEL DE NOTAS E BOTÃO GUARDAR NOTA
-       ========================================================================== */
+    /* Responsividade do painel de notas e botão guardar nota */
     #formSection,
     #notesPanelContainer,
     #formContainer {
@@ -1335,9 +1334,7 @@
   <!-- Compatibilidade semântica com #viewLanding (Introdução acessível exclusivamente em estrategia.html) -->
   <div id="viewLanding" class="hidden"></div>
 
-  <!-- ======================================================================== -->
-  <!-- BARRA DE NAVEGAÇÃO SUPERIOR (ENQUADRADA COM O LEITOR E DOCUMENTO)         -->
-  <!-- ======================================================================== -->
+  <!-- Barra de navegação superior (enquadrada com o leitor e documento) -->
   <nav id="mainAppHeader"
     class="sticky top-0 w-full flex-shrink-0 z-[5000] bg-white/95 dark:bg-[#090d16]/95 backdrop-blur-xl border-b border-slate-200/90 dark:border-slate-800/80 shadow-xs dark:shadow-none transition-colors duration-300 select-none">
     <div class="w-full px-2 sm:px-4 lg:px-6 h-[50px] sm:h-[58px] flex items-center justify-between flex-nowrap">
@@ -1371,7 +1368,7 @@
           </div>
         </button>
 
-        <!-- Divisor vertical | -->
+        <!-- Divisor vertical -->
         <div class="w-px h-5 bg-slate-300 dark:bg-slate-800 mx-1.5 lg:mx-2.5"></div>
 
         <!-- Botão Topo -->
@@ -1449,7 +1446,7 @@
           </div>
         </div>
 
-        <!-- Instalações (Cor suave) -->
+        <!-- Instalações -->
         <button id="header-tab-instalacoes" onclick="showToast('Instalações: dados em estruturação.', 'info')"
           class="header-action-btn flex-shrink-0 p-2 sm:px-3 sm:py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 transition-colors outline-none text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-400 cursor-pointer"
           title="Instalações Desportivas (Dados em estruturação)">
@@ -1546,14 +1543,14 @@
 
       <!-- Direita: Identificador Gestor + Alternância de Cor (Lua/Sol) + Roda Dentada (Definições) + Avatar 'A' -->
       <div class="flex items-center flex-shrink-0 gap-1.5 sm:gap-2.5">
-        <!-- Identificador Visual: Área de Gestor (Apenas Indicativo Visual - Não Clicável) -->
-        <div id="headerGestorBadge"
-          class="hidden items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-300/80 dark:border-emerald-700/80 select-none shadow-2xs cursor-default"
-          title="Área de Gestão">
+        <!-- Área de Gestor: só aparece a quem entrou com um código de gestor -->
+        <a href="gestor.html" id="headerGestorBadge"
+          class="hidden items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-300/80 dark:border-emerald-700/80 shadow-2xs cursor-pointer"
+          title="Abrir a Área de Gestor">
           <i data-lucide="shield-check" class="w-4 h-4 sm:w-4.5 sm:h-4.5"></i>
-        </div>
+        </a>
 
-        <!-- Alternância de Cor / Tema: Switch 3 Opções (1. Sol - Claro, 2. Lua - Escuro, 3. Livro - Leitura) Conforme Pedido -->
+        <!-- Alternância de Cor / Tema: Switch 3 Opções (1. Sol - Claro, 2. Lua - Escuro, 3. Livro - Leitura) -->
         <div id="themeToggleSegmented"
           class="relative flex items-center justify-between w-[92px] h-[32px] p-[2.5px] rounded-full transition-all duration-300 ease-in-out select-none border border-slate-300/90 dark:border-slate-700/80 bg-slate-200/90 dark:bg-[#202738] shadow-2xs"
           role="group" aria-label="Opções de Tema: Claro, Escuro e Leitura">
@@ -1562,7 +1559,7 @@
           <span id="theme-toggle-thumb"
             class="absolute top-[2px] left-[2.5px] w-[27px] h-[27px] rounded-full transition-all duration-300 ease-in-out shadow-xs bg-white dark:bg-[#101726] border border-slate-200 dark:border-slate-700/80 pointer-events-none"></span>
 
-          <!-- 1. Ícone Sol (Modo Claro) -->
+          <!-- Ícone Sol (Modo Claro) -->
           <button type="button" onclick="setThemeMode('light')" id="theme-btn-light"
             class="relative z-10 w-[28px] h-[27px] rounded-full flex items-center justify-center transition-all duration-200 cursor-pointer outline-none touch-manipulation group"
             title="1. Sol - Modo Claro" aria-label="1. Sol - Modo Claro">
@@ -1570,7 +1567,7 @@
               class="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 group-hover:text-amber-500 transition-colors duration-200"></i>
           </button>
 
-          <!-- 2. Ícone Lua (Modo Escuro) -->
+          <!-- Ícone Lua (Modo Escuro) -->
           <button type="button" onclick="setThemeMode('dark')" id="theme-btn-dark"
             class="relative z-10 w-[28px] h-[27px] rounded-full flex items-center justify-center transition-all duration-200 cursor-pointer outline-none touch-manipulation group"
             title="2. Lua - Modo Escuro" aria-label="2. Lua - Modo Escuro">
@@ -1578,7 +1575,7 @@
               class="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 group-hover:text-sky-400 transition-colors duration-200"></i>
           </button>
 
-          <!-- 3. Ícone Livro (Modo Leitura) -->
+          <!-- Ícone Livro (Modo Leitura) -->
           <button type="button" onclick="setThemeMode('reading')" id="theme-btn-reading"
             class="relative z-10 w-[28px] h-[27px] rounded-full flex items-center justify-center transition-all duration-200 cursor-pointer outline-none touch-manipulation group"
             title="3. Livro - Modo Leitura" aria-label="3. Livro - Modo Leitura">
@@ -1595,11 +1592,11 @@
             <i data-lucide="settings" class="w-4 h-4 sm:w-5 sm:h-5"></i>
           </button>
 
-          <!-- Menu Suspenso de Definições Rápidas (Fiel ao Design da Imagem de Referência) -->
+          <!-- Menu Suspenso de Definições Rápidas -->
           <div id="settingsDropdownCard"
             class="hidden absolute right-0 top-full mt-2 w-64 sm:w-68 bg-white dark:bg-[#182030] text-slate-800 dark:text-slate-200 rounded-2xl shadow-xl border border-slate-200/90 dark:border-slate-700/70 p-4 z-[9999] select-none animate-scale-up">
 
-            <!-- 1. Cabeçalho: Título "Definições" e Botão Fechar -->
+            <!-- Cabeçalho: Título "Definições" e Botão Fechar -->
             <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100 dark:border-slate-800/80">
               <span class="text-sm font-bold text-slate-800 dark:text-slate-100 tracking-tight">Definições</span>
               <button type="button" onclick="closeConfigDropdown()"
@@ -1609,7 +1606,7 @@
               </button>
             </div>
 
-            <!-- 2. Secção "TEMA" (Auto, Acessibilidade) - Modo Leitura integrado na barra de cabeçalho -->
+            <!-- Secção "TEMA" (Auto, Acessibilidade) - Modo Leitura integrado na barra de cabeçalho -->
             <div class="mb-3.5">
               <span
                 class="block text-[11px] font-bold text-slate-400 dark:text-slate-500 mb-2 uppercase tracking-wider">TEMA</span>
@@ -1639,7 +1636,7 @@
               </div>
             </div>
 
-            <!-- 3. Secção "TAMANHO DA LETRA" -->
+            <!-- Secção "TAMANHO DA LETRA" -->
             <div class="pt-3 border-t border-slate-100 dark:border-slate-800/80 mb-3.5">
               <div class="flex items-center justify-between mb-2">
                 <span class="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">TAMANHO
@@ -1664,7 +1661,7 @@
               </div>
             </div>
 
-            <!-- 4. Secção "Alto Contraste" -->
+            <!-- Secção "Alto Contraste" -->
             <div class="pt-2 pb-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between">
               <span class="text-sm font-semibold text-slate-700 dark:text-slate-200">Alto Contraste</span>
               <button type="button" onclick="toggleHighContrast()" id="ddHighContrastSwitch" role="switch"
@@ -1675,7 +1672,7 @@
               </button>
             </div>
 
-            <!-- 5. Secção "Repor Padrão" -->
+            <!-- Secção "Repor Padrão" -->
             <div class="py-2.5 border-t border-slate-100 dark:border-slate-800/80">
               <button type="button" onclick="resetAccessibilityDefaults()"
                 class="text-xs font-semibold text-slate-400 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 transition cursor-pointer">
@@ -1683,7 +1680,7 @@
               </button>
             </div>
 
-            <!-- 6. Secção "Segurança: Zero Trust Local | 🔒" -->
+            <!-- Secção "Segurança: Zero Trust Local | " -->
             <div
               class="pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs">
               <div class="flex items-center gap-1.5">
@@ -1777,7 +1774,7 @@
     </div>
   </nav>
 
-  <!-- BANNER DE ESTADO DE LIGAÇÃO À REDE / MODO OFFLINE -->
+  <!-- Banner de estado de ligação à rede / modo offline -->
   <div id="offlineIndicatorBanner"
     class="hidden bg-amber-500 text-slate-950 font-bold text-[11px] sm:text-xs py-1.5 px-3 sm:px-6 text-center flex items-center justify-center gap-2 shadow-sm z-[9000] select-none transition-all duration-300">
     <i class="fa-solid fa-wifi-slash text-xs"></i>
@@ -1785,7 +1782,7 @@
       seguro.</span>
   </div>
 
-  <!-- MENU MOBILE LATERAL (SCROLL PERFEITO DE PESTRATÉGICO.BACKUP.HTML) -->
+  <!-- Menu mobile lateral -->
   <div id="mobile-sidebar-backdrop"
     class="md:hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[6000] hidden opacity-0 transition-opacity duration-300"
     onclick="toggleMobileMenu(false)"></div>
@@ -1818,8 +1815,8 @@
         class="flex items-center gap-3 w-full p-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none text-left cursor-pointer">
         <i data-lucide="message-square" class="w-5 h-5 opacity-70"></i> Sugestões
       </button>
-      <a href="gestor.html" onclick="toggleMobileMenu(false); return handleGestorLinkClick(event);"
-        class="flex items-center gap-3 w-full p-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none">
+      <a href="gestor.html" id="mobile-tab-gestor" onclick="toggleMobileMenu(false); return handleGestorLinkClick(event);"
+        class="hidden items-center gap-3 w-full p-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none">
         <i data-lucide="shield-check" class="w-5 h-5 opacity-70"></i> Área de Gestor
       </a>
       <div class="pt-4 pb-2 px-3 text-[10px] font-black uppercase tracking-widest text-slate-400">PILARES</div>
@@ -1855,12 +1852,10 @@
     </div>
   </div>
 
-  <!-- ======================================================================== -->
-  <!-- AVISO DE SESSÃO / REDIRECIONAMENTO PARA ESTRATEGIA.HTML                    -->
-  <!-- ======================================================================== -->
+  <!-- Aviso de sessão / redirecionamento para estrategia.HTML -->
   <div id="sessionLockOverlay" class="hidden"></div>
 
-  <!-- VISTA: SESSÃO CENTRALIZADA NO PLANO ESTRATÉGICO -->
+  <!-- Vista: sessão centralizada no plano estratégico -->
   <div id="viewLogin"
     class="hidden flex-1 flex flex-col justify-between items-center bg-slate-50 dark:bg-[#090d16] overflow-y-auto transition-colors duration-300">
     <div class="my-auto w-full flex justify-center items-center p-4 sm:p-6 py-8 flex-grow">
@@ -1868,7 +1863,7 @@
         class="bg-white dark:bg-[#151f32] rounded-2xl max-w-[440px] w-full p-6 sm:p-8 shadow-2xl border border-slate-200/90 dark:border-slate-800 text-center animate-scale-up relative transition-colors duration-300">
 
         <div
-          class="w-12 h-12 mx-auto mb-4 rounded-full bg-red-100 dark:bg-red-950/60 text-red-600 flex items-center justify-center text-xl">
+          id="codeEntryIcon" class="w-12 h-12 mx-auto mb-4 rounded-full flex items-center justify-center text-xl">
           <i class="fa-solid fa-shield-halved"></i>
         </div>
 
@@ -1883,7 +1878,7 @@
           <input type="text" id="accessCodeInput" required spellcheck="false" autocapitalize="off"
             class="w-full mb-4 px-3.5 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-mono text-xs sm:text-sm outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition">
           <button type="submit" id="codeEntryBtn"
-            class="w-full inline-flex items-center justify-center gap-2 py-3 px-6 rounded-xl bg-red-600 hover:bg-red-500 disabled:opacity-60 text-white font-semibold text-xs sm:text-sm shadow-md transition cursor-pointer">
+            class="w-full inline-flex items-center justify-center gap-2 py-3 px-6 rounded-xl bg-[#aa182c] hover:bg-[#851121] disabled:opacity-60 text-white font-semibold text-xs sm:text-sm shadow-md transition cursor-pointer">
             <i class="fa-solid fa-right-to-bracket"></i>
             <span>Entrar</span>
           </button>
@@ -1895,9 +1890,7 @@
       </div>
     </div>
 
-    <!-- ======================================================================== -->
-    <!-- RODAPÉ UNIFORMIZADO (CONFORME IMAGEM OFICIAL)                            -->
-    <!-- ======================================================================== -->
+    <!-- Rodapé uniformizado -->
     <footer
       class="mt-auto w-full border-t border-slate-200/80 dark:border-slate-800/80 bg-white/40 dark:bg-[#090d16]/60 backdrop-blur-md py-2.5 sm:py-3 px-3 sm:px-6 text-center select-none z-30 footer-safe-padding">
       <div class="max-w-4xl mx-auto flex flex-col items-center justify-center gap-1 sm:gap-1.5 text-center">
@@ -1918,9 +1911,7 @@
     </footer>
   </div>
 
-  <!-- ======================================================================== -->
-  <!-- VISTA: CENTRAL DE DOCUMENTOS                                             -->
-  <!-- ======================================================================== -->
+  <!-- Vista: central de documentos -->
   <div id="viewDocuments"
     class="hidden flex-1 flex flex-col justify-between bg-slate-50 dark:bg-[#090d16] overflow-y-auto transition-colors duration-300">
     <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex-grow space-y-6 sm:space-y-8">
@@ -1944,9 +1935,7 @@
       </div>
     </div>
 
-    <!-- ======================================================================== -->
-    <!-- RODAPÉ UNIFORMIZADO (CONFORME IMAGEM OFICIAL)                            -->
-    <!-- ======================================================================== -->
+    <!-- Rodapé uniformizado -->
     <footer
       class="mt-auto w-full border-t border-slate-200/80 dark:border-slate-800/80 bg-white/40 dark:bg-[#090d16]/60 backdrop-blur-md py-2.5 sm:py-3 px-3 sm:px-6 text-center select-none z-30 footer-safe-padding">
       <div class="max-w-4xl mx-auto flex flex-col items-center justify-center gap-1 sm:gap-1.5 text-center">
@@ -1967,9 +1956,7 @@
     </footer>
   </div>
 
-  <!-- ======================================================================== -->
-  <!-- VISTA: SUGESTÕES DO UTILIZADOR                                           -->
-  <!-- ======================================================================== -->
+  <!-- Vista: sugestões do utilizador -->
   <div id="viewSuggestions"
     class="hidden flex-1 flex flex-col justify-between bg-slate-50 dark:bg-[#090d16] overflow-y-auto transition-colors duration-300">
     <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex-grow space-y-6 sm:space-y-8">
@@ -1998,7 +1985,7 @@
         </div>
       </div>
 
-      <!-- GRELHA DE 3 CAIXAS DE SUGESTÕES ATIVAS (CONFORME IMAGEM PARTILHADA) -->
+      <!-- Grelha de 3 caixas de sugestões ativas -->
       <div>
         <div id="userSuggestionsActiveGrid" class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 items-stretch">
           <!-- Renderizado dinamicamente por renderUserSuggestionsPage() -->
@@ -2013,13 +2000,13 @@
         </div>
       </div>
 
-      <!-- CONTENTOR: SUGESTÕES ARQUIVADAS (CONFORME IMAGEM PARTILHADA) -->
+      <!-- Contentor: sugestões arquivadas -->
       <div
         class="bg-white dark:bg-[#151f32] rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm overflow-hidden">
         <!-- Cabeçalho do Card Arquivadas -->
         <div class="p-4 sm:p-5 flex items-center justify-between border-b border-slate-100 dark:border-slate-800/80">
           <div class="flex items-center gap-3">
-            <!-- Ícone Laranja de Pasta com Balão de Fala (Conforme Imagem Oficial) -->
+            <!-- Ícone Laranja de Pasta com Balão de Fala -->
             <div
               class="w-10 h-10 rounded-xl bg-orange-50 dark:bg-orange-950/40 text-[#f26522] flex items-center justify-center text-lg sm:text-xl font-bold border border-orange-200/60 dark:border-orange-800/50 shadow-2xs flex-shrink-0">
               <i class="fa-regular fa-folder-open"></i>
@@ -2098,18 +2085,16 @@
     </footer>
   </div>
 
-  <!-- ======================================================================== -->
-  <!-- VISTA 3: AMBIENTE DE LEITURA & DASHBOARD (PÁGINAS 3 E 4 DO PDF)          -->
-  <!-- ======================================================================== -->
+  <!-- Vista 3: ambiente de leitura & dashboard (páginas 3 e 4 do PDF) -->
   <div id="viewReader" class="hidden flex-1 flex flex-col overflow-hidden relative">
 
-    <!-- BARRA DE FERRAMENTAS SECUNDÁRIA UNIFICADA (PAGINAÇÃO, ZOOM, MODO, PROGRESSO, SEPARADORES) -->
+    <!-- Barra de ferramentas secundária unificada (paginação, zoom, modo, progresso, separadores) -->
     <div id="canvasToolbar"
       class="bg-white/95 dark:bg-[#0b111e]/95 px-1.5 sm:px-4 lg:px-6 py-1.5 sm:py-2 border-b border-slate-200/90 dark:border-slate-800/90 flex items-center justify-between gap-1 sm:gap-2 z-10 shadow-2xs flex-shrink-0 select-none transition-colors duration-300 overflow-x-auto no-scrollbar">
 
       <!-- Lado Esquerdo: Paginação, Zoom e Opções de Visualização Enquadradas -->
       <div id="canvasControlsGroup" class="flex items-center space-x-1 sm:space-x-2 flex-shrink-0">
-        <!-- 1. Caixa de Navegação de Página -->
+        <!-- Caixa de Navegação de Página -->
         <div id="readerPageNavContainer"
           class="h-[30px] inline-flex items-center bg-slate-100/90 dark:bg-slate-800/90 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700/80 text-xs shadow-2xs flex-shrink-0">
           <button type="button" id="btnPrevPage" onclick="prevPage()"
@@ -2132,7 +2117,7 @@
           </button>
         </div>
 
-        <!-- 2. Caixa de Controlo de Zoom -->
+        <!-- Caixa de Controlo de Zoom -->
         <div id="readerZoomContainer"
           class="h-[30px] inline-flex items-center bg-slate-100/90 dark:bg-slate-800/90 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700/80 text-xs shadow-2xs flex-shrink-0">
           <button type="button" onclick="zoomOut()"
@@ -2155,11 +2140,11 @@
           </button>
         </div>
 
-        <!-- 3. Caixa de Modos de Visualização & Ecrã: View With Scrolling (Switch On/Off), Fit one page, Full Screen -->
+        <!-- Caixa de Modos de Visualização & Ecrã: View With Scrolling (Switch On/Off), Fit one page, Full Screen -->
         <div id="readerViewModesContainer"
           class="h-[30px] inline-flex items-center bg-slate-100/90 dark:bg-slate-800/90 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700/80 text-xs shadow-2xs flex-shrink-0">
 
-          <!-- 1. View With Scrolling (Botão On/Off Conforme Imagem) -->
+          <!-- View With Scrolling -->
           <button type="button" id="btnViewScrolling" onclick="toggleScrollingView()"
             class="h-full flex items-center gap-1.5 px-2 rounded-md text-slate-700 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700/60 transition cursor-pointer touch-manipulation font-medium text-[11px] sm:text-xs outline-none select-none"
             title="View With Scrolling (Visualização com Rolagem Contínua)" aria-label="View With Scrolling">
@@ -2181,7 +2166,7 @@
 
           <div class="w-px h-3.5 bg-slate-300/80 dark:bg-slate-700/80 mx-0.5"></div>
 
-          <!-- 2. Fit one page (Apenas Ícone com tooltip 'Ajustar Página ') -->
+          <!-- Fit one page (Apenas Ícone com tooltip 'Ajustar Página ') -->
           <button type="button" id="btnFitOnePage" onclick="fitOnePage()"
             class="h-full w-7 sm:w-8 rounded-md text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-sky-400 hover:bg-white dark:hover:bg-slate-700 transition cursor-pointer touch-manipulation flex items-center justify-center text-xs"
             title="Ajustar Página " aria-label="Ajustar Página ">
@@ -2190,7 +2175,7 @@
 
           <div class="w-px h-3.5 bg-slate-300/80 dark:bg-slate-700/80 mx-0.5"></div>
 
-          <!-- 3. Full Screen (Apenas Ícone com tooltip 'Ecrãn Inteiro  ') -->
+          <!-- Full Screen (Apenas Ícone com tooltip 'Ecrãn Inteiro ') -->
           <button type="button" id="btnFullScreen" onclick="toggleFullScreen()"
             class="h-full w-7 sm:w-8 rounded-md text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-sky-400 hover:bg-white dark:hover:bg-slate-700 transition cursor-pointer touch-manipulation flex items-center justify-center text-xs"
             title="Ecrãn Inteiro  " aria-label="Ecrãn Inteiro  ">
@@ -2211,7 +2196,7 @@
       <!-- Lado Direito: Linha Organizada com Modo (Dividido/Leitura), Progresso e Separadores -->
       <div class="flex items-center justify-end space-x-1 sm:space-x-2 flex-shrink-0">
 
-        <!-- 1. Caixa do Alternador de Modo: Dividido / Leitura (Apenas Desktop Completo >= 1280px) -->
+        <!-- Caixa do Alternador de Modo: Dividido / Leitura (Apenas Desktop Completo >= 1280px) -->
         <div id="layoutToggleContainer"
           class="hidden xl:inline-flex h-[30px] items-center bg-slate-100/90 dark:bg-slate-800/90 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700/80 text-xs shadow-2xs flex-shrink-0">
           <button type="button" id="btnLayoutSplit" onclick="setLayout('split')"
@@ -2226,7 +2211,7 @@
           </button>
         </div>
 
-        <!-- 2. Caixa do Progresso de Leitura: ◔ Progresso: 50% -->
+        <!-- Caixa do Progresso de Leitura: ◔ Progresso: 50% -->
         <div id="progressContainer"
           class="h-[30px] inline-flex items-center bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700/80 rounded-lg px-2 sm:px-2.5 text-[11px] sm:text-xs text-slate-700 dark:text-slate-300 shadow-2xs flex-shrink-0"
           title="Progresso de Leitura">
@@ -2236,7 +2221,7 @@
           <span id="readingProgressTextMobile" class="hidden">50%</span>
         </div>
 
-        <!-- 3. Separador Leitura (Exclusivo para ecrãs < 1280px / janelas divididas) -->
+        <!-- Separador Leitura (Exclusivo para ecrãs < 1280px / janelas divididas) -->
         <button type="button" id="btnTabReader" onclick="setActiveReaderTab('doc')"
           class="xl:hidden h-[30px] inline-flex items-center space-x-1 px-2 sm:px-2.5 rounded-lg text-[11px] sm:text-xs font-bold transition shadow-2xs cursor-pointer bg-white dark:bg-slate-800 text-indigo-700 dark:text-sky-400 border border-slate-300 dark:border-slate-600 touch-manipulation flex-shrink-0"
           title="Ver Documento em Modo Leitura Completa">
@@ -2245,7 +2230,7 @@
           <span class="sm:hidden">Doc</span>
         </button>
 
-        <!-- 4. Caixa do Separador Notas de Leitura (1. Notas) -->
+        <!-- Caixa do Separador Notas de Leitura (1. Notas) -->
         <button type="button" id="btnTabNotes" onclick="setActiveReaderTab('notes')"
           class="h-[30px] inline-flex items-center space-x-1 sm:space-x-1.5 px-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-semibold transition shadow-2xs cursor-pointer bg-slate-100/90 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/80 hover:bg-white dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white touch-manipulation flex-shrink-0"
           title="Notas e Apontamentos de Leitura">
@@ -2255,7 +2240,7 @@
             class="hidden px-1.5 py-0.2 rounded-full text-[9px] bg-amber-600 text-white font-bold ml-0.5">0</span>
         </button>
 
-        <!-- 5. Caixa do Separador Avaliação (2. Avaliação) -->
+        <!-- Caixa do Separador Avaliação (2. Avaliação) -->
         <button type="button" id="btnTabEvaluation" onclick="setActiveReaderTab('evaluation')"
           class="h-[30px] inline-flex items-center space-x-1 sm:space-x-1.5 px-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-semibold transition shadow-2xs cursor-pointer bg-slate-100/90 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/80 hover:bg-white dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white touch-manipulation flex-shrink-0"
           title="Formulário de Avaliação">
@@ -2265,10 +2250,10 @@
       </div>
     </div>
 
-    <!-- CORPO PRINCIPAL COM DUAS COLUNAS: LEITOR PROTEGIDO + PAINEL LATERAL -->
+    <!-- Corpo principal com duas colunas: leitor protegido + painel lateral -->
     <main class="flex-1 flex overflow-hidden relative">
 
-      <!-- COLUNA ESQUERDA: VISUALIZADOR DE PDF PROTEGIDO COM MARCA DE ÁGUA -->
+      <!-- Coluna esquerda: visualizador de PDF protegido com marca de água -->
       <section id="readerSection"
         class="flex-1 flex flex-col bg-slate-100 dark:bg-[#0b0f19] border-r border-slate-200/90 dark:border-slate-800/90 relative overflow-hidden transition-all duration-300">
 
@@ -2411,7 +2396,7 @@
         </div>
       </section>
 
-      <!-- BARRA DIVISÓRIA REDIMENSIONÁVEL (SPLIT RESIZER) EM DESKTOP (>= 1280px) -->
+      <!-- Barra divisória redimensionável (split resizer) em desktop (>= 1280px) -->
       <div id="splitPaneResizer"
         class="hidden xl:flex w-2.5 hover:w-3 active:w-3 bg-slate-200/90 dark:bg-slate-800 hover:bg-indigo-500 dark:hover:bg-sky-500 active:bg-indigo-600 dark:active:bg-sky-400 cursor-col-resize items-center justify-center select-none transition-all duration-150 z-20 group relative flex-shrink-0 touch-none before:absolute before:-inset-x-1.5 before:inset-y-0 before:cursor-col-resize"
         title="Arraste para redimensionar as colunas (duplo clique para repor)">
@@ -2420,11 +2405,11 @@
         </div>
       </div>
 
-      <!-- COLUNA DIREITA: FORMULÁRIO DE FEEDBACK (PÁGINA 3) & NOTAS DE LEITURA (PÁGINA 4) -->
+      <!-- Coluna direita: formulário de feedback (página 3) & notas de leitura (página 4) -->
       <section id="formSection"
         class="w-full xl:w-[480px] flex flex-col bg-white dark:bg-[#151f32] overflow-hidden transition-all duration-300 border-l border-slate-200/80 dark:border-slate-800">
 
-        <!-- PAINEL DE AVALIAÇÃO (PÁGINA 3 DO PDF) -->
+        <!-- Painel de avaliação (página 3 do PDF) -->
         <div id="formContainer" class="hidden flex-1 overflow-y-auto p-4 sm:p-5 lg:p-6 space-y-4">
           <div class="max-w-3xl mx-auto w-full space-y-4">
 
@@ -2456,7 +2441,7 @@
                 </div>
               </div>
 
-              <!-- 1 Classificação Global * -->
+              <!-- Classificação Global -->
               <div
                 class="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-2">
                 <div class="flex items-center justify-between gap-2 flex-wrap mb-1">
@@ -2498,7 +2483,7 @@
                 <input type="hidden" id="selectedRating" required value="">
               </div>
 
-              <!-- 2 Clareza da Informação * -->
+              <!-- Clareza da Informação -->
               <div
                 class="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-2">
                 <label
@@ -2542,7 +2527,7 @@
                 </div>
               </div>
 
-              <!-- 3 Aspeto de Maior Interesse -->
+              <!-- Aspeto de Maior Interesse -->
               <div
                 class="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-2">
                 <label
@@ -2566,7 +2551,7 @@
                 </div>
               </div>
 
-              <!-- 4 O que destacaria ou o que mudaria? * -->
+              <!-- O que destacaria ou o que mudaria? -->
               <div
                 class="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-1.5">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -2634,7 +2619,7 @@
             <div id="successCard"
               class="hidden p-8 sm:p-12 bg-[#f0fbf5] dark:bg-[#0c1f18] rounded-3xl border border-emerald-200/70 dark:border-emerald-800/50 my-6 shadow-xs">
               <div class="text-center">
-                <!-- Ícone Checkmark Circular Verde Conforme Imagem -->
+                <!-- Ícone Checkmark Circular Verde -->
                 <div
                   class="w-14 h-14 sm:w-16 sm:h-16 bg-[#d1fae5] dark:bg-emerald-900/60 rounded-full flex items-center justify-center mx-auto mb-5 shadow-xs">
                   <svg class="w-7 h-7 sm:w-8 sm:h-8 text-[#059669] dark:text-emerald-400" fill="none"
@@ -2642,7 +2627,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                   </svg>
                 </div>
-                <!-- Mensagem de Confirmação Conforme Imagem -->
+                <!-- Mensagem de Confirmação -->
                 <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Muito
                   obrigado pela sua opinião!</h3>
                 <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-2 font-normal">A sua avaliação foi
@@ -2661,7 +2646,7 @@
           </div>
         </div>
 
-        <!-- PAINEL DE NOTAS DE LEITURA (PÁGINA 4 DO PDF) -->
+        <!-- Painel de notas de leitura (página 4 do PDF) -->
         <div id="notesPanelContainer" class="flex flex-1 overflow-y-auto p-4 sm:p-5 lg:p-6 flex-col space-y-4">
           <div class="max-w-3xl mx-auto w-full space-y-4">
 
@@ -2766,7 +2751,7 @@
               </div>
             </div>
 
-            <!-- Lista Dinâmica de Notas (Empty state conforme Página 4) -->
+            <!-- Lista Dinâmica de Notas -->
             <div id="notesListContainer" class="space-y-2.5 pb-6">
               <div id="emptyNotesPlaceholder"
                 class="p-8 text-center bg-white rounded-2xl border border-dashed border-slate-200 text-slate-400 space-y-2">
@@ -2787,9 +2772,7 @@
       </section>
     </main>
 
-    <!-- ======================================================================== -->
-    <!-- RODAPÉ UNIFORMIZADO (CONFORME IMAGEM OFICIAL)                            -->
-    <!-- ======================================================================== -->
+    <!-- Rodapé uniformizado -->
     <footer id="readerFooter"
       class="mt-auto w-full border-t border-slate-200/80 dark:border-slate-800/80 bg-white/40 dark:bg-[#090d16]/60 backdrop-blur-md py-2.5 sm:py-3 px-3 sm:px-6 text-center select-none z-30 footer-safe-padding">
       <div class="max-w-4xl mx-auto flex flex-col items-center justify-center gap-1 sm:gap-1.5 text-center">
@@ -2811,9 +2794,7 @@
 
   </div>
 
-  <!-- ======================================================================== -->
-  <!-- MODAL INFORMATIVO: PRIVACIDADE E DADOS (SUPERFICIAL E CONFORME)           -->
-  <!-- ======================================================================== -->
+  <!-- Modal informativo: privacidade e dados -->
   <div id="privacyModal"
     class="hidden fixed inset-0 z-[100000] bg-slate-900/60 backdrop-blur-sm items-center justify-center p-4 sm:p-6 select-none animate-fade-in"
     onclick="if(event.target === this) closePrivacyModal();">
@@ -2893,12 +2874,12 @@
     </div>
   </div>
 
-  <!-- MODAL DE LOGIN (REDIRECIONADO PARA ESTRATEGIA.HTML) -->
+  <!-- Modal de login (redirecionado para estrategia.HTML) -->
   <div id="loginModal" class="hidden"></div>
 
 
 
-  <!-- MODAL DO PAINEL DO GESTOR DO PROJETO (AUDITORIA & ANÁLISE DE COLABORADORES) -->
+  <!-- Modal do painel do gestor do projeto (auditoria & análise de colaboradores) -->
   <div id="managerDashboardModal"
     class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-5">
     <div
@@ -3019,15 +3000,13 @@
 
   
 
-  <!-- ======================================================================== -->
-  <!-- MODAL: ENVIAR SUGESTÃO (FORMULÁRIO & AGRADECIMENTO)                      -->
-  <!-- ======================================================================== -->
+  <!-- Modal: enviar sugestão (formulário & agradecimento) -->
   <div id="suggestionModal"
     class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[99999] flex items-center justify-center p-4">
     <div
       class="bg-white dark:bg-[#151f32] text-slate-900 dark:text-white rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-lg p-5 sm:p-6 animate-scale-up space-y-4">
 
-      <!-- PASSO 1: FORMULÁRIO DE SUBMISSÃO -->
+      <!-- Passo 1: formulário de submissão -->
       <div id="suggestionFormStep" class="space-y-4">
         <!-- Cabeçalho do Modal -->
         <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
@@ -3120,7 +3099,7 @@
         </div>
       </div>
 
-      <!-- PASSO 2: ECRÃ DE AGRADECIMENTO E FEEDBACK (TRANSIÇÃO SUAVE) -->
+      <!-- Passo 2: ecrã de agradecimento e feedback -->
       <div id="suggestionSuccessStep" class="hidden py-4 text-center space-y-4 animate-scale-up">
         <!-- Ícone de Visto com Animação -->
         <div
@@ -3172,9 +3151,7 @@
     </div>
   </div>
 
-  <!-- ======================================================================== -->
-  <!-- MODAL: DETALHES DA SUGESTÃO (VISUALIZAÇÃO COMPLETA)                       -->
-  <!-- ======================================================================== -->
+  <!-- Modal: detalhes da sugestão (visualização completa) -->
   <div id="suggestionDetailModal"
     class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[99999] flex items-center justify-center p-4">
     <div
@@ -3330,7 +3307,7 @@
               <span class="text-[10px] text-slate-400 font-medium">Personalização da leitura</span>
             </div>
 
-            <!-- 1.1 Temas (Claro, Escuro ou Automático do Sistema) -->
+            <!-- Temas (Claro, Escuro ou Automático do Sistema) -->
             <div class="space-y-2">
               <div class="flex items-center justify-between">
                 <label class="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
@@ -3397,7 +3374,7 @@
               </div>
             </div>
 
-            <!-- 1.2 Ajustar o Tamanho da Letra -->
+            <!-- Ajustar o Tamanho da Letra -->
             <div
               class="space-y-2.5 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
               <div class="flex items-center justify-between">
@@ -3460,7 +3437,7 @@
               </div>
             </div>
 
-            <!-- 1.3 Configurações de Alto Contraste -->
+            <!-- Configurações de Alto Contraste -->
             <div
               class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
               <div class="space-y-0.5">
@@ -3499,13 +3476,13 @@
           </div>
         </div>
 
-        <!-- ABA 2: DOCUMENTO & PDF -->
+        <!-- Aba 2: documento & PDF -->
         
 
-        <!-- ABA 2: MICROSOFT FORMS -->
+        <!-- Aba 2: Microsoft forms -->
         
 
-        <!-- ABA 3: SHAREPOINT & SEGURANÇA -->
+        <!-- Aba 3: Sharepoint & segurança -->
         
 
       </div>
@@ -3565,9 +3542,7 @@
       }
     }
 
-    /* ============================================================
-       REGISTO E RECUPERAÇÃO DA ÚLTIMA PÁGINA LIDA
-       ============================================================ */
+    /* Registo e recuperação da última página lida */
     function getLastReadPageStorageKey(docTitle) {
       const title = (docTitle || (typeof currentDocumentTitle !== 'undefined' ? currentDocumentTitle : '') || 'Plano Municipal de Desenvolvimento Desportivo').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '_');
       const email = (typeof currentUser !== 'undefined' && currentUser && currentUser.email) ? currentUser.email.toLowerCase().replace(/[^a-z0-9_-]/g, '_') : 'guest';
@@ -3650,9 +3625,7 @@
     const canvas = document.getElementById('pdfCanvas');
     const ctx = canvas.getContext('2d');
 
-    /* ============================================================
-       SEGURANÇA CORPORATIVA: ANTI-CAPTURA DE ECRÃ, CÓPIA E IMPRESSÃO
-       ============================================================ */
+    /* Segurança corporativa: anti-captura de ecrã, cópia e impressão */
     let screenShieldActive = false;
 
     // Ativa a proteção visual exclusiva para a área do documento/PDF
@@ -3692,7 +3665,7 @@
       }
     }
 
-    // 1. Bloqueio de Menu de Contexto (Botão Direito)
+    // Bloqueio de Menu de Contexto (Botão Direito)
     function handleRightClick(e) {
       e.preventDefault();
       clearSystemClipboard();
@@ -3705,7 +3678,7 @@
       return false;
     }, false);
 
-    // 2. Bloqueio de Atalhos de Teclado (PrintScreen, Ferramenta de Recorte / Snip & Sketch, Gravação, Ferramentas Dev, Cópia)
+    // Bloqueio de Atalhos de Teclado (PrintScreen, Ferramenta de Recorte / Snip & Sketch, Gravação, Ferramentas Dev, Cópia)
     let lastMetaKeyDownTime = 0;
     let lastShiftKeyDownTime = 0;
     let lastSnippingKeyTime = 0;
@@ -3799,7 +3772,7 @@
       }
     });
 
-    // 3. Captura no KeyUp (limpeza e bloqueio complementar para tecla PrintScreen)
+    // Captura no KeyUp (limpeza e bloqueio complementar para tecla PrintScreen)
     window.addEventListener('keyup', function (e) {
       if (e.key === 'PrintScreen' || e.code === 'PrintScreen' || e.keyCode === 44) {
         triggerScreenShield('Tentativa de captura de ecrã detetada.');
@@ -3808,7 +3781,7 @@
 
     let isTogglingFullscreen = false;
 
-    // 4. Detetor Anti-Captura de Ecrã & Ferramenta de Recorte (Exclusivo para a Área do Documento/PDF)
+    // Detetor Anti-Captura de Ecrã & Ferramenta de Recorte (Exclusivo para a Área do Documento/PDF)
     function hideProtectedContentInstantly() {
       // O ecrã fica estritamente bloqueado até o utilizador clicar no botão "Desbloquear"
       screenShieldActive = true;
@@ -3820,13 +3793,13 @@
       const scrollContainer = document.getElementById('canvasScrollContainer');
       const sharepointContainer = document.getElementById('sharepointContainer');
 
-      // 1. Exibe a cobertura opaca sobre a área do documento
+      // Exibe a cobertura opaca sobre a área do documento
       if (shield) {
         shield.classList.remove('hidden');
         shield.classList.add('flex');
       }
 
-      // 2. Oculta imediatamente os elementos gráficos do PDF
+      // Oculta imediatamente os elementos gráficos do PDF
       if (canvas) {
         canvas.style.display = 'none';
       }
@@ -3910,15 +3883,13 @@
       }
     });
 
-    // 5. Prevenção de Drag & Drop de imagens e elementos
+    // Prevenção de Drag & Drop de imagens e elementos
     document.addEventListener('dragstart', function (e) {
       e.preventDefault();
       return false;
     });
 
-    /**
-     * Renderiza a página solicitada no Canvas com nitidez máxima (HiDPI / Retina / 4K)
-     */
+    /* Renderiza a página solicitada no Canvas com nitidez máxima (HiDPI / Retina / 4K) */
     function renderPage(num) {
       if (!pdfDoc) return;
       pageRendering = true;
@@ -4150,7 +4121,7 @@
       });
     }
 
-    // 2. Opção da Barra: Fit one page (Ajusta uma página inteira na tela)
+    // Opção da Barra: Fit one page (Ajusta uma página inteira na tela)
     function fitOnePage() {
       if (!pdfDoc) return;
       currentFitMode = 'onePage';
@@ -4189,7 +4160,7 @@
       });
     }
 
-    // 1. Opção da Barra: View With Scrolling (Visualização com Rolagem Contínua)
+    // Opção da Barra: View With Scrolling (Visualização com Rolagem Contínua)
     function toggleScrollingView() {
       setScrollingView(!isScrollingView);
     }
@@ -4406,7 +4377,7 @@
       }
     }, 200);
 
-    // 3. Opção da Barra: Full Screen (Ecrã Inteiro)
+    // Opção da Barra: Full Screen (Ecrã Inteiro)
     function toggleFullScreen() {
       isTogglingFullscreen = true;
       setTimeout(() => { isTogglingFullscreen = false; }, 1000);
@@ -4500,9 +4471,7 @@
       document.getElementById('zoomLevel').textContent = Math.round(scale * 100) + '%';
     }
 
-    /**
-     * Exibe o estado vazio no leitor seguro quando não há PDF ativo
-     */
+    /* Exibe o estado vazio no leitor seguro quando não há PDF ativo */
     function showReaderEmptyState(customMsg) {
       pdfDoc = null;
       const loader = document.getElementById('loader');
@@ -4529,9 +4498,7 @@
       if (pageNumEl) pageNumEl.textContent = '0';
     }
 
-    /**
-     * Converte string Base64 em Uint8Array em memória RAM
-     */
+    /* Converte string Base64 em Uint8Array em memória RAM */
     function base64ToUint8Array(base64) {
       const cleanBase64 = base64.replace(/\s+/g, '');
       const binaryString = atob(cleanBase64);
@@ -4543,9 +4510,7 @@
       return bytes;
     }
 
-    /**
-     * Localiza o PDF embutido em window.VFX_LIVROS_STORAGE (permitindo leitura segura instantânea sob file:///)
-     */
+    /* Localiza o PDF embutido em window.VFX_LIVROS_STORAGE (permitindo leitura segura instantânea sob file:///) */
     function getEmbeddedPdfData(pathOrTitle) {
       if (!pathOrTitle) return null;
 
@@ -4605,7 +4570,7 @@
     }
 
     /**
-     * Retorno inteligente do leitor seguro:
+     * Retorno inteligente do leitor seguro
      * Se o utilizador veio da Área do Gestor (gestor.html), regressa à Gestão; caso contrário, vai para Central de Documentos
      */
     function handleBackFromReader() {
@@ -4629,9 +4594,7 @@
       }
     }
 
-    /**
-     * Auxiliar para descarregar o ficheiro binário PDF diretamente na UI thread (Ambientes HTTP/HTTPS)
-     */
+    /* Auxiliar para descarregar o ficheiro binário PDF diretamente na UI thread (Ambientes HTTP/HTTPS) */
     function fetchPdfBinary(url) {
       return new Promise((resolve, reject) => {
         try {
@@ -4668,9 +4631,7 @@
       });
     }
 
-    /**
-     * Carrega ficheiro PDF real a partir da pasta livros/ ou do storage binário local
-     */
+    /* Carrega ficheiro PDF real a partir da pasta livros/ ou do storage binário local */
     function loadPdfFromUrl(filePath, docTitle) {
       if (!filePath || filePath.endsWith('.html')) {
         showReaderEmptyState();
@@ -4733,7 +4694,7 @@
 
         const candidate = uniqueCandidates[index];
 
-        // 1. Prioridade máxima: Tentar obter o ficheiro binário em memória a partir de window.VFX_LIVROS_STORAGE
+        // Prioridade máxima: Tentar obter o ficheiro binário em memória a partir de window.VFX_LIVROS_STORAGE
         // Isso resolve a 100% o carregamento local sob protocolo file:/// em qualquer browser sem bloqueios de CORS!
         const b64Data = getEmbeddedPdfData(candidate) || getEmbeddedPdfData(docTitle);
         if (b64Data && b64Data.length > 50) {
@@ -4803,9 +4764,7 @@
       tryLoadCandidate(0);
     }
 
-    /**
-     * Inicializa o leitor seguro com o documento ativo ou exibe o estado limpo
-     */
+    /* Inicializa o leitor seguro com o documento ativo ou exibe o estado limpo */
     function loadInitialOrActiveDocument() {
       let publishedList = [];
       if (window.VfxLivrosGov) {
@@ -5130,12 +5089,12 @@
       }
     }
 
-    /* ==========================================================
-       ARQUITETURA DE SEGURANÇA MÁXIMA DA INFORMAÇÃO
-       1. LINKS PROTEGIDOS: HTTPS estrito, sem credenciais, domínios verificados
-       2. ZERO ARMAZENAMENTO NO BROWSER: Memória RAM volátil, purga no fecho
-       3. LIGAÇÃO SEGURA AOS SERVIDORES: Sandboxing de iframes, CSP e no-cache
-       ========================================================== */
+    /*
+     * Arquitetura de segurança máxima da informação
+     * LINKS PROTEGIDOS: HTTPS estrito, sem credenciais, domínios verificados
+     * ZERO ARMAZENAMENTO NO BROWSER: Memória RAM volátil, purga no fecho
+     * LIGAÇÃO SEGURA AOS SERVIDORES: Sandboxing de iframes, CSP e no-cache
+     */
 
     // Estado da Sessão Corporativa e Utilizador Institucional
     let currentUser = null; // { name, email, department, role, id, loginTime, pagesSeen: [], maxPage: 1 }
@@ -5200,7 +5159,7 @@
       const avgProg = totalCollabs > 0 ? (totalProg / totalCollabs / 100) : 0;
       const avgRating = totalEvals > 0 ? (sumRatings / totalEvals).toFixed(1) : 0;
 
-      // 1. Folha 📊 Resumo Executivo
+      // Folha Resumo Executivo
       const resumoData = [
         ["CÂMARA MUNICIPAL DE VILA FRANCA DE XIRA — AUDITORIA DOCUMENTAL & AVALIAÇÕES"],
         ["Consolidação de Avaliações, Métricas de Adesão e Apontamentos Críticos durante a Leitura dos Documentos"],
@@ -5214,28 +5173,28 @@
         ["4 Estrelas", list.filter(c => c.evaluations && c.evaluations.some(e => e.classificacao == 4)).length, "", "", "", "Relevante", list.reduce((acc, c) => acc + (c.notes || []).filter(n => (n.criticality || '').includes('Relevante')).length, 0)]
       ];
 
-      // 2. Folha ⭐ Avaliações
+      // Folha Avaliações
       const avaliacoesData = [
         ["REGISTO CONSOLIDADO DE AVALIAÇÕES DE DOCUMENTOS (QUESTIONÁRIOS DE LEITURA)"],
         ["Dados recolhidos automaticamente através do formulário de avaliação do portal de documentos seguros."],
         ["ID Avaliação", "Data & Hora", "Nome do Colaborador / Leitor", "Email Institucional", "Departamento / Divisão", "Documento Avaliado", "Classificação (1-5 ⭐)", "Clareza da Informação", "Secção / Pilar de Maior Interesse", "Comentários & Reflexões (Até 50 Palavras)", "Nº Palavras", "Relevância Decisória", "Estado de Validação"]
       ];
 
-      // 3. Folha 📝 Notas
+      // Folha Notas
       const notasData = [
         ["REGISTO DE NOTAS, APONTAMENTOS E DESTAQUES REALIZADOS DURANTE A LEITURA"],
         ["Apontamentos críticos, dúvidas e propostas de revisão associadas às páginas específicas dos documentos."],
         ["ID Nota", "Data & Hora", "Nome do Colaborador", "Email Institucional", "Departamento", "Documento", "Página", "Conteúdo do Apontamento / Nota Crítica", "Tag / Categoria", "Nível de Criticidade", "Estado de Resolução", "Ação / Parecer da Equipa"]
       ];
 
-      // 4. Folha 👥 Leitores
+      // Folha Leitores
       const leitoresData = [
         ["AUDITORIA DE LEITURA & ADESÃO INDIVIDUAL DA EQUIPA"],
         ["Monitorização de acessos, progresso de leitura página a página e tempos de permanência."],
         ["ID Leitor", "Nome do Colaborador", "Email Institucional", "Departamento / Pelouro", "Documento", "Primeiro Acesso", "Último Acesso", "Pág. Máxima", "Total Págs.", "Progresso (%)", "Nº Apontamentos", "Avaliação Realizada?", "Estado da Leitura"]
       ];
 
-      // 5. Folha ⚙️ Dicionário de Dados
+      // Folha Dicionário de Dados
       const dicionarioData = [
         ["LISTAS DE VALIDAÇÃO E ESTRUTURA METODOLÓGICA"],
         [],
@@ -5654,7 +5613,7 @@
       try {
         const parsed = new URL(cleaned);
 
-        // 1. Obrigatório protocolo HTTPS (Pilar 3: Canal Encriptado)
+        // Obrigatório protocolo HTTPS (Pilar 3: Canal Encriptado)
         if (parsed.protocol !== 'https:') {
           return {
             valid: false,
@@ -5662,7 +5621,7 @@
           };
         }
 
-        // 2. Proibição de credenciais embutidas na URL (Prevenção de vazamento)
+        // Proibição de credenciais embutidas na URL (Prevenção de vazamento)
         if (parsed.username || parsed.password) {
           return {
             valid: false,
@@ -5670,7 +5629,7 @@
           };
         }
 
-        // 3. Verificação contra a Whitelist Institucional Autorizada
+        // Verificação contra a Whitelist Institucional Autorizada
         const host = parsed.hostname.toLowerCase();
         const isTrusted = ALLOWED_ENTERPRISE_DOMAINS.some(domain =>
           host === domain || host.endsWith('.' + domain)
@@ -5683,7 +5642,7 @@
           };
         }
 
-        // Validação adicional de Tenant Institucional (V-11): Se um tenant específico estiver configurado, restringir a esse tenant
+        // Validação adicional de Tenant Institucional: Se um tenant específico estiver configurado, restringir a esse tenant
         if (sharePointConfig.tenantName) {
           const tenantPrefix = sharePointConfig.tenantName.toLowerCase().replace('.sharepoint.com', '');
           if (host.includes('sharepoint.com') && !host.startsWith(tenantPrefix + '.') && !host.startsWith(tenantPrefix + '-my.')) {
@@ -5703,15 +5662,13 @@
       }
     }
 
-    // ==========================================================
-    // GESTÃO DE AVALIAÇÃO POR DOCUMENTO (BLOQUEIO APÓS SUBMISSÃO)
-    // ==========================================================
+    // Gestão de avaliação por documento (bloqueio após submissão)
 
     function getSubmittedEvaluationForDoc(docTitle) {
       const targetDoc = (docTitle || currentDocumentTitle || '').trim().toLowerCase();
       const userEmail = (currentUser && currentUser.email ? currentUser.email : '').toLowerCase();
 
-      // 1. Verificar em sessionStore.responses (ordem cronológica inversa: mais recente)
+      // Verificar em sessionStore.responses (ordem cronológica inversa: mais recente)
       if (sessionStore && Array.isArray(sessionStore.responses)) {
         const found = sessionStore.responses.slice().reverse().find(r => {
           const matchDoc = (r.document || '').trim().toLowerCase() === targetDoc;
@@ -5721,7 +5678,7 @@
         if (found) return found;
       }
 
-      // 2. Verificar em getAuditCollaborators()
+      // Verificar em getAuditCollaborators()
       try {
         const collabs = getAuditCollaborators();
         if (userEmail) {
@@ -5740,7 +5697,7 @@
         }
       } catch (err) { }
 
-      // 3. Fallback em localStorage (persistente por documento e utilizador)
+      // Fallback em localStorage (persistente por documento e utilizador)
       try {
         const storageKey = `eval_sub_${encodeURIComponent(targetDoc)}_${userEmail || 'default'}`;
         const stored = localStorage.getItem(storageKey);
@@ -5765,13 +5722,13 @@
       if (!formEl || !successCard) return;
 
       if (submittedEval) {
-        // Já existe avaliação submetida para este documento:
+        // Já existe avaliação submetida para este documento
         // Apresenta o ecrã de confirmação e prepara o formulário em modo bloqueado
         formEl.classList.add('hidden');
         successCard.classList.remove('hidden');
         populateAndLockEvaluationForm(submittedEval);
       } else {
-        // Não existe avaliação para este documento:
+        // Não existe avaliação para este documento
         // Exibe o formulário desbloqueado pronto para preenchimento
         successCard.classList.add('hidden');
         formEl.classList.remove('hidden');
@@ -5787,7 +5744,7 @@
       const banner = document.getElementById('evalSubmittedBanner');
       if (!formEl) return;
 
-      // 1. Classificação por Estrelas
+      // Classificação por Estrelas
       if (evalData.classificacao) {
         currentRating = evalData.classificacao;
         const hiddenRating = document.getElementById('selectedRating');
@@ -5808,21 +5765,21 @@
         if (ratingLabel) ratingLabel.textContent = `${evalData.classificacao}/5 estrelas`;
       }
 
-      // 2. Clareza da Informação (Radios bloqueados)
+      // Clareza da Informação (Radios bloqueados)
       const clarityRadios = document.querySelectorAll('input[name="clarity"]');
       clarityRadios.forEach(r => {
         r.checked = (r.value === evalData.clareza);
         r.disabled = true;
       });
 
-      // 3. Aspeto de Maior Interesse
+      // Aspeto de Maior Interesse
       const keySec = document.getElementById('keySection');
       if (keySec) {
         if (evalData.seccaoInteresse) keySec.value = evalData.seccaoInteresse;
         keySec.disabled = true;
       }
 
-      // 4. Comentários (Read-only)
+      // Comentários (Read-only)
       const commentsEl = document.getElementById('comments');
       if (commentsEl) {
         commentsEl.value = evalData.comentarios || '';
@@ -5830,7 +5787,7 @@
         handleCommentsWordLimit(commentsEl);
       }
 
-      // 5. Utilizador
+      // Utilizador
       const nameEl = document.getElementById('userName');
       if (nameEl) {
         nameEl.value = evalData.nome || (currentUser ? currentUser.name : '');
@@ -5842,14 +5799,14 @@
         emailEl.readOnly = true;
       }
 
-      // 6. Botão de Envio Bloqueado (conforme solicitado pelo utilizador)
+      // Botão de Envio Bloqueado
       if (btnSubmit) {
         btnSubmit.disabled = true;
         btnSubmit.className = "w-full bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-bold py-3 px-4 rounded-xl text-xs flex items-center justify-center space-x-2 cursor-not-allowed opacity-75 shadow-none border border-slate-300/80 dark:border-slate-700 pointer-events-none";
         btnSubmit.innerHTML = '<i class="fa-solid fa-lock text-xs"></i><span>Avaliação Já Submetida (Bloqueado)</span>';
       }
 
-      // 7. Banner explicativo no formulário
+      // Banner explicativo no formulário
       if (banner) banner.classList.remove('hidden');
     }
 
@@ -6031,9 +5988,7 @@
       }
     }
 
-    /* ==========================================================
-       INTEGRAÇÃO PROTEGIDA: MICROSOFT FORMS & SHAREPOINT
-       ========================================================== */
+    /* Integração protegida: Microsoft forms & Sharepoint */
 
     // Utilitário para limpar e extrair URLs caso o utilizador cole código <iframe> ou link sem https://
     function cleanAndExtractUrl(input) {
@@ -6509,9 +6464,7 @@
       }
     }
 
-    /* ============================================================
-       REDIMENSIONAMENTO INTERATIVO DA LARGURA DA CAIXA (DESKTOP)
-       ============================================================ */
+    /* Redimensionamento interativo da largura da caixa (desktop) */
     let isResizingSplit = false;
     let splitStartX = 0;
     let splitStartWidth = 480;
@@ -6646,9 +6599,7 @@
       }
     }
 
-    /* ============================================================
-       SISTEMA DE NOTAS DE LEITURA (MEMÓRIA VOLÁTIL RAM - ZERO DISCO)
-       ============================================================ */
+    /* Sistema de notas de leitura (memória volátil ram - zero disco) */
     function getStoredNotes() {
       if ((!sessionStore.notes || sessionStore.notes.length === 0) && typeof getAuditCollaborators === 'function') {
         try {
@@ -6681,9 +6632,7 @@
       }
     }
 
-    /* ============================================================
-       CONTROLO DE ENTRADA E TRANSIÇÕES DE PESTRATÉGICO.BACKUP.HTML
-       ============================================================ */
+    /* Controlo de entrada e transições de pestratégico.backup.HTML */
     function startApp() {
       if (!currentUser) {
         navigateTo('login');
@@ -6835,7 +6784,7 @@
       }
     }
 
-    // Abertura de documento diretamente no Leitor Seguro (Conforme indicação da imagem)
+    // Abertura de documento diretamente no Leitor Seguro
     function openDocumentInSecureReader(docName, explicitPath) {
       if (isSessionLocked) {
         showToast('Janela bloqueada. Por favor inicie sessão.', 'warning');
@@ -7126,15 +7075,13 @@
       Portal.leave();
     }
 
-    /* ============================================================
-       ALTERNÂNCIA DE COR (THEME TOGGLE) DE PESTRATÉGICO.BACKUP.HTML
-       ============================================================ */
-    /* ==========================================================================
-       GESTÃO DE APARÊNCIA E ACESSIBILIDADE
-       1. Temas: claro, escuro ou automático do sistema
-       2. Ajustar o tamanho da letra (escala rem proporcional)
-       3. Configurações de alto contraste para facilitar a leitura
-       ========================================================================== */
+    /* Alternância de cor (theme toggle) de pestratégico.backup.HTML */
+    /*
+     * Gestão de aparência e acessibilidade
+     * Temas: claro, escuro ou automático do sistema
+     * Ajustar o tamanho da letra (escala rem proporcional)
+     * Configurações de alto contraste para facilitar a leitura
+     */
     const A11Y_FONT_KEY = 'vfx_font_scale';
     const A11Y_CONTRAST_KEY = 'vfx_high_contrast';
     const A11Y_THEME_MODE_KEY = 'theme_mode';
@@ -7311,7 +7258,7 @@
         isHighContrast = localStorage.getItem(A11Y_CONTRAST_KEY) === 'true';
       } catch (e) { }
 
-      // 1. Atualizar Cartões de Tema
+      // Atualizar Cartões de Tema
       const modes = ['light', 'dark', 'reading', 'auto'];
       modes.forEach(m => {
         const card = document.getElementById(`themeOption${m.charAt(0).toUpperCase() + m.slice(1)}`);
@@ -7342,7 +7289,7 @@
         themeCurrentLabel.textContent = labels[currentMode] || 'Automático';
       }
 
-      // 2. Atualizar Botões de Escala de Fonte
+      // Atualizar Botões de Escala de Fonte
       const scales = ['90', '100', '115', '125'];
       scales.forEach(s => {
         const btn = document.getElementById(`btnFontScale${s}`);
@@ -7366,7 +7313,7 @@
       if (minusBtn) minusBtn.disabled = (currentScale === '90');
       if (plusBtn) plusBtn.disabled = (currentScale === '125');
 
-      // 3. Atualizar Switch de Alto Contraste
+      // Atualizar Switch de Alto Contraste
       const switchBtn = document.getElementById('highContrastSwitch');
       const switchThumb = document.getElementById('highContrastThumb');
       const contrastBadge = document.getElementById('highContrastBadge');
@@ -7396,7 +7343,7 @@
         }
       }
 
-      // 4. Atualizar Menu Suspenso (Dropdown) de Definições Rápidas (Auto e Acessibilidade)
+      // Atualizar Menu Suspenso (Dropdown) de Definições Rápidas (Auto e Acessibilidade)
       const btnAuto = document.getElementById('ddThemeAuto');
       const btnA11y = document.getElementById('ddThemeA11y');
 
@@ -7546,9 +7493,7 @@
       }
     }
 
-    /* ============================================================
-       DROPDOWNS & MENU MOBILE DE PESTRATÉGICO.BACKUP.HTML
-       ============================================================ */
+    /* Dropdowns & menu mobile de pestratégico.backup.HTML */
     function toggleDropdown(event, menuType) {
       if (event) {
         event.stopPropagation();
@@ -7731,9 +7676,7 @@
       handleNoteTextInput(textarea);
     }
 
-    /* ============================================================
-       AUTO-GUARDAR NOTA AO MUDAR DE PÁGINA (REQUISITO 2)
-       ============================================================ */
+    /* Auto-guardar nota ao mudar de página */
     function autoSaveNoteIfPresent(pageForNote) {
       const input = document.getElementById('noteTextInput');
       if (!input) return false;
@@ -7802,9 +7745,7 @@
       return true;
     }
 
-    /* ============================================================
-       GUARDAR NOTA MANUALMENTE (REQUISITO 1)
-       ============================================================ */
+    /* Guardar nota manualmente */
     function saveNote() {
       const input = document.getElementById('noteTextInput');
       const text = input ? input.value.trim() : '';
@@ -7873,9 +7814,7 @@
       }
     }
 
-    /* ============================================================
-       MODO DE SELEÇÃO E ELIMINAÇÃO DE NOTAS (REQUISITO 2)
-       ============================================================ */
+    /* Modo de seleção e eliminação de notas */
     let isNotesSelectionMode = false;
     let selectedNoteIds = new Set();
 
@@ -8207,13 +8146,11 @@
         .replace(/'/g, '&#039;');
     }
 
-    /* ============================================================
-       GESTÃO SEGURA DE DEFINIÇÕES: CONTROLO DE ACESSO DO ADMINISTRADOR
-       ============================================================ */
+    /* Gestão segura de definições: controlo de acesso do administrador */
     let isAdminAuthenticated = false;
     let adminAuthPin = null; // Removida chave hardcoded (V-02). Utiliza roles Entra ID ou PIN definido na sessão
 
-    // Controlo do Dropdown de Definições Rápidas (Proposta Visual Moderna e Lúdica)
+    // Controlo do Dropdown de Definições Rápidas
     function toggleConfigDropdown(e = null) {
       if (e && e.stopPropagation) e.stopPropagation();
       const card = document.getElementById('settingsDropdownCard');
@@ -8381,9 +8318,7 @@
       }, 3500);
     }
 
-    /* ============================================================
-       SISTEMA DE AUTENTICAÇÃO INSTITUCIONAL (MICROSOFT 365 / ENTRA ID)
-       ============================================================ */
+    /* Sistema de autenticação institucional (Microsoft 365 / entra ID) */
     let msalInstance = null;
 
     function initMsalIfPossible() {
@@ -8566,18 +8501,12 @@
 
       // Indicativo de Área de Gestão: Apenas ícone no canto direito quando sessão de Gestor está ativa
       const isGestor = checkIsGestorActive();
-      const badgeGestor = document.getElementById('headerGestorBadge');
-      if (isGestor) {
-        if (badgeGestor) {
-          badgeGestor.classList.remove('hidden');
-          badgeGestor.classList.add('flex');
-        }
-      } else {
-        if (badgeGestor) {
-          badgeGestor.classList.add('hidden');
-          badgeGestor.classList.remove('flex');
-        }
-      }
+      const gestorLinks = [document.getElementById('headerGestorBadge'), document.getElementById('mobile-tab-gestor')];
+      gestorLinks.forEach((link) => {
+        if (!link) return;
+        link.classList.toggle('hidden', !isGestor);
+        link.classList.toggle('flex', isGestor);
+      });
       updateSuggestionsBadge();
       if (typeof lucide !== 'undefined') lucide.createIcons();
     }
@@ -8628,7 +8557,7 @@
 
     // Login com Microsoft 365 (SSO Oficial M365 / Entra ID)
     async function loginWithMicrosoft() {
-      // 1. Tenta autenticar pelo módulo EntraAuth se disponível
+      // Tenta autenticar pelo módulo EntraAuth se disponível
       if (window.EntraAuth) {
         try {
           const profile = await EntraAuth.login();
@@ -8649,7 +8578,7 @@
         }
       }
 
-      // 2. Fallback para instância MSAL direta se configurada
+      // Fallback para instância MSAL direta se configurada
       if (msalInstance) {
         try {
           // Utilizar scopes com menor privilégio: User.Read e Sites.Selected
@@ -8678,7 +8607,7 @@
         }
       }
 
-      // 3. Autenticação institucional imediata (Entra ID SSO / Demonstração)
+      // Autenticação institucional imediata (Entra ID SSO / Demonstração)
       const emailInput = document.getElementById('loginEmailInput');
       const nameInput = document.getElementById('loginNameInput');
       const emailVal = (emailInput && emailInput.value.trim()) || 'ana.silva@empresa.pt';
@@ -8906,9 +8835,7 @@
       Portal.leave();
     }
 
-    /* ============================================================
-       REGISTO DE ATIVIDADE & AUDITORIA PARA O GESTOR DO PROJETO
-       ============================================================ */
+    /* Registo de atividade & auditoria para o gestor do projeto */
 
     function getOrCreateCollabRecord(user) {
       const collabs = getAuditCollaborators();
@@ -9095,9 +9022,7 @@
       if (badge) badge.textContent = collabs.length;
     }
 
-    /* ============================================================
-       SINCRONIZAÇÃO COM SHAREPOINT LISTS (MICROSOFT 365)
-       ============================================================ */
+    /* Sincronização com Sharepoint lists (Microsoft 365) */
 
     function saveSharePointConfig() {
       const listInput = document.getElementById('spListUrlInput');
@@ -9183,13 +9108,11 @@
       }
     }
 
-    /* ============================================================
-       PAINEL DE CONTROLO DO GESTOR DO PROJETO (AUDITORIA E ANÁLISE)
-       ============================================================ */
+    /* Painel de controlo do gestor do projeto (auditoria e análise) */
     let selectedCollabEmail = null;
 
     function openManagerDashboardModal() {
-      // Verificação de Autorização (V-01): Apenas utilizadores com role Gestor ou Administrador autenticado
+      // Verificação de Autorização: Apenas utilizadores com role Gestor ou Administrador autenticado
       const isGestor = (currentUser && (currentUser.role === 'Gestor' || currentUser.role === 'Admin')) || isAdminAuthenticated;
       if (!isGestor) {
         showToast('Acesso Restrito: Apenas utilizadores com a função "Gestor" têm autorização para aceder ao painel de auditoria.', 'danger');
@@ -9779,7 +9702,7 @@
         // Modo móvel: Ecrã dividido NUNCA é permitido!
         if (resizer) resizer.classList.add('hidden');
 
-        // Se transitou de desktop para mobile ou se ambas as secções estão abertas em simultâneo:
+        // Se transitou de desktop para mobile ou se ambas as secções estão abertas em simultâneo
         if (!wasMobile || (reader && form && !reader.classList.contains('hidden') && !form.classList.contains('hidden'))) {
           wasMobile = true;
           // Desativa o ecrã dividido e entra diretamente no modo de leitura móvel (doc)
@@ -9828,9 +9751,7 @@
       }, 50);
     });
 
-    // =========================================================================
-    // MÓDULO DE SUGESTÕES DOS UTILIZADORES (ARMAZENAMENTO E SUBMISSÃO)
-    // =========================================================================
+    // Módulo de sugestões dos utilizadores (armazenamento e submissão)
     const SUGGESTIONS_STORAGE_KEY = 'vfx_user_suggestions';
 
     function getDefaultSuggestions() {
@@ -9864,9 +9785,7 @@
       return str.trim().split(/\s+/).filter(Boolean).length;
     }
 
-    // =========================================================================
-    // RENDERIZAÇÃO DA PÁGINA DO UTILIZADOR (3 CAIXAS + TABELA ARQUIVADAS)
-    // =========================================================================
+    // Renderização da página do utilizador (3 caixas + tabela arquivadas)
     let isArchivedTableCollapsed = false;
 
     function renderUserSuggestionsPage() {
@@ -9904,7 +9823,7 @@
         }
       }
 
-      // Renderização das 3 Caixas Superiores (Conforme Imagem Oficial Partilhada)
+      // Renderização das 3 Caixas Superiores
       let cardsHtml = '';
       for (let i = 0; i < 3; i++) {
         const sug = activeSuggestions[i];
@@ -10135,9 +10054,7 @@
       }
     }
 
-    // =========================================================================
-    // MODAL DE SUBMISSÃO DE SUGESTÕES (FORMULÁRIO + AGRADECIMENTO)
-    // =========================================================================
+    // Modal de submissão de sugestões (formulário + agradecimento)
     function openSuggestionModal() {
       // Regra 1: Validação de quota máxima de 3 sugestões ativas
       const list = getStoredSuggestions();
@@ -10320,7 +10237,7 @@
       list.unshift(newSug);
       saveStoredSuggestions(list);
 
-      // Transição suave para o Ecrã de Agradecimento e Feedback (Requisito 2)
+      // Transição suave para o Ecrã de Agradecimento e Feedback
       const formStep = document.getElementById('suggestionFormStep');
       const successStep = document.getElementById('suggestionSuccessStep');
       const numEl = document.getElementById('feedbackSugNumber');
@@ -10394,12 +10311,12 @@
 
     // Inicialização ao carregar a página
     window.addEventListener('DOMContentLoaded', () => {
-      // 1. Restaura sessão ativa (obrigatório ter sido iniciada no estrategia.html)
+      // Restaura sessão ativa (obrigatório ter sido iniciada no estrategia.html)
 
       // Ajusta zoom padrão com base na resolução inicial do ecrã
       scale = window.innerWidth < 640 ? 0.85 : (window.innerWidth < 1280 ? 1.0 : 1.15);
 
-      // 2. Inicialização do estado de interface
+      // Inicialização do estado de interface
       updateStoredCount();
       updateNotesBadgeUI();
       updateNoteWordCounters();
@@ -10426,14 +10343,14 @@
         setActiveReaderTab('doc');
       }
 
-      // 3. Inicialização de Ícones Lucide e Sincronização de Tema
+      // Inicialização de Ícones Lucide e Sincronização de Tema
       if (typeof lucide !== 'undefined') {
         lucide.createIcons();
       }
       updateNetworkStatusUI();
       initAccessibilitySettings();
 
-      // 4. Inicialização de Auditoria Excel e Encaminhamento de visualização
+      // Inicialização de Auditoria Excel e Encaminhamento de visualização
       initAuditExcelFromDisk();
 
       window.addEventListener('storage', (e) => {
