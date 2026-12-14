@@ -1996,8 +1996,11 @@
       return currentUser;
     }
 
+    // O código pessoal que veio no link segue para o cartão de entrada, que aparece já preenchido.
+    // Só é verificado quando a pessoa carrega em "Entrar"
     function goToEntry() {
-      window.location.href = 'index.html';
+      const code = new URLSearchParams(window.location.search).get('c');
+      window.location.href = code ? 'index.html?c=' + encodeURIComponent(code) : 'index.html';
     }
 
     // Controlo de abertura & saltar introdução (#painel)
