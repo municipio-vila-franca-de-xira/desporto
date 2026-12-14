@@ -1,0 +1,2871 @@
+<!DOCTYPE html>
+<html lang="pt-PT" class="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Plano Estratégico Desportivo | CMVFX</title>
+
+  <!-- Cabeçalhos de Segurança da Informação & Proteção de Dados (Padrão Administração Pública / Setor Público) -->
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta http-equiv="Content-Security-Policy"
+    content="upgrade-insecure-requests; frame-src 'none'; default-src 'self' 'unsafe-inline' 'unsafe-eval' https: blob: data:; connect-src 'self' https:;">
+
+  <!-- Favicon Oficial VFX -->
+  <link rel="icon" type="image/png" href="assets/logo.png">
+
+  <!-- Tipos de letra, estilos e bibliotecas servidos pelo próprio site -->
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/estrategia.css">
+  <script src="vendor/lucide.min.js"></script>
+  <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+  <script src="vendor/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/painel.js"></script>
+
+  <!-- Deteção Precoce de Acesso Direto ao Painel (Apenas com Sessão Ativa) e Restauro de Acessibilidade -->
+  <script>
+    (function () {
+      try {
+        var h = (window.location.hash || "").toLowerCase();
+        var s = (window.location.search || "").toLowerCase();
+        var hasAuth = !!(sessionStorage.getItem('vfx_auth_session') || localStorage.getItem('vfx_auth_session') || sessionStorage.getItem('portaldocs_current_user') || localStorage.getItem('portaldocs_current_user'));
+        if (hasAuth && (h.indexOf("painel") !== -1 || h.indexOf("dashboard") !== -1 || s.indexOf("skipintro") !== -1)) {
+          document.documentElement.classList.add("skip-landing-intro");
+        }
+
+        // Restaurar Tema e Modo Precoce
+        var mode = localStorage.getItem('theme_mode') || 'auto';
+        var savedTheme = localStorage.getItem('theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var isDark = mode === 'dark' || (mode === 'auto' && (savedTheme === 'dark' || (!savedTheme && prefersDark))) || (mode === 'a11y' && (savedTheme === 'dark' || (!savedTheme && prefersDark)));
+        if (mode === 'light' || mode === 'reading') isDark = false;
+        if (isDark) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+        if (mode === 'reading') {
+          document.documentElement.classList.add('theme-reading');
+          document.documentElement.classList.remove('dark');
+        } else if (mode === 'a11y') {
+          document.documentElement.classList.add('theme-a11y');
+        }
+
+        // Restaurar Tamanho da Letra
+        var fontScale = localStorage.getItem('vfx_font_scale');
+        if (fontScale && fontScale !== '100') {
+          document.documentElement.style.fontSize = fontScale + '%';
+        }
+
+        // Restaurar Alto Contraste
+        if (localStorage.getItem('vfx_high_contrast') === 'true') {
+          document.documentElement.classList.add('high-contrast');
+        }
+      } catch (e) { }
+    })();
+  </script>
+  <style>
+    html.skip-landing-intro #landing-overlay {
+      display: none !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+  </style>
+
+  <style>
+    body {
+      font-family: "Inter", sans-serif;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background-color 0.4s ease, color 0.4s ease;
+    }
+
+    /* Animações da Entrada (Landing Page) */
+    @keyframes orb1 {
+
+      0%,
+      100% {
+        transform: scale(1) translate(0%, 0%);
+      }
+
+      50% {
+        transform: scale(1.1) translate(5%, 10%);
+      }
+    }
+
+    @keyframes orb2 {
+
+      0%,
+      100% {
+        transform: scale(1) translate(0%, 0%);
+      }
+
+      50% {
+        transform: scale(1.2) translate(-10%, -5%);
+      }
+    }
+
+    @keyframes runRight {
+      0% {
+        left: -10%;
+      }
+
+      100% {
+        left: 110%;
+      }
+    }
+
+    @keyframes fadeInUp {
+      0% {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-orb-1 {
+      animation: orb1 15s ease-in-out infinite;
+    }
+
+    .animate-orb-2 {
+      animation: orb2 18s ease-in-out infinite;
+      animation-delay: 2s;
+    }
+
+    .animate-run-1 {
+      animation: runRight 4s linear infinite;
+    }
+
+    .animate-run-2 {
+      animation: runRight 3.2s linear infinite;
+      animation-delay: 1.5s;
+    }
+
+    .animate-run-3 {
+      animation: runRight 5s linear infinite;
+      animation-delay: 0.5s;
+    }
+
+    .animate-fade-in-up {
+      animation: fadeInUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      opacity: 0;
+    }
+
+    /* Safe areas */
+    .pt-safe {
+      padding-top: max(12px, env(safe-area-inset-top));
+    }
+
+    .pb-safe {
+      padding-bottom: max(24px, env(safe-area-inset-bottom));
+    }
+
+    /* Desativa seleção de texto e arrasto em conformidade com segurança institucional */
+    .no-select,
+    body,
+    img,
+    svg {
+      -webkit-user-select: none !important;
+      -moz-user-select: none !important;
+      -ms-user-select: none !important;
+      user-select: none !important;
+      -webkit-user-drag: none !important;
+    }
+
+    /* Proteção ativa contra captura e impressão não autorizada via CSS */
+    @media print {
+
+      html,
+      body {
+        visibility: hidden !important;
+        display: none !important;
+        background: #0f172a !important;
+      }
+
+      body * {
+        display: none !important;
+      }
+
+      body::before {
+        visibility: visible !important;
+        content: "AVISO DE SEGURANÇA INSTITUCIONAL: Este documento é reservado. A sua impressão ou captura está estritamente restrita pela administração pública.";
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Inter', sans-serif;
+        font-size: 18pt;
+        font-weight: bold;
+        color: #ef4444;
+        text-align: center;
+        height: 100vh;
+        width: 100vw;
+        padding: 40px;
+        background: #0f172a;
+      }
+    }
+
+    /* Scrollbars elegantes */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+
+    .dark ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+
+    .dark ::-webkit-scrollbar-thumb {
+      background: #334155;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    @keyframes scaleUp {
+      from {
+        opacity: 0;
+        transform: scale(0.97) translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .animate-scale-up {
+      animation: scaleUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Classes utilitárias para substituir estilos inline */
+    .anim-delay-200 {
+      animation-delay: 0.2s;
+    }
+
+    .anim-delay-400 {
+      animation-delay: 0.4s;
+    }
+
+    .anim-delay-600 {
+      animation-delay: 0.6s;
+    }
+
+    .anim-delay-800 {
+      animation-delay: 0.8s;
+    }
+
+    .anim-delay-1000 {
+      animation-delay: 1s;
+    }
+
+    .runner-mask-gradient {
+      -webkit-mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
+      mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
+    }
+
+    .footer-safe-padding {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0.5rem));
+    }
+
+    /* Acessibilidade: alto contraste e tipografia */
+    html.high-contrast {
+      filter: contrast(110%);
+    }
+
+    html.high-contrast.dark {
+      background-color: #000000 !important;
+      color: #ffffff !important;
+    }
+
+    html.high-contrast.dark body {
+      background-color: #000000 !important;
+      color: #ffffff !important;
+    }
+
+    html.high-contrast.dark .bg-white,
+    html.high-contrast.dark .bg-slate-900,
+    html.high-contrast.dark .bg-slate-950,
+    html.high-contrast.dark [class*="bg-[#0b0f19]"],
+    html.high-contrast.dark [class*="bg-[#0f172a]"],
+    html.high-contrast.dark [class*="bg-[#151f32]"],
+    html.high-contrast.dark [class*="dark:bg-[#151f32]"],
+    html.high-contrast.dark [class*="dark:bg-[#0b0f19]"] {
+      background-color: #05070c !important;
+      border-color: #64748b !important;
+    }
+
+    html.high-contrast.dark button,
+    html.high-contrast.dark input,
+    html.high-contrast.dark select,
+    html.high-contrast.dark textarea {
+      border-color: #cbd5e1 !important;
+    }
+
+    html.high-contrast.dark .text-slate-400,
+    html.high-contrast.dark .text-slate-500 {
+      color: #cbd5e1 !important;
+    }
+
+    html.high-contrast:not(.dark) {
+      background-color: #ffffff !important;
+      color: #000000 !important;
+    }
+
+    html.high-contrast:not(.dark) body {
+      background-color: #ffffff !important;
+      color: #000000 !important;
+    }
+
+    html.high-contrast:not(.dark) .bg-slate-50,
+    html.high-contrast:not(.dark) .bg-slate-100 {
+      background-color: #ffffff !important;
+    }
+
+    html.high-contrast:not(.dark) button,
+    html.high-contrast:not(.dark) input,
+    html.high-contrast:not(.dark) select,
+    html.high-contrast:not(.dark) textarea {
+      border-color: #000000 !important;
+    }
+
+    html.high-contrast:not(.dark) .text-slate-400,
+    html.high-contrast:not(.dark) .text-slate-500,
+    html.high-contrast:not(.dark) .text-slate-600 {
+      color: #000000 !important;
+    }
+
+    html.high-contrast a {
+      text-decoration: underline !important;
+      font-weight: 700 !important;
+    }
+
+    /* Modo de leitura */
+    html.theme-reading body,
+    html.theme-reading main {
+      background-color: #fbf7ee !important;
+      color: #2b261f !important;
+    }
+
+    html.theme-reading.dark body,
+    html.theme-reading.dark main {
+      background-color: #1a1815 !important;
+      color: #eae3d5 !important;
+    }
+
+    html.theme-reading #mainAppHeader {
+      background-color: rgba(253, 251, 247, 0.95) !important;
+      border-bottom: 1px solid #eae1d3 !important;
+      box-shadow: 0 1px 4px rgba(90, 65, 30, 0.04) !important;
+    }
+
+    html.theme-reading #mainAppHeader button,
+    html.theme-reading #mainAppHeader a,
+    html.theme-reading #mainAppHeader span {
+      color: #382918;
+    }
+
+    /* Iniciais do Utilizador no Cabeçalho (Sempre branco nítido no círculo escuro) */
+    html.theme-reading #btnHeaderSignIn,
+    html.theme-reading #btnUserAvatar,
+    html.theme-reading #btnHeaderAvatar,
+    html.theme-reading #headerAvatarText,
+    html.theme-reading #btnHeaderSignIn span,
+    html.theme-reading #btnUserAvatar span,
+    html.theme-reading #btnHeaderAvatar span,
+    html.theme-reading.dark #btnHeaderSignIn,
+    html.theme-reading.dark #btnUserAvatar,
+    html.theme-reading.dark #btnHeaderAvatar,
+    html.theme-reading.dark #headerAvatarText,
+    html.theme-reading.dark #btnHeaderSignIn span,
+    html.theme-reading.dark #btnUserAvatar span,
+    html.theme-reading.dark #btnHeaderAvatar span {
+      color: #ffffff !important;
+      background-color: #1e293b !important;
+    }
+
+    html.theme-reading #msFlyoutAvatarCircle,
+    html.theme-reading.dark #msFlyoutAvatarCircle {
+      color: #ffffff !important;
+      background-color: #1e293b !important;
+    }
+
+    /* Abas do Cabeçalho em Modo Leitura: Fiel e Idêntico a utilizador.html */
+    html.theme-reading #mainAppHeader .header-action-btn:not(#header-tab-dashboard) {
+      background-color: transparent !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+    }
+
+    html.theme-reading #mainAppHeader .header-action-btn:not(#header-tab-dashboard):hover {
+      background-color: rgba(245, 238, 223, 0.7) !important;
+      border-color: transparent !important;
+    }
+
+    html.theme-reading.dark #mainAppHeader .header-action-btn:not(#header-tab-dashboard) {
+      background-color: transparent !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+    }
+
+    html.theme-reading.dark #mainAppHeader .header-action-btn:not(#header-tab-dashboard):hover {
+      background-color: rgba(255, 255, 255, 0.05) !important;
+      border-color: transparent !important;
+    }
+
+    html.theme-reading #themeToggleSegmented {
+      background-color: #ede5d5 !important;
+      border-color: #dcd1be !important;
+    }
+
+    html.theme-reading #theme-toggle-thumb {
+      background-color: #fdfaf3 !important;
+      border-color: #d2bc99 !important;
+      box-shadow: 0 1px 4px rgba(90, 65, 30, 0.12) !important;
+    }
+
+    html.theme-reading .bg-white {
+      background-color: #fdfbf7 !important;
+    }
+
+    html.theme-reading .bg-slate-50,
+    html.theme-reading .bg-slate-100 {
+      background-color: #f5eedf !important;
+    }
+
+    html.theme-reading .border-slate-200,
+    html.theme-reading .border-slate-100 {
+      border-color: #eae1d3 !important;
+    }
+
+    html.theme-reading #dropdown-areas-menu,
+    html.theme-reading #dropdown-pilares-menu {
+      background-color: #fdfbf7 !important;
+      border-color: #eae1d3 !important;
+      box-shadow: 0 10px 30px -4px rgba(90, 65, 30, 0.1) !important;
+    }
+
+    html.theme-reading #mobile-sidebar {
+      background-color: #fbf7ee !important;
+      border-right-color: #eae1d3 !important;
+    }
+
+    html.theme-reading #privacyModal>div,
+    html.theme-reading #suggestionsModal>div,
+    html.theme-reading #accessibilityModal>div {
+      background-color: #fdfbf7 !important;
+      border-color: #eae1d3 !important;
+    }
+
+    html.theme-reading input,
+    html.theme-reading textarea,
+    html.theme-reading select {
+      background-color: #fffdfa !important;
+      border-color: #dcd1be !important;
+      color: #2b261f !important;
+    }
+
+    /* Rodapé Uniformizado em Modo de Leitura */
+    html.theme-reading footer {
+      background-color: rgba(253, 251, 247, 0.95) !important;
+      border-top: 1px solid #eae1d3 !important;
+    }
+
+    html.theme-reading.dark footer {
+      background-color: rgba(26, 24, 21, 0.98) !important;
+      border-top: 1px solid #3b352c !important;
+    }
+
+    html.theme-reading footer p,
+    html.theme-reading footer span {
+      color: #78716c !important;
+    }
+
+    html.theme-reading.dark footer p,
+    html.theme-reading.dark footer span {
+      color: #a89a84 !important;
+    }
+
+    html.theme-reading footer button {
+      color: #44403c !important;
+    }
+
+    html.theme-reading.dark footer button {
+      color: #eae3d5 !important;
+    }
+
+    html.theme-reading footer button:hover {
+      color: #0284c7 !important;
+    }
+
+    html.theme-reading.dark .bg-white,
+    html.theme-reading.dark .bg-slate-900,
+    html.theme-reading.dark [class*="bg-[#090d16]"],
+    html.theme-reading.dark [class*="bg-[#101726]"] {
+      background-color: #221f1a !important;
+      border-color: #3b352c !important;
+    }
+
+    /* Modo de acessibilidade (legibilidade reforçada e foco elevado) */
+    html.theme-a11y body {
+      letter-spacing: 0.025em;
+      line-height: 1.65;
+    }
+
+    html.theme-a11y button:focus-visible,
+    html.theme-a11y a:focus-visible,
+    html.theme-a11y input:focus-visible,
+    html.theme-a11y select:focus-visible {
+      outline: 3px solid #0284c7 !important;
+      outline-offset: 2px !important;
+    }
+
+    /* Ergonomia tipográfica em modo escuro */
+    html.dark:not(.high-contrast) {
+      color-scheme: dark;
+    }
+
+    /* Fundo e texto base descansados para a visão (Slate-200 / #e2e8f0 em vez de branco puro) */
+    html.dark:not(.high-contrast) body {
+      color: #e2e8f0;
+    }
+
+    /* Cabeçalhos e Títulos: Pérola Suave (#f1f5f9) eliminando o choque e halo de #ffffff */
+    html.dark:not(.high-contrast) h1:not(#landing-overlay *),
+    html.dark:not(.high-contrast) h2:not(#landing-overlay *),
+    html.dark:not(.high-contrast) h3:not(#landing-overlay *),
+    html.dark:not(.high-contrast) h4:not(#landing-overlay *),
+    html.dark:not(.high-contrast) h5:not(#landing-overlay *),
+    html.dark:not(.high-contrast) h6:not(#landing-overlay *) {
+      color: #f1f5f9;
+      letter-spacing: -0.01em;
+    }
+
+    /* Suavização de elementos explicitamente marcados com dark:text-white para tom pérola descansado */
+    html.dark:not(.high-contrast) .dark\:text-white:not(#landing-overlay *) {
+      color: #f1f5f9 !important;
+    }
+
+    /* Parágrafos e textos descritivos: Slate-300 (#cbd5e1) com excelente conforto visual */
+    html.dark:not(.high-contrast) p:not(#landing-overlay *) {
+      color: #cbd5e1;
+    }
+
+    /* Elevação de contraste suave para textos de apoio, contadores e etiquetas secundárias */
+    html.dark:not(.high-contrast) .text-slate-400:not([class*="dark:text-"]):not(.text-amber-400):not(.text-emerald-400):not(.text-sky-400):not(.text-rose-400):not(.text-indigo-400):not(#landing-overlay *) {
+      color: #94a3b8;
+    }
+
+    html.dark:not(.high-contrast) .text-slate-500:not([class*="dark:text-"]):not(.text-amber-500):not(.text-emerald-500):not(.text-sky-500):not(.text-rose-500):not(#landing-overlay *) {
+      color: #94a3b8;
+    }
+
+    html.dark:not(.high-contrast) .text-slate-600:not([class*="dark:text-"]):not(#landing-overlay *) {
+      color: #cbd5e1;
+    }
+
+    /* Classes utilitárias dark:text refinadas para consistência */
+    html.dark:not(.high-contrast) .dark\:text-slate-400:not(#landing-overlay *) {
+      color: #94a3b8 !important;
+    }
+
+    html.dark:not(.high-contrast) .dark\:text-slate-300:not(#landing-overlay *) {
+      color: #cbd5e1 !important;
+    }
+
+    html.dark:not(.high-contrast) .dark\:text-slate-200:not(#landing-overlay *) {
+      color: #e2e8f0 !important;
+    }
+
+    html.dark:not(.high-contrast) .dark\:text-slate-100:not(#landing-overlay *) {
+      color: #f1f5f9 !important;
+    }
+
+    /* Inputs, Áreas de Pesquisa e Placeholders em Modo Escuro: Nítidos e legíveis sem cansar */
+    html.dark:not(.high-contrast) input::placeholder,
+    html.dark:not(.high-contrast) textarea::placeholder {
+      color: #94a3b8 !important;
+      opacity: 0.9 !important;
+    }
+
+    html.dark:not(.high-contrast) input,
+    html.dark:not(.high-contrast) select,
+    html.dark:not(.high-contrast) textarea {
+      color: #f1f5f9;
+    }
+
+    /* Suavização de contornos e caixas de texto internas em modo escuro */
+    html.dark:not(.high-contrast) .dark\:bg-\[\#0c1220\] {
+      background-color: #11192a !important;
+      border-color: rgba(51, 65, 85, 0.7) !important;
+    }
+
+    /*
+     * PÁGINA DE APRESENTAÇÃO / ENTRADA (#landing-overlay)
+     * Preservação estrita das cores originais
+     * Fundo #0b0f19, Gradiente Vermelho-Âmbar, "Desportivo" Branco e Botão Vermelho
+     */
+    #landing-overlay {
+      background-color: #0b0f19 !important;
+    }
+
+    #landing-overlay h1 {
+      background: linear-gradient(135deg, #ef4444 0%, #f59e0b 100%) !important;
+      -webkit-background-clip: text !important;
+      background-clip: text !important;
+      -webkit-text-fill-color: transparent !important;
+      color: transparent !important;
+      letter-spacing: normal !important;
+    }
+
+    #landing-overlay h1 span,
+    #landing-overlay h1 .text-white {
+      color: #ffffff !important;
+      -webkit-text-fill-color: #ffffff !important;
+      background: none !important;
+      -webkit-background-clip: unset !important;
+      background-clip: unset !important;
+    }
+
+    #landing-overlay p {
+      color: #cbd5e1 !important;
+    }
+
+    #landing-overlay #btnLaunchPlatform {
+      background-color: #dc2626 !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 20px rgba(220, 38, 38, 0.4) !important;
+    }
+
+    #landing-overlay #btnLaunchPlatform:hover {
+      background-color: #ef4444 !important;
+      box-shadow: 0 0 30px rgba(220, 38, 38, 0.6) !important;
+    }
+
+  </style>
+</head>
+
+<body
+  class="bg-slate-50 text-slate-800 dark:bg-[#090d16] dark:text-slate-100 min-h-[100dvh] h-[100dvh] flex flex-col overflow-hidden antialiased selection:bg-indigo-500/30 font-sans">
+
+  <!-- Página de entrada / landing overlay (apresentada ao iniciar) -->
+  <div id="landing-overlay"
+    class="fixed inset-0 z-[99999] bg-[#0b0f19] flex flex-col items-center justify-center overflow-y-auto overflow-x-hidden transition-opacity duration-1000 select-none p-3 sm:p-6">
+    <div
+      class="absolute -top-[20%] -left-[10%] w-[60vw] h-[60vw] bg-red-900/30 rounded-full blur-[100px] pointer-events-none animate-orb-1">
+    </div>
+    <div
+      class="absolute -bottom-[20%] -right-[10%] w-[50vw] h-[50vw] bg-amber-900/20 rounded-[40%_60%_70%_30%] blur-[120px] pointer-events-none animate-orb-2">
+    </div>
+
+    <div class="relative z-20 flex flex-col items-center px-2 py-4 sm:py-8 max-w-4xl w-full my-auto">
+      <!-- Emblema Oficial Circular VFX -->
+      <div
+        class="w-16 h-16 xs:w-20 xs:h-20 sm:w-28 sm:h-28 mb-3 sm:mb-6 rounded-full shadow-[0_0_30px_rgba(220,38,38,0.4)] border border-red-500/20 bg-[#aa182c] flex items-center justify-center p-1 animate-fade-in-up anim-delay-200">
+        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full drop-shadow-md"
+          aria-hidden="true">
+          <path d="M 40 110 C 60 55, 140 55, 160 110" fill="none" stroke="#ffffff" stroke-width="5"
+            stroke-linecap="round" />
+          <path d="M 35 115 C 50 45, 150 45, 165 115" fill="none" stroke="#ffffff" stroke-width="2"
+            stroke-linecap="round" opacity="0.8" />
+          <rect x="65" y="75" width="6" height="40" fill="#ffffff" transform="skewX(-5)" />
+          <rect x="85" y="65" width="6" height="50" fill="#ffffff" transform="skewX(-2)" />
+          <rect x="105" y="65" width="6" height="50" fill="#ffffff" transform="skewX(2)" />
+          <rect x="125" y="75" width="6" height="40" fill="#ffffff" transform="skewX(5)" />
+          <text x="100" y="155" font-family="'Inter', Arial, sans-serif" font-weight="900" font-size="56" fill="#ffffff"
+            text-anchor="middle" letter-spacing="-1.5">vfx</text>
+        </svg>
+      </div>
+
+      <!-- Título Principal com Gradiente Red-to-Amber -->
+      <h1
+        class="text-3xl xs:text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-bold text-center text-transparent bg-clip-text bg-gradient-to-br from-red-500 to-amber-500 pb-1 sm:pb-2 drop-shadow-sm animate-fade-in-up anim-delay-400 leading-tight break-words max-w-full">
+        Plano Estratégico
+        <br />
+        <span class="text-white">Desportivo</span>
+      </h1>
+
+      <!-- Subtítulo Oficial -->
+      <p
+        class="mt-2.5 sm:mt-6 text-slate-300 dark:text-slate-200 text-xs sm:text-sm md:text-base font-light max-w-2xl text-center px-2 animate-fade-in-up anim-delay-600 leading-relaxed">
+        Vila Franca de Xira: Fomentar a excelência, promover a inclusão e impulsionar o desenvolvimento atlético
+        sustentável.
+      </p>
+
+      <!-- Linha Dinâmica com Atletas Animados em Corrida -->
+      <div
+        class="relative w-full max-w-[200px] xs:max-w-[260px] sm:max-w-md h-8 sm:h-12 mt-3 sm:mt-8 -mb-2 sm:-mb-4 overflow-hidden pointer-events-none animate-fade-in-up anim-delay-800 runner-mask-gradient">
+        <div class="absolute bottom-0 w-full h-[1px] bg-gradient-to-r from-transparent via-red-500/50 to-transparent">
+        </div>
+        <div
+          class="absolute bottom-[1px] text-red-500 w-5 h-5 sm:w-6 sm:h-6 drop-shadow-[0_0_8px_rgba(239,68,68,0.8)] animate-run-1">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path
+              d="M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7" />
+          </svg>
+        </div>
+        <div
+          class="absolute bottom-[1px] text-amber-400 w-6 h-6 sm:w-7 sm:h-7 drop-shadow-[0_0_8px_rgba(251,191,36,0.8)] animate-run-2">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path
+              d="M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7" />
+          </svg>
+        </div>
+        <div
+          class="absolute bottom-[1px] text-white/60 w-4 h-4 sm:w-5 sm:h-5 drop-shadow-[0_0_5px_rgba(255,255,255,0.5)] animate-run-3">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path
+              d="M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Cápsula Glass com Botão "Iniciar Plataforma" -->
+      <div
+        class="mt-4 sm:mt-10 p-1 sm:p-2 flex justify-center rounded-full bg-white/5 border border-white/10 backdrop-blur-md shadow-[0_8px_32px_rgba(0,0,0,0.2)] animate-fade-in-up anim-delay-1000">
+        <button onclick="handleLaunchPlatform()" id="btnLaunchPlatform"
+          class="px-5 py-2 sm:px-8 sm:py-3 rounded-full bg-red-600 hover:bg-red-500 active:scale-95 text-white text-xs sm:text-base font-semibold transition-all shadow-[0_0_20px_rgba(220,38,38,0.4)] hover:shadow-[0_0_30px_rgba(220,38,38,0.6)] outline-none cursor-pointer flex items-center gap-2">
+          <span>Iniciar Plataforma</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barra de navegação superior -->
+  <nav id="mainAppHeader"
+    class="w-full flex-shrink-0 z-[5000] bg-white/95 dark:bg-[#090d16]/95 backdrop-blur-xl border-b border-slate-200/90 dark:border-slate-800/80 shadow-xs dark:shadow-none transition-colors duration-300 select-none">
+    <div class="w-full px-2 sm:px-4 lg:px-6 h-[50px] sm:h-[58px] flex items-center justify-between flex-nowrap">
+
+      <!-- Esquerda: Mobile Menu Toggle + Emblema VFX Circular + | + TOPO -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+        <!-- Mobile Toggle (Apenas em ecrãs pequenos) -->
+        <button onclick="toggleMobileMenu(true)"
+          class="md:hidden p-1.5 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors outline-none cursor-pointer"
+          title="Menu Principal">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+
+        <!-- Botão Emblema VFX Circular (Voltar à Entrada) -->
+        <button onclick="showLandingPage()" class="flex items-center group outline-none cursor-pointer flex-shrink-0"
+          title="Início / Apresentação">
+          <div
+            class="w-7 h-7 sm:w-8 sm:h-8 rounded-full shadow-[0_0_10px_rgba(220,38,38,0.2)] group-hover:shadow-[0_0_15px_rgba(220,38,38,0.5)] transition-all bg-[#aa182c] p-0.5 flex items-center justify-center">
+            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full" aria-hidden="true">
+              <path d="M 40 110 C 60 55, 140 55, 160 110" fill="none" stroke="#ffffff" stroke-width="5"
+                stroke-linecap="round" />
+              <path d="M 35 115 C 50 45, 150 45, 165 115" fill="none" stroke="#ffffff" stroke-width="2"
+                stroke-linecap="round" opacity="0.8" />
+              <rect x="65" y="75" width="6" height="40" fill="#ffffff" transform="skewX(-5)" />
+              <rect x="85" y="65" width="6" height="50" fill="#ffffff" transform="skewX(-2)" />
+              <rect x="105" y="65" width="6" height="50" fill="#ffffff" transform="skewX(2)" />
+              <rect x="125" y="75" width="6" height="40" fill="#ffffff" transform="skewX(5)" />
+              <text x="100" y="155" font-family="'Inter', Arial, sans-serif" font-weight="900" font-size="56"
+                fill="#ffffff" text-anchor="middle" letter-spacing="-1.5">vfx</text>
+            </svg>
+          </div>
+        </button>
+
+        <!-- Divisor vertical -->
+        <div class="w-px h-5 bg-slate-300 dark:bg-slate-800 mx-1.5 lg:mx-2.5"></div>
+
+        <!-- Botão Topo -->
+        <button onclick="scrollToTop()"
+          class="p-1 sm:px-2 text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white rounded-lg text-[10px] sm:text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition-colors outline-none cursor-pointer"
+          title="Voltar ao Topo">
+          <i data-lucide="arrow-up" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+          <span>TOPO</span>
+        </button>
+      </div>
+
+      <!-- Centro: Navegação Desktop -->
+      <div class="hidden md:flex items-center gap-1 lg:gap-2 justify-center flex-grow">
+        <!-- Divisor vertical antes do Painel -->
+        <div class="w-px h-5 bg-slate-300 dark:bg-slate-800 mx-1.5 lg:mx-2.5"></div>
+
+        <!-- Painel (Ativo e Destacado nesta página) -->
+        <button id="header-tab-dashboard" onclick="scrollToTop()"
+          class="header-action-btn flex-shrink-0 px-3.5 py-1.5 rounded-xl sm:rounded-2xl text-sm font-semibold flex items-center gap-2 transition-all outline-none bg-rose-100/90 hover:bg-rose-200/90 text-rose-600 dark:bg-[#3f121d] dark:text-rose-200 border border-rose-200 dark:border-rose-900/60 shadow-2xs cursor-pointer">
+          <i data-lucide="layout-grid" class="w-4 h-4 header-action-icon text-rose-600 dark:text-rose-200"></i>
+          <span>Painel</span>
+        </button>
+
+        <!-- Divisor vertical entre Painel e Áreas -->
+        <div class="w-px h-5 bg-slate-300 dark:bg-slate-800 mx-1.5 lg:mx-2.5"></div>
+
+        <!-- Dropdown Áreas -->
+        <div class="relative group flex-shrink-0" id="areas-dropdown-container">
+          <button id="header-tab-areas-main" type="button" onclick="toggleDropdown(event, 'areas')"
+            class="header-action-btn p-2 sm:px-3 sm:py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-400 transition-colors outline-none cursor-pointer"
+            title="Módulo de Áreas Setoriais (Em estruturação)">
+            <i data-lucide="layers" class="w-4 h-4 header-action-icon opacity-60"></i>
+            <span>Áreas</span>
+            <i data-lucide="chevron-down" id="areas-chevron"
+              class="w-3 h-3 ml-0.5 opacity-50 transition-transform group-hover:rotate-180 header-action-icon"></i>
+          </button>
+
+          <!-- Menu Dropdown Áreas com nomes mantidos e visual suave -->
+          <div id="dropdown-areas-menu"
+            class="absolute top-full left-1/2 -translate-x-1/2 mt-1 w-56 rounded-2xl shadow-2xl bg-white dark:bg-[#151f32] border border-slate-200 dark:border-slate-700/80 hidden group-hover:flex flex-col p-1.5 z-[9999] transition-all duration-200 animate-scale-up before:content-[''] before:absolute before:-top-3 before:left-0 before:right-0 before:h-3">
+            <button type="button"
+              onclick="showToast('Área Associativo: dados em estruturação.', 'info'); closeAllDropdowns();"
+              class="dropdown-item flex items-center justify-between w-full text-left px-3 py-2 text-xs font-semibold rounded-xl hover:bg-slate-100 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 transition-colors outline-none cursor-pointer">
+              <div class="flex items-center gap-2.5">
+                <i data-lucide="users" class="w-4 h-4 text-slate-400 dark:text-slate-500 flex-shrink-0"></i>
+                <div>
+                  <p class="font-bold text-xs text-slate-700 dark:text-slate-300">Associativo</p>
+                  <p class="text-[10px] text-slate-400 font-normal">Clubes &amp; Associações</p>
+                </div>
+              </div>
+            </button>
+            <button type="button"
+              onclick="showToast('Área Desporto: dados em estruturação.', 'info'); closeAllDropdowns();"
+              class="dropdown-item flex items-center justify-between w-full text-left px-3 py-2 text-xs font-semibold rounded-xl hover:bg-slate-100 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 transition-colors outline-none cursor-pointer">
+              <div class="flex items-center gap-2.5">
+                <i data-lucide="activity" class="w-4 h-4 text-slate-400 dark:text-slate-500 flex-shrink-0"></i>
+                <div>
+                  <p class="font-bold text-xs text-slate-700 dark:text-slate-300">Desporto</p>
+                  <p class="text-[10px] text-slate-400 font-normal">Atividades &amp; Prática</p>
+                </div>
+              </div>
+            </button>
+            <button type="button"
+              onclick="showToast('Área Saúde: dados em estruturação.', 'info'); closeAllDropdowns();"
+              class="dropdown-item flex items-center justify-between w-full text-left px-3 py-2 text-xs font-semibold rounded-xl hover:bg-slate-100 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 transition-colors outline-none cursor-pointer">
+              <div class="flex items-center gap-2.5">
+                <i data-lucide="heart" class="w-4 h-4 text-slate-400 dark:text-slate-500 flex-shrink-0"></i>
+                <div>
+                  <p class="font-bold text-xs text-slate-700 dark:text-slate-300">Saúde</p>
+                  <p class="text-[10px] text-slate-400 font-normal">Bem-estar Municipal</p>
+                </div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Instalações -->
+        <button id="header-tab-instalacoes" onclick="showToast('Instalações: dados em estruturação.', 'info')"
+          class="header-action-btn flex-shrink-0 p-2 sm:px-3 sm:py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 transition-colors outline-none text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-400 cursor-pointer"
+          title="Instalações Desportivas (Dados em estruturação)">
+          <i data-lucide="map-pin" class="w-4 h-4 header-action-icon opacity-60"></i>
+          <span>Instalações</span>
+        </button>
+
+        <!-- Dropdown Pilares -->
+        <div class="relative group flex-shrink-0" id="analise-dropdown-container">
+          <button id="header-tab-analise-main" type="button" onclick="toggleDropdown(event, 'analise')"
+            class="header-action-btn p-2 sm:px-3 sm:py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-400 transition-colors outline-none cursor-pointer"
+            title="Pilares Estratégicos (Dados em estruturação)">
+            <i data-lucide="pie-chart" class="w-4 h-4 header-action-icon opacity-60"></i>
+            <span>Pilares</span>
+            <i data-lucide="chevron-down" id="analise-chevron"
+              class="w-3 h-3 ml-0.5 opacity-50 transition-transform group-hover:rotate-180 header-action-icon"></i>
+          </button>
+
+          <!-- Menu Dropdown Pilares com nomes mantidos e visual suave -->
+          <div id="dropdown-analise-menu"
+            class="absolute top-full left-1/2 -translate-x-1/2 mt-1 w-56 rounded-2xl shadow-2xl bg-white dark:bg-[#151f32] border border-slate-200 dark:border-slate-700/80 hidden group-hover:flex flex-col p-1.5 z-[9999] transition-all duration-200 animate-scale-up before:content-[''] before:absolute before:-top-3 before:left-0 before:right-0 before:h-3">
+            <button type="button"
+              onclick="showToast('Pilar Eventos: dados em estruturação.', 'info'); closeAllDropdowns();"
+              class="dropdown-item flex items-center justify-between w-full text-left px-3 py-2 text-xs font-semibold rounded-xl hover:bg-slate-100 dark:hover:bg-white/10 text-slate-400 dark:text-slate-500 transition-colors outline-none cursor-pointer">
+              <div class="flex items-center gap-2.5">
+                <i data-lucide="calendar-days" class="w-4 h-4 text-slate-400 dark:text-slate-500 flex-shrink-0"></i>
+                <div>
+                  <p class="font-bold text-xs text-slate-500 dark:text-slate-400">Eventos</p>
+                  <p class="text-[10px] text-slate-400 font-normal">Calendário Desportivo</p>
+                </div>
+              </div>
+            </button>
+            <button type="button"
+              onclick="showToast('Pilar Praticantes: dados em estruturação.', 'info'); closeAllDropdowns();"
+              class="dropdown-item flex items-center justify-between w-full text-left px-3 py-2 text-xs font-semibold rounded-xl hover:bg-slate-100 dark:hover:bg-white/10 text-slate-400 dark:text-slate-500 transition-colors outline-none cursor-pointer">
+              <div class="flex items-center gap-2.5">
+                <i data-lucide="users" class="w-4 h-4 text-slate-400 dark:text-slate-500 flex-shrink-0"></i>
+                <div>
+                  <p class="font-bold text-xs text-slate-500 dark:text-slate-400">Praticantes</p>
+                  <p class="text-[10px] text-slate-400 font-normal">Atletas Federados</p>
+                </div>
+              </div>
+            </button>
+            <button type="button"
+              onclick="showToast('Pilar Treinadores: dados em estruturação.', 'info'); closeAllDropdowns();"
+              class="dropdown-item flex items-center justify-between w-full text-left px-3 py-2 text-xs font-semibold rounded-xl hover:bg-slate-100 dark:hover:bg-white/10 text-slate-400 dark:text-slate-500 transition-colors outline-none cursor-pointer">
+              <div class="flex items-center gap-2.5">
+                <i data-lucide="award" class="w-4 h-4 text-slate-400 dark:text-slate-500 flex-shrink-0"></i>
+                <div>
+                  <p class="font-bold text-xs text-slate-500 dark:text-slate-400">Treinadores</p>
+                  <p class="text-[10px] text-slate-400 font-normal">Corpo Técnico</p>
+                </div>
+              </div>
+            </button>
+            <button type="button"
+              onclick="showToast('Pilar Finanças: dados em estruturação.', 'info'); closeAllDropdowns();"
+              class="dropdown-item flex items-center justify-between w-full text-left px-3 py-2 text-xs font-semibold rounded-xl hover:bg-slate-100 dark:hover:bg-white/10 text-slate-400 dark:text-slate-500 transition-colors outline-none cursor-pointer">
+              <div class="flex items-center gap-2.5">
+                <i data-lucide="euro" class="w-4 h-4 text-slate-400 dark:text-slate-500 flex-shrink-0"></i>
+                <div>
+                  <p class="font-bold text-xs text-slate-500 dark:text-slate-400">Finanças</p>
+                  <p class="text-[10px] text-slate-400 font-normal">Apoios &amp; Subsídios</p>
+                </div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Divisor vertical antes de Documentos -->
+        <div class="w-px h-5 bg-slate-300 dark:bg-slate-800 mx-1.5 lg:mx-2.5"></div>
+
+        <!-- Documentos (Liga dinamicamente à Central de Documentos ou à Área de Gestor se ativa) -->
+        <a href="index.html#documents" id="header-tab-documents"
+          class="header-action-btn flex-shrink-0 p-2 sm:px-3 sm:py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 transition-colors outline-none text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer"
+          title="Ir para a Central de Documentos">
+          <i data-lucide="files" class="w-4 h-4 header-action-icon opacity-75"></i>
+          <span>Documentos</span>
+        </a>
+
+      </div>
+
+      <!-- Direita: Identificador Gestor + Alternância de Cor (Lua/Sol) + Roda Dentada (Definições) + Avatar 'A' -->
+      <div class="flex items-center flex-shrink-0 gap-1.5 sm:gap-2.5">
+        <!-- Área de Gestor: só aparece a quem entrou com um código de gestor -->
+        <a href="gestor.html" id="headerGestorBadge"
+          class="hidden items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-300/80 dark:border-emerald-700/80 shadow-2xs cursor-pointer"
+          title="Abrir a Área de Gestor">
+          <i data-lucide="shield-check" class="w-4 h-4 sm:w-4.5 sm:h-4.5"></i>
+        </a>
+
+        <!-- Alternância de Cor / Tema: Switch 3 Opções (1. Sol - Claro, 2. Lua - Escuro, 3. Livro - Leitura) -->
+        <div id="themeToggleSegmented"
+          class="relative flex items-center justify-between w-[92px] h-[32px] p-[2.5px] rounded-full transition-all duration-300 ease-in-out select-none border border-slate-300/90 dark:border-slate-700/80 bg-slate-200/90 dark:bg-[#202738] shadow-2xs"
+          role="group" aria-label="Opções de Tema: Claro, Escuro e Leitura">
+
+          <!-- Círculo Deslizante Indicador (Thumb) -->
+          <span id="theme-toggle-thumb"
+            class="absolute top-[2px] left-[2.5px] w-[27px] h-[27px] rounded-full transition-all duration-300 ease-in-out shadow-xs bg-white dark:bg-[#101726] border border-slate-200 dark:border-slate-700/80 pointer-events-none"></span>
+
+          <!-- Ícone Sol (Modo Claro) -->
+          <button type="button" onclick="setThemeMode('light')" id="theme-btn-light"
+            class="relative z-10 w-[28px] h-[27px] rounded-full flex items-center justify-center transition-all duration-200 cursor-pointer outline-none touch-manipulation group"
+            title="1. Sol - Modo Claro" aria-label="1. Sol - Modo Claro">
+            <i data-lucide="sun" id="icon-sun"
+              class="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 group-hover:text-amber-500 transition-colors duration-200"></i>
+          </button>
+
+          <!-- Ícone Lua (Modo Escuro) -->
+          <button type="button" onclick="setThemeMode('dark')" id="theme-btn-dark"
+            class="relative z-10 w-[28px] h-[27px] rounded-full flex items-center justify-center transition-all duration-200 cursor-pointer outline-none touch-manipulation group"
+            title="2. Lua - Modo Escuro" aria-label="2. Lua - Modo Escuro">
+            <i data-lucide="moon" id="icon-moon"
+              class="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 group-hover:text-sky-400 transition-colors duration-200"></i>
+          </button>
+
+          <!-- Ícone Livro (Modo Leitura) -->
+          <button type="button" onclick="setThemeMode('reading')" id="theme-btn-reading"
+            class="relative z-10 w-[28px] h-[27px] rounded-full flex items-center justify-center transition-all duration-200 cursor-pointer outline-none touch-manipulation group"
+            title="3. Livro - Modo Leitura" aria-label="3. Livro - Modo Leitura">
+            <i data-lucide="book-open" id="icon-book"
+              class="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 group-hover:text-amber-600 transition-colors duration-200"></i>
+          </button>
+        </div>
+
+        <!-- Botão Definições da Plataforma (Roda Dentada) & Dropdown Moderno -->
+        <div class="relative" id="headerSettingsDropdownWrapper">
+          <button type="button" id="btnHeaderSettings" onclick="toggleConfigDropdown(event)"
+            class="p-1.5 sm:p-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 rounded-lg transition cursor-pointer"
+            title="Definições Rápidas (Aparência e Acessibilidade)" aria-label="Definições Rápidas">
+            <i data-lucide="settings" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+          </button>
+
+          <!-- Menu Suspenso de Definições Rápidas -->
+          <div id="settingsDropdownCard"
+            class="hidden absolute right-0 top-full mt-2 w-64 sm:w-68 bg-white dark:bg-[#182030] text-slate-800 dark:text-slate-200 rounded-2xl shadow-xl border border-slate-200/90 dark:border-slate-700/70 p-4 z-[9999] select-none animate-scale-up">
+
+            <!-- Cabeçalho: Título "Definições" e Botão Fechar -->
+            <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100 dark:border-slate-800/80">
+              <span class="text-sm font-bold text-slate-800 dark:text-slate-100 tracking-tight">Definições</span>
+              <button type="button" onclick="closeConfigDropdown()"
+                class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5 rounded-lg transition cursor-pointer"
+                title="Fechar" aria-label="Fechar Definições">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <!-- Secção "TEMA" (Auto, Acessibilidade) - Modo Leitura integrado na barra de cabeçalho -->
+            <div class="mb-3.5">
+              <span
+                class="block text-[11px] font-bold text-slate-400 dark:text-slate-500 mb-2 uppercase tracking-wider">TEMA</span>
+              <div class="grid grid-cols-2 gap-2">
+
+                <!-- Automático -->
+                <button type="button" onclick="setThemeMode('auto')" id="ddThemeAuto"
+                  class="group flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl border border-slate-200/80 dark:border-slate-700/60 bg-slate-50/60 hover:bg-slate-100 dark:bg-slate-800/40 dark:hover:bg-slate-800/80 transition cursor-pointer active:scale-95 shadow-2xs"
+                  title="Modo Automático (Adapta ao Sistema)">
+                  <div class="w-7 h-7 flex items-center justify-center text-emerald-500">
+                    <i data-lucide="monitor" class="w-5 h-5 stroke-[2]"></i>
+                  </div>
+                  <span class="text-xs font-semibold text-slate-700 dark:text-slate-200 mt-1">Auto</span>
+                </button>
+
+                <!-- Acessibilidade -->
+                <button type="button" onclick="setThemeMode('a11y')" id="ddThemeA11y"
+                  class="group flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl border border-slate-200/80 dark:border-slate-700/60 bg-slate-50/60 hover:bg-slate-100 dark:bg-slate-800/40 dark:hover:bg-slate-800/80 transition cursor-pointer active:scale-95 shadow-2xs"
+                  title="Modo de Acessibilidade (Navegação Aumentada e Legibilidade Reforçada)"
+                  aria-label="Modo de Acessibilidade">
+                  <div class="w-7 h-7 flex items-center justify-center text-[#0284c7] dark:text-[#38bdf8]">
+                    <i class="fa-solid fa-wheelchair-move text-[22px]"></i>
+                  </div>
+                </button>
+
+              </div>
+            </div>
+
+            <!-- Secção "TAMANHO DA LETRA" -->
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-800/80 mb-3.5">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">TAMANHO
+                  DA LETRA</span>
+                <span id="ddFontScaleLabel" class="text-xs font-bold text-slate-600 dark:text-slate-300">100%</span>
+              </div>
+              <div
+                class="flex items-center justify-center max-w-[200px] mx-auto rounded-full border border-slate-200/90 dark:border-slate-700/80 bg-white dark:bg-slate-800/70 p-0.5 shadow-2xs">
+                <!-- Botão A- -->
+                <button type="button" onclick="stepFontScale(-1)" id="ddBtnFontMinus"
+                  class="flex-1 py-1 px-4 text-center rounded-full text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-700 font-bold text-xs transition cursor-pointer active:scale-95 flex items-center justify-center"
+                  title="Diminuir tamanho da letra">
+                  A-
+                </button>
+                <div class="w-[1px] h-3.5 bg-slate-200 dark:bg-slate-700"></div>
+                <!-- Botão A+ -->
+                <button type="button" onclick="stepFontScale(1)" id="ddBtnFontPlus"
+                  class="flex-1 py-1 px-4 text-center rounded-full text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-700 font-bold text-xs transition cursor-pointer active:scale-95 flex items-center justify-center"
+                  title="Aumentar tamanho da letra">
+                  A+
+                </button>
+              </div>
+            </div>
+
+            <!-- Secção "Alto Contraste" -->
+            <div class="pt-2 pb-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between">
+              <span class="text-sm font-semibold text-slate-700 dark:text-slate-200">Alto Contraste</span>
+              <button type="button" onclick="toggleHighContrast()" id="ddHighContrastSwitch" role="switch"
+                aria-checked="false"
+                class="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none bg-slate-300 dark:bg-slate-600">
+                <span id="ddHighContrastThumb"
+                  class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out translate-x-0"></span>
+              </button>
+            </div>
+
+            <!-- Secção "Repor Padrão" -->
+            <div class="py-2.5 border-t border-slate-100 dark:border-slate-800/80">
+              <button type="button" onclick="resetAccessibilityDefaults()"
+                class="text-xs font-semibold text-slate-400 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 transition cursor-pointer">
+                Repor Padrão
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- session -->
+        <div class="relative" id="msAuthHeaderWrapper">
+          <button type="button" id="btnHeaderSignIn" onclick="goToEntry()"
+            class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#1e293b] hover:bg-[#334155] border border-slate-300 dark:border-slate-700 text-white font-bold text-xs flex items-center justify-center transition cursor-pointer hover:ring-2 hover:ring-sky-500 shadow-xs"
+            title="Iniciar sessão">
+            <span>A</span>
+          </button>
+
+          <!-- signed in: avatar and account card -->
+          <div id="headerUserSessionContainer" class="hidden relative">
+            <button type="button" id="btnUserAvatar" onclick="toggleMsAccountFlyout()"
+              class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#1e293b] hover:bg-[#334155] border border-slate-300 dark:border-slate-700 text-white font-bold text-xs flex items-center justify-center transition cursor-pointer hover:ring-2 hover:ring-sky-500 shadow-xs"
+              title="Ver perfil e terminar sessão">
+              <span id="headerAvatarText">G</span>
+            </button>
+
+            <!-- account card -->
+            <div id="msAccountFlyout"
+              class="hidden absolute right-0 top-full mt-2 w-80 sm:w-[350px] bg-white dark:bg-[#182234] text-slate-900 dark:text-white rounded-xl shadow-2xl border border-slate-200 dark:border-slate-700 z-[9999] p-4 animate-scale-up select-none">
+
+              <!-- Topo do Card -->
+              <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+                <div class="flex items-center">
+                  <img src="assets/Logo(2026)CM.png" alt="Câmara Municipal"
+                    class="h-7 sm:h-8 w-auto object-contain flex-shrink-0 dark:hidden">
+                  <img src="assets/Logo(2026)CM_dark.png" alt="Câmara Municipal"
+                    class="h-7 sm:h-8 w-auto object-contain flex-shrink-0 hidden dark:block">
+                </div>
+
+                <button type="button" onclick="logoutCurrentUser(); toggleMsAccountFlyout(false);"
+                  class="text-xs text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:underline cursor-pointer transition font-medium">
+                  Terminar sessão
+                </button>
+              </div>
+
+              <!-- Meio do Card: Avatar + Informação do Utilizador -->
+              <div class="flex items-start gap-3.5 pt-4 pb-1">
+                <div class="relative flex-shrink-0">
+                  <div
+                    class="w-16 h-16 rounded-full p-0.5 bg-white dark:bg-slate-800 border-2 border-slate-300 dark:border-slate-600 shadow-sm flex items-center justify-center">
+                    <div
+                      class="w-full h-full rounded-full border-2 border-slate-900 dark:border-white p-0.5 flex items-center justify-center">
+                      <div id="msFlyoutAvatarCircle"
+                        class="w-full h-full rounded-full bg-slate-200 dark:bg-slate-600 flex items-center justify-center font-bold text-xl text-slate-800 dark:text-slate-100 uppercase tracking-tight">
+                        —
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Detalhes da Conta -->
+                <div class="flex-1 min-w-0 text-left pt-0.5">
+                  <p id="msFlyoutUserName"
+                    class="text-sm font-bold text-slate-900 dark:text-white truncate leading-tight">
+                    —
+                  </p>
+                  <p id="msFlyoutUserEmail" class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                    Acesso por código pessoal
+                  </p>
+                  <p id="msFlyoutUserRole"
+                    class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate mt-1.5">
+                    Gestor
+                  </p>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </nav>
+
+  <!-- Corpo principal - apresentação exclusiva do painel (IDD) -->
+  <main class="flex-1 overflow-y-auto overscroll-contain bg-slate-50 dark:bg-[#090d16] flex flex-col justify-between">
+    <div class="w-full flex-grow p-4 sm:p-6 lg:p-8">
+      <div class="max-w-7xl mx-auto space-y-6 sm:space-y-8 pb-16">
+
+        <!-- Cabeçalho do Painel: Título & Metadados do Município -->
+        <div
+          class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+              Painel Estratégico de Desenvolvimento Desportivo
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+              Indicadores agregados do concelho, ponderação multidimensional dos pilares e classificação de desempenho.
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap">
+            <button onclick="reloadPanelData()" title="Ler de novo os indicadores"
+              class="p-2 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 shadow-2xs transition flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="refresh-cw" id="iconReloadData" class="w-4 h-4 text-sky-600"></i>
+              <span class="hidden sm:inline">Atualizar</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Secção do painel (IDD + pilares) -->
+        <section id="section-dashboard" class="space-y-6 sm:space-y-8">
+
+          <!-- Linha Superior: IDD Principal Card + Card de Destaque Praticantes -->
+          <div class="grid grid-cols-1 xl:grid-cols-4 gap-4 sm:gap-6 mb-4 sm:mb-6">
+
+            <!-- IDD Principal Hero Card -->
+            <div
+              class="xl:col-span-3 bg-gradient-to-br from-[#920000] to-[#4a0000] rounded-[2rem] p-1 shadow-xl relative overflow-hidden h-full min-h-[280px]">
+              <div
+                class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCI+CiAgPGNpcmNsZSBjeD0iMiIgY3k9IjIiIHI9IjIiIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4wNSIvPgo8L3N2Zz4=')] opacity-30">
+              </div>
+
+              <div
+                class="bg-white/10 backdrop-blur-md rounded-[1.9rem] p-6 sm:p-10 text-white relative z-10 border border-white/20 flex flex-col md:flex-row items-center justify-between gap-6 sm:gap-8 h-full">
+                <div class="max-w-xl text-center md:text-left">
+                  <div
+                    class="inline-flex items-center gap-2 bg-white/20 px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wider uppercase mb-3">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span id="idd-badge-text">—</span>
+                  </div>
+                  <h2 class="text-2xl sm:text-3xl md:text-5xl font-extrabold tracking-tight">
+                    Índice de Desenvolvimento Desportivo
+                  </h2>
+                  <p id="idd-classification"
+                    class="mt-3 sm:mt-4 text-red-100 text-sm sm:text-base leading-relaxed font-light">
+                    —
+                  </p>
+                  <div class="mt-4 flex items-center justify-center md:justify-start gap-4 text-xs text-red-200">
+                    <span class="flex items-center gap-1.5">
+                      <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                      Concelho de Vila Franca de Xira
+                    </span>
+                    <span>•</span>
+                    <span class="flex items-center gap-1.5">
+                      <i data-lucide="users" class="w-3.5 h-3.5"></i>
+                      População: <strong id="idd-habitantes" class="text-white font-bold">—</strong> hab.
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Gauge Circular Grande do IDD -->
+                <div class="relative flex items-center justify-center shrink-0">
+                  <svg class="w-36 h-36 sm:w-40 sm:h-40 transform -rotate-90" viewBox="0 0 144 144">
+                    <circle cx="72" cy="72" r="60" fill="transparent" stroke="rgba(255,255,255,0.2)"
+                      stroke-width="12" />
+                    <circle id="idd-circle" cx="72" cy="72" r="60" fill="transparent" stroke="white" stroke-width="12"
+                      stroke-dasharray="376.99" stroke-dashoffset="376.99" stroke-linecap="round"
+                      class="transition-all duration-1000 ease-out" />
+                  </svg>
+                  <div
+                    class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+                    <span id="idd-score"
+                      class="text-3xl sm:text-4xl font-black text-white tracking-tight leading-none">—</span>
+                    <span class="text-xs text-red-200 uppercase tracking-widest mt-1.5 font-semibold">/ 100</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card Pilar 1: Praticantes Desportivos -->
+            <div
+              class="xl:col-span-1 bg-white dark:bg-[#1b263b] rounded-[2rem] p-6 sm:p-8 border border-slate-200 dark:border-white/5 shadow-sm hover:shadow-xl transition-all duration-300 group flex flex-col justify-between h-full min-h-[280px]">
+              <div>
+                <div class="flex items-start justify-between mb-4">
+                  <div class="bg-blue-100 dark:bg-blue-900/40 p-3.5 rounded-xl text-blue-600 dark:text-blue-400">
+                    <i data-lucide="users" class="w-7 h-7"></i>
+                  </div>
+                  <div class="flex flex-col items-end gap-1">
+                    <span class="text-xs font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-md"
+                      id="peso-praticantes">—</span>
+                    <span class="text-[10px] text-slate-400">Ponderação</span>
+                  </div>
+                </div>
+                <div>
+                  <h4 class="text-slate-700 dark:text-slate-300 text-lg font-bold mb-3 leading-tight">
+                    Praticantes<br />Desportivos
+                  </h4>
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-end gap-1">
+                      <span id="score-praticantes"
+                        class="text-4xl lg:text-5xl font-black text-slate-800 dark:text-white tracking-tighter">—</span>
+                      <span class="text-sm font-medium text-slate-400 mb-1.5">pts</span>
+                    </div>
+                    <div class="relative w-16 h-16 flex-shrink-0">
+                      <svg class="w-16 h-16 transform -rotate-90" viewBox="0 0 80 80">
+                        <circle cx="40" cy="40" r="34" fill="transparent" stroke="currentColor"
+                          class="text-slate-100 dark:text-slate-800" stroke-width="8" />
+                        <circle id="circle-praticantes" cx="40" cy="40" r="34" fill="transparent" stroke="currentColor"
+                          class="text-blue-500 transition-all duration-1000 ease-out" stroke-width="8"
+                          stroke-dasharray="213.63" stroke-dashoffset="213.63" stroke-linecap="round" />
+                      </svg>
+                      <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                        <span class="text-[11px] font-bold text-blue-600 dark:text-blue-400">/100</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div
+                class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700/50 flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Total Registado</span>
+                <span id="status-praticantes" class="text-sm font-bold text-slate-800 dark:text-slate-200">—</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Grid dos 4 Pilares Restantes -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+
+            <!-- Card Pilar 2: Treinadores / Professores -->
+            <div
+              class="bg-white dark:bg-[#1b263b] rounded-[2rem] p-6 border border-slate-200 dark:border-white/5 shadow-sm hover:shadow-xl transition-all duration-300 group flex flex-col justify-between min-h-[260px]">
+              <div>
+                <div class="flex items-start justify-between mb-4">
+                  <div
+                    class="bg-purple-100 dark:bg-purple-900/40 p-3.5 rounded-xl text-purple-600 dark:text-purple-400">
+                    <i data-lucide="award" class="w-6 h-6"></i>
+                  </div>
+                  <div class="flex flex-col items-end gap-1">
+                    <span class="text-xs font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-md"
+                      id="peso-treinadores">—</span>
+                    <span class="text-[10px] text-slate-400">Ponderação</span>
+                  </div>
+                </div>
+                <div>
+                  <h4 class="text-slate-700 dark:text-slate-300 text-base font-bold mb-3 leading-tight">
+                    Treinadores &amp;<br />Professores
+                  </h4>
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-end gap-1">
+                      <span id="score-treinadores"
+                        class="text-3xl lg:text-4xl font-black text-slate-800 dark:text-white tracking-tighter">—</span>
+                      <span class="text-sm font-medium text-slate-400 mb-1">pts</span>
+                    </div>
+                    <div class="relative w-16 h-16 flex-shrink-0">
+                      <svg class="w-16 h-16 transform -rotate-90" viewBox="0 0 80 80">
+                        <circle cx="40" cy="40" r="34" fill="transparent" stroke="currentColor"
+                          class="text-slate-100 dark:text-slate-800" stroke-width="8" />
+                        <circle id="circle-treinadores" cx="40" cy="40" r="34" fill="transparent" stroke="currentColor"
+                          class="text-purple-500 transition-all duration-1000 ease-out" stroke-width="8"
+                          stroke-dasharray="213.63" stroke-dashoffset="213.63" stroke-linecap="round" />
+                      </svg>
+                      <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                        <span class="text-[11px] font-bold text-purple-600 dark:text-purple-400">/100</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div
+                class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700/50 flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Corpo Técnico</span>
+                <span id="status-treinadores" class="text-sm font-bold text-slate-800 dark:text-slate-200">—</span>
+              </div>
+            </div>
+
+            <!-- Card Pilar 3: Instalações Desportivas -->
+            <div
+              class="bg-white dark:bg-[#1b263b] rounded-[2rem] p-6 border border-slate-200 dark:border-white/5 shadow-sm hover:shadow-xl transition-all duration-300 group flex flex-col justify-between min-h-[260px]">
+              <div>
+                <div class="flex items-start justify-between mb-4">
+                  <div
+                    class="bg-emerald-100 dark:bg-emerald-900/40 p-3.5 rounded-xl text-emerald-600 dark:text-emerald-400">
+                    <i data-lucide="building-2" class="w-6 h-6"></i>
+                  </div>
+                  <div class="flex flex-col items-end gap-1">
+                    <span class="text-xs font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-md"
+                      id="peso-instalacoes">—</span>
+                    <span class="text-[10px] text-slate-400">Ponderação</span>
+                  </div>
+                </div>
+                <div>
+                  <h4 class="text-slate-700 dark:text-slate-300 text-base font-bold mb-3 leading-tight">
+                    Instalações<br />Desportivas
+                  </h4>
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-end gap-1">
+                      <span id="score-instalacoes"
+                        class="text-3xl lg:text-4xl font-black text-slate-800 dark:text-white tracking-tighter">—</span>
+                      <span class="text-sm font-medium text-slate-400 mb-1">pts</span>
+                    </div>
+                    <div class="relative w-16 h-16 flex-shrink-0">
+                      <svg class="w-16 h-16 transform -rotate-90" viewBox="0 0 80 80">
+                        <circle cx="40" cy="40" r="34" fill="transparent" stroke="currentColor"
+                          class="text-slate-100 dark:text-slate-800" stroke-width="8" />
+                        <circle id="circle-instalacoes" cx="40" cy="40" r="34" fill="transparent" stroke="currentColor"
+                          class="text-emerald-500 transition-all duration-1000 ease-out" stroke-width="8"
+                          stroke-dasharray="213.63" stroke-dashoffset="213.63" stroke-linecap="round" />
+                      </svg>
+                      <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                        <span class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">/100</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div
+                class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700/50 flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Instalações</span>
+                <span id="status-instalacoes" class="text-sm font-bold text-slate-800 dark:text-slate-200">—</span>
+              </div>
+            </div>
+
+            <!-- Card Pilar 4: Eventos Desportivos -->
+            <div
+              class="bg-white dark:bg-[#1b263b] rounded-[2rem] p-6 border border-slate-200 dark:border-white/5 shadow-sm hover:shadow-xl transition-all duration-300 group flex flex-col justify-between min-h-[260px]">
+              <div>
+                <div class="flex items-start justify-between mb-4">
+                  <div class="bg-amber-100 dark:bg-amber-900/40 p-3.5 rounded-xl text-amber-600 dark:text-amber-400">
+                    <i data-lucide="calendar-days" class="w-6 h-6"></i>
+                  </div>
+                  <div class="flex flex-col items-end gap-1">
+                    <span class="text-xs font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-md"
+                      id="peso-eventos">—</span>
+                    <span class="text-[10px] text-slate-400">Ponderação</span>
+                  </div>
+                </div>
+                <div>
+                  <h4 class="text-slate-700 dark:text-slate-300 text-base font-bold mb-3 leading-tight">
+                    Eventos<br />Desportivos
+                  </h4>
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-end gap-1">
+                      <span id="score-eventos"
+                        class="text-3xl lg:text-4xl font-black text-slate-800 dark:text-white tracking-tighter">—</span>
+                      <span class="text-sm font-medium text-slate-400 mb-1">pts</span>
+                    </div>
+                    <div class="relative w-16 h-16 flex-shrink-0">
+                      <svg class="w-16 h-16 transform -rotate-90" viewBox="0 0 80 80">
+                        <circle cx="40" cy="40" r="34" fill="transparent" stroke="currentColor"
+                          class="text-slate-100 dark:text-slate-800" stroke-width="8" />
+                        <circle id="circle-eventos" cx="40" cy="40" r="34" fill="transparent" stroke="currentColor"
+                          class="text-amber-500 transition-all duration-1000 ease-out" stroke-width="8"
+                          stroke-dasharray="213.63" stroke-dashoffset="213.63" stroke-linecap="round" />
+                      </svg>
+                      <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                        <span class="text-[11px] font-bold text-amber-600 dark:text-amber-400">/100</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div
+                class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700/50 flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Calendarizados</span>
+                <span id="status-eventos" class="text-sm font-bold text-slate-800 dark:text-slate-200">—</span>
+              </div>
+            </div>
+
+            <!-- Card Pilar 5: Financiamento Municipal -->
+            <div
+              class="bg-white dark:bg-[#1b263b] rounded-[2rem] p-6 border border-slate-200 dark:border-white/5 shadow-sm hover:shadow-xl transition-all duration-300 group flex flex-col justify-between min-h-[260px]">
+              <div>
+                <div class="flex items-start justify-between mb-4">
+                  <div class="bg-rose-100 dark:bg-rose-900/40 p-3.5 rounded-xl text-rose-600 dark:text-rose-400">
+                    <i data-lucide="euro" class="w-6 h-6"></i>
+                  </div>
+                  <div class="flex flex-col items-end gap-1">
+                    <span class="text-xs font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-md"
+                      id="peso-financiamento">—</span>
+                    <span class="text-[10px] text-slate-400">Ponderação</span>
+                  </div>
+                </div>
+                <div>
+                  <h4 class="text-slate-700 dark:text-slate-300 text-base font-bold mb-3 leading-tight">
+                    Financiamento &amp;<br />Apoios
+                  </h4>
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-end gap-1">
+                      <span id="score-financiamento"
+                        class="text-3xl lg:text-4xl font-black text-slate-800 dark:text-white tracking-tighter">—</span>
+                      <span class="text-sm font-medium text-slate-400 mb-1">pts</span>
+                    </div>
+                    <div class="relative w-16 h-16 flex-shrink-0">
+                      <svg class="w-16 h-16 transform -rotate-90" viewBox="0 0 80 80">
+                        <circle cx="40" cy="40" r="34" fill="transparent" stroke="currentColor"
+                          class="text-slate-100 dark:text-slate-800" stroke-width="8" />
+                        <circle id="circle-financiamento" cx="40" cy="40" r="34" fill="transparent"
+                          stroke="currentColor" class="text-rose-500 transition-all duration-1000 ease-out"
+                          stroke-width="8" stroke-dasharray="213.63" stroke-dashoffset="213.63"
+                          stroke-linecap="round" />
+                      </svg>
+                      <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                        <span class="text-[11px] font-bold text-rose-600 dark:text-rose-400">/100</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div
+                class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700/50 flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Montante Total</span>
+                <span id="status-financiamento"
+                  class="text-sm font-bold text-slate-800 dark:text-slate-200">—</span>
+              </div>
+            </div>
+
+          </div>
+
+
+        </section>
+      </div>
+    </div>
+
+    <!-- Rodapé uniformizado -->
+    <footer
+      class="mt-auto w-full border-t border-slate-200/80 dark:border-slate-800/80 bg-white/40 dark:bg-[#090d16]/60 backdrop-blur-md py-2.5 sm:py-3 px-3 sm:px-6 text-center select-none z-30 footer-safe-padding">
+      <div class="max-w-4xl mx-auto flex flex-col items-center justify-center gap-1 sm:gap-1.5 text-center">
+        <p
+          class="text-[10px] sm:text-[11.5px] text-slate-500 dark:text-slate-400 font-normal leading-tight text-center">
+          &copy; 2026 Plano Estratégico de Desenvolvimento Desportivo.
+        </p>
+        <p
+          class="text-[9.5px] min-[360px]:text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-normal flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-center leading-tight">
+          <span class="whitespace-nowrap">Câmara Municipal de Vila Franca de Xira</span>
+          <span class="text-slate-300 dark:text-slate-700 font-light hidden min-[340px]:inline">|</span>
+          <button type="button" onclick="openPrivacyModal()"
+            class="text-[8.5px] min-[360px]:text-[9px] sm:text-[10px] font-bold text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 uppercase tracking-wider transition-colors cursor-pointer outline-none whitespace-nowrap touch-manipulation py-0.5">
+            PRIVACIDADE &amp; DADOS
+          </button>
+        </p>
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- Menu mobile lateral -->
+  <div id="mobile-sidebar-backdrop"
+    class="md:hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[6000] hidden opacity-0 transition-opacity duration-300"
+    onclick="toggleMobileMenu(false)"></div>
+  <div id="mobile-sidebar"
+    class="md:hidden fixed top-0 left-0 w-[260px] h-[100dvh] max-h-screen bg-white dark:bg-[#090d16] border-r border-slate-200 dark:border-slate-800 z-[6001] transform -translate-x-full transition-transform duration-300 flex flex-col overflow-hidden shadow-2xl pt-safe select-none">
+    <div class="flex items-center justify-between p-4 border-b border-slate-100 dark:border-slate-800/60 shrink-0">
+      <span class="font-black text-slate-800 dark:text-white uppercase tracking-wider text-sm flex items-center gap-2">
+        <i data-lucide="menu" class="w-4 h-4 text-rose-600"></i> Navegação
+      </span>
+      <button onclick="toggleMobileMenu(false)"
+        class="p-1.5 text-slate-500 hover:text-slate-800 dark:hover:text-white bg-slate-100 dark:bg-slate-800 rounded-full transition-colors outline-none cursor-pointer">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+    <div class="flex-1 min-h-0 overflow-y-auto p-3 space-y-1.5 pb-24">
+      <button onclick="scrollToTop(); toggleMobileMenu(false);"
+        class="flex items-center gap-3 w-full p-3 rounded-xl text-sm font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/10 transition-colors outline-none cursor-pointer">
+        <i data-lucide="layout-grid" class="w-5 h-5 opacity-70"></i> Painel Estratégico
+      </button>
+      <a href="index.html#documents" id="mobile-tab-documents"
+        onclick="toggleMobileMenu(false);"
+        class="flex items-center gap-3 w-full p-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none">
+        <i data-lucide="files" class="w-5 h-5 opacity-70"></i> Documentos
+      </a>
+      <a href="gestor.html" id="mobile-tab-gestor" onclick="toggleMobileMenu(false); return handleGestorLinkClick(event);"
+        class="hidden items-center gap-3 w-full p-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none">
+        <i data-lucide="shield-alert" class="w-5 h-5 opacity-70"></i> Área do Gestor
+      </a>
+      <button onclick="showToast('Instalações: dados em estruturação.', 'info'); toggleMobileMenu(false);"
+        class="flex items-center gap-3 w-full p-3 rounded-xl text-sm font-semibold text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none">
+        <i data-lucide="map-pin" class="w-5 h-5 opacity-50"></i> Instalações
+      </button>
+
+      <div class="pt-4 pb-2 px-3 text-[10px] font-black uppercase tracking-widest text-slate-400">PILARES</div>
+      <button onclick="showToast('Pilar Eventos: dados em estruturação.', 'info'); toggleMobileMenu(false);"
+        class="flex items-center gap-3 w-full p-2.5 rounded-xl text-xs font-medium text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none">
+        <i data-lucide="calendar-days" class="w-4 h-4 opacity-50"></i> Eventos
+      </button>
+      <button onclick="showToast('Pilar Praticantes: dados em estruturação.', 'info'); toggleMobileMenu(false);"
+        class="flex items-center gap-3 w-full p-2.5 rounded-xl text-xs font-medium text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none">
+        <i data-lucide="users" class="w-4 h-4 opacity-50"></i> Praticantes
+      </button>
+      <button onclick="showToast('Pilar Treinadores: dados em estruturação.', 'info'); toggleMobileMenu(false);"
+        class="flex items-center gap-3 w-full p-2.5 rounded-xl text-xs font-medium text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none">
+        <i data-lucide="award" class="w-4 h-4 opacity-50"></i> Treinadores
+      </button>
+      <button onclick="showToast('Pilar Finanças: dados em estruturação.', 'info'); toggleMobileMenu(false);"
+        class="flex items-center gap-3 w-full p-2.5 rounded-xl text-xs font-medium text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none">
+        <i data-lucide="euro" class="w-4 h-4 opacity-50"></i> Finanças
+      </button>
+
+      <div class="pt-4 pb-2 px-3 text-[10px] font-black uppercase tracking-widest text-slate-400">ÁREAS SETORIAIS</div>
+      <button onclick="showToast('Área Associativo: dados em estruturação.', 'info'); toggleMobileMenu(false);"
+        class="flex items-center gap-3 w-full p-2.5 rounded-xl text-xs font-medium text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none">
+        <i data-lucide="users" class="w-4 h-4 opacity-50"></i> Associativo
+      </button>
+      <button onclick="showToast('Área Desporto: dados em estruturação.', 'info'); toggleMobileMenu(false);"
+        class="flex items-center gap-3 w-full p-2.5 rounded-xl text-xs font-medium text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none">
+        <i data-lucide="activity" class="w-4 h-4 opacity-50"></i> Desporto
+      </button>
+      <button onclick="showToast('Área Saúde: dados em estruturação.', 'info'); toggleMobileMenu(false);"
+        class="flex items-center gap-3 w-full p-2.5 rounded-xl text-xs font-medium text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none">
+        <i data-lucide="heart" class="w-4 h-4 opacity-50"></i> Saúde
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal informativo: privacidade e dados -->
+  <div id="privacyModal"
+    class="hidden fixed inset-0 z-[100000] bg-slate-900/60 backdrop-blur-sm items-center justify-center p-4 sm:p-6 select-none animate-fade-in"
+    onclick="if(event.target === this) closePrivacyModal();">
+    <div
+      class="bg-white dark:bg-[#151f32] text-slate-900 dark:text-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-scale-up text-left"
+      onclick="event.stopPropagation();">
+
+      <!-- Cabeçalho do Modal -->
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div
+            class="w-8 h-8 rounded-lg bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 flex items-center justify-center text-sm border border-sky-200/60 dark:border-sky-800/60">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Privacidade e Dados</h3>
+            <p class="text-[10px] text-slate-400">Resumo de Recolha, Tratamento e Finalidade</p>
+          </div>
+        </div>
+        <button type="button" onclick="closePrivacyModal()"
+          class="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1 rounded-lg transition cursor-pointer"
+          title="Fechar">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Conteúdo Informativo Superficial -->
+      <div class="p-5 sm:p-6 space-y-3.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed text-left">
+        <div
+          class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/60 space-y-1">
+          <p class="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+            <i data-lucide="database" class="w-3.5 h-3.5 text-sky-600 dark:text-sky-400"></i>
+            <span>1. Recolha de Dados</span>
+          </p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">
+            A plataforma processa dados agregados, métricas e indicadores de desenvolvimento desportivo municipal, bem
+            como registos de leitura e notas de acompanhamento efetuadas pelos utilizadores credenciados.
+          </p>
+        </div>
+
+        <div
+          class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/60 space-y-1">
+          <p class="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+            <i data-lucide="target" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400"></i>
+            <span>2. Tratamento e Finalidade</span>
+          </p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">
+            A informação recolhida destina-se única e exclusivamente ao planeamento desportivo institucional,
+            monitorização da execução dos pilares estratégicos e suporte fundamentado à tomada de decisão da autarquia.
+          </p>
+        </div>
+
+        <div
+          class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/60 space-y-1">
+          <p class="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+            <i data-lucide="lock" class="w-3.5 h-3.5 text-amber-600 dark:text-amber-400"></i>
+            <span>3. Confidencialidade e Enquadramento Legal</span>
+          </p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">
+            O tratamento de dados observa os princípios de licitude, lealdade e transparência no cumprimento do
+            Regulamento Geral sobre a Proteção de Dados (RGPD), estando circunscrito ao âmbito institucional do
+            Município de Vila Franca de Xira.
+          </p>
+        </div>
+      </div>
+
+      <!-- Rodapé do Modal -->
+      <div
+        class="px-5 py-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900/40">
+        <span class="text-[10px] text-slate-400">Município de Vila Franca de Xira</span>
+        <button type="button" onclick="closePrivacyModal()"
+          class="px-4 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-700 dark:hover:bg-slate-600 font-semibold text-xs transition cursor-pointer shadow-xs">
+          Fechar
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+
+
+  <!-- MODAL DE DEFINIÇÕES (Aparência, Acessibilidade e Plataforma) -->
+  <div id="configModal"
+    class="fixed inset-0 z-[7000] bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div
+      class="bg-white dark:bg-[#151f32] rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 animate-scale-up flex flex-col max-h-[90vh]">
+
+      <!-- Cabeçalho -->
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800 flex-shrink-0">
+        <div class="flex items-center gap-3">
+          <div
+            class="w-9 h-9 rounded-xl bg-rose-500/10 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+            <i data-lucide="settings" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-slate-900 dark:text-white text-base">Definições da Plataforma</h3>
+            <p class="text-[11px] text-slate-400">Preferências visuais e acessibilidade</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeConfigModal()"
+          class="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1 rounded-lg transition cursor-pointer"
+          aria-label="Fechar Definições">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Conteúdo com Scroll -->
+      <div class="py-4 space-y-5 overflow-y-auto pr-1">
+
+        <!-- Aparência e acessibilidade -->
+        <div class="space-y-4">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+            <div class="flex items-center gap-2">
+              <span
+                class="w-6 h-6 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 font-bold text-xs flex items-center justify-center">1</span>
+              <h4 class="font-bold text-slate-900 dark:text-white text-sm">Aparência e Acessibilidade</h4>
+            </div>
+            <span class="text-[10px] text-slate-400 font-medium">Personalização da leitura</span>
+          </div>
+
+          <!-- Temas (Claro, Escuro ou Automático do Sistema) -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                <i data-lucide="palette" class="w-3.5 h-3.5 text-rose-500"></i>
+                <span>Tema da Interface</span>
+              </label>
+              <span id="themeCurrentLabel"
+                class="text-[11px] font-semibold text-rose-600 dark:text-rose-400">Automático</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5">
+              <!-- Opção Claro -->
+              <button type="button" onclick="setThemeMode('light')" id="themeOptionLight"
+                class="theme-card relative p-3 rounded-xl border text-left transition-all duration-200 cursor-pointer flex flex-col justify-between h-22 group">
+                <div class="flex items-center justify-between w-full">
+                  <div class="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-500 flex items-center justify-center">
+                    <i data-lucide="sun" class="w-4 h-4"></i>
+                  </div>
+                  <span
+                    class="theme-check hidden w-4 h-4 rounded-full bg-rose-600 text-white items-center justify-center text-[10px]">
+                    <i data-lucide="check" class="w-3 h-3"></i>
+                  </span>
+                </div>
+                <div>
+                  <p class="text-xs font-bold text-slate-800 dark:text-white">Claro</p>
+                  <p class="text-[10px] text-slate-500 dark:text-slate-400">Luminoso</p>
+                </div>
+              </button>
+
+              <!-- Opção Escuro -->
+              <button type="button" onclick="setThemeMode('dark')" id="themeOptionDark"
+                class="theme-card relative p-3 rounded-xl border text-left transition-all duration-200 cursor-pointer flex flex-col justify-between h-22 group">
+                <div class="flex items-center justify-between w-full">
+                  <div class="w-7 h-7 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center">
+                    <i data-lucide="moon" class="w-4 h-4"></i>
+                  </div>
+                  <span
+                    class="theme-check hidden w-4 h-4 rounded-full bg-rose-600 text-white items-center justify-center text-[10px]">
+                    <i data-lucide="check" class="w-3 h-3"></i>
+                  </span>
+                </div>
+                <div>
+                  <p class="text-xs font-bold text-slate-800 dark:text-white">Escuro</p>
+                  <p class="text-[10px] text-slate-500 dark:text-slate-400">Conforto visual</p>
+                </div>
+              </button>
+
+              <!-- Opção Automático do Sistema -->
+              <button type="button" onclick="setThemeMode('auto')" id="themeOptionAuto"
+                class="theme-card relative p-3 rounded-xl border text-left transition-all duration-200 cursor-pointer flex flex-col justify-between h-22 group">
+                <div class="flex items-center justify-between w-full">
+                  <div class="w-7 h-7 rounded-lg bg-teal-500/15 text-teal-500 flex items-center justify-center">
+                    <i data-lucide="monitor" class="w-4 h-4"></i>
+                  </div>
+                  <span
+                    class="theme-check hidden w-4 h-4 rounded-full bg-rose-600 text-white items-center justify-center text-[10px]">
+                    <i data-lucide="check" class="w-3 h-3"></i>
+                  </span>
+                </div>
+                <div>
+                  <p class="text-xs font-bold text-slate-800 dark:text-white">Automático</p>
+                  <p class="text-[10px] text-slate-500 dark:text-slate-400">Do sistema</p>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Ajustar o Tamanho da Letra -->
+          <div
+            class="space-y-2.5 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                <i data-lucide="type" class="w-3.5 h-3.5 text-rose-500"></i>
+                <span>Tamanho da Letra</span>
+              </label>
+              <span id="fontScaleDisplayBadge"
+                class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
+                100% (Padrão)
+              </span>
+            </div>
+
+            <!-- Botões Rápidos de Escala -->
+            <div class="grid grid-cols-4 gap-2">
+              <button type="button" onclick="setFontScale('90')" id="btnFontScale90"
+                class="font-scale-btn py-2 px-1 text-center rounded-lg border text-xs font-medium transition cursor-pointer">
+                <span class="block text-[11px] font-bold">90%</span>
+                <span class="text-[9px] text-slate-400 block">Pequeno</span>
+              </button>
+              <button type="button" onclick="setFontScale('100')" id="btnFontScale100"
+                class="font-scale-btn py-2 px-1 text-center rounded-lg border text-xs font-medium transition cursor-pointer">
+                <span class="block text-[11px] font-bold">100%</span>
+                <span class="text-[9px] text-slate-400 block">Padrão</span>
+              </button>
+              <button type="button" onclick="setFontScale('115')" id="btnFontScale115"
+                class="font-scale-btn py-2 px-1 text-center rounded-lg border text-xs font-medium transition cursor-pointer">
+                <span class="block text-[11px] font-bold">115%</span>
+                <span class="text-[9px] text-slate-400 block">Grande</span>
+              </button>
+              <button type="button" onclick="setFontScale('125')" id="btnFontScale125"
+                class="font-scale-btn py-2 px-1 text-center rounded-lg border text-xs font-medium transition cursor-pointer">
+                <span class="block text-[11px] font-bold">125%</span>
+                <span class="text-[9px] text-slate-400 block">Muito Grande</span>
+              </button>
+            </div>
+
+            <!-- Ajuste Fino e Amostra -->
+            <div class="flex items-center justify-between gap-3 pt-1">
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="stepFontScale(-1)" id="btnFontMinus"
+                  class="w-7 h-7 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center font-bold text-xs transition cursor-pointer"
+                  title="Diminuir letra">
+                  A-
+                </button>
+                <button type="button" onclick="setFontScale('100')"
+                  class="px-2 h-7 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center text-[10px] font-semibold transition cursor-pointer"
+                  title="Redefinir tamanho para 100%">
+                  Normal
+                </button>
+                <button type="button" onclick="stepFontScale(1)" id="btnFontPlus"
+                  class="w-7 h-7 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center font-bold text-xs transition cursor-pointer"
+                  title="Aumentar letra">
+                  A+
+                </button>
+              </div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 italic truncate flex-1 text-right pl-2">
+                Texto de exemplo para leitura
+              </p>
+            </div>
+          </div>
+
+          <!-- Configurações de Alto Contraste -->
+          <div
+            class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-2">
+                <i data-lucide="contrast" class="w-3.5 h-3.5 text-rose-500"></i>
+                <label for="highContrastSwitch"
+                  class="text-xs font-bold text-slate-800 dark:text-slate-200 cursor-pointer">
+                  Alto Contraste
+                </label>
+                <span id="highContrastBadge"
+                  class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
+                  Desativado
+                </span>
+              </div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                Aumenta o contraste e reforça contornos para facilitar a leitura.
+              </p>
+            </div>
+
+            <!-- Switch Toggle -->
+            <button type="button" onclick="toggleHighContrast()" id="highContrastSwitch" role="switch"
+              aria-checked="false"
+              class="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none bg-slate-300 dark:bg-slate-700">
+              <span id="highContrastThumb"
+                class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out translate-x-0"></span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Rodapé do Modal -->
+      <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between flex-shrink-0">
+        <button type="button" onclick="resetAccessibilityDefaults()"
+          class="px-3 py-1.5 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+          Repor Predefinições
+        </button>
+        <button type="button" onclick="closeConfigModal()"
+          class="px-5 py-2 rounded-xl bg-slate-900 dark:bg-slate-700 text-white font-semibold text-xs hover:bg-slate-800 dark:hover:bg-slate-600 transition cursor-pointer">
+          Concluído
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Toast notification container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[99999] flex flex-col gap-2 pointer-events-none select-none">
+  </div>
+
+  <!-- Scripts de lógica, Excel loader & integração de segurança -->
+  <script>
+    // Inicialização de Ícones Lucide
+    if (window.lucide) {
+      lucide.createIcons();
+    }
+
+    // -> "12.345"; 1234567.8 com 2 casas -> "1.234.567,80"
+    function formatNumber(value, decimals = 0) {
+      const [whole, fraction] = Number(value).toFixed(decimals).split('.');
+      const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      return fraction ? grouped + ',' + fraction : grouped;
+    }
+
+    // Aplicação dos dados no painel. Os valores chegam como números e é aqui que ganham formato
+    function applyIDDData(data) {
+      if (!data) return;
+
+      // IDD Geral
+      if (data.idd) {
+        const score = Number(data.idd.score) || 0;
+        const scoreEl = document.getElementById("idd-score");
+        if (scoreEl) scoreEl.innerText = formatNumber(score, Number.isInteger(score) ? 0 : 1);
+
+        const badgeEl = document.getElementById("idd-badge-text");
+        if (badgeEl) badgeEl.innerText = data.idd.badge || "";
+
+        const classEl = document.getElementById("idd-classification");
+        if (classEl) classEl.innerText = data.idd.classification || "";
+
+        // Animação do gauge grande (r = 60, circumference = 2 * PI * 60 = 376.99)
+        const circle = document.getElementById("idd-circle");
+        if (circle) {
+          const circumference = 376.99;
+          const offset = circumference - (score / 100) * circumference;
+          setTimeout(() => {
+            circle.style.strokeDashoffset = offset;
+          }, 350);
+        }
+      }
+
+      // População
+      if (data.habitantes !== undefined) {
+        const habEl = document.getElementById("idd-habitantes");
+        if (habEl) habEl.innerText = formatNumber(data.habitantes);
+      }
+
+      // Gauges pequenos dos pilares (r = 34, circumference = 2 * PI * 34 = 213.63)
+      const animateSmallPillar = (circleId, score) => {
+        const circle = document.getElementById(circleId);
+        if (!circle) return;
+        const circumference = 213.63;
+        const offset = circumference - (score / 100) * circumference;
+        setTimeout(() => {
+          circle.style.strokeDashoffset = offset;
+        }, 450);
+      };
+
+      // Pilares individuais
+      const pillars = ['praticantes', 'treinadores', 'instalacoes', 'eventos', 'financiamento'];
+      pillars.forEach(p => {
+        const pillar = data[p];
+        if (!pillar) return;
+        const score = Number(pillar.score) || 0;
+
+        const scoreEl = document.getElementById(`score-${p}`);
+        if (scoreEl) scoreEl.innerText = formatNumber(score);
+
+        const pesoEl = document.getElementById(`peso-${p}`);
+        if (pesoEl) pesoEl.innerText = Math.round(Number(pillar.peso) * 100) + '%';
+
+        const statusEl = document.getElementById(`status-${p}`);
+        if (statusEl) statusEl.innerText = pillar.unit === 'EUR' ? formatNumber(pillar.status, 2) + ' €' : formatNumber(pillar.status);
+
+        animateSmallPillar(`circle-${p}`, score);
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Os indicadores vêm da base de dados e só chegam a quem entrou com um código válido
+    async function loadPanelData() {
+      if (!currentUser) return false;
+      try {
+        const data = await Painel.data();
+        if (!data) {
+          showToast('Os indicadores ainda não estão disponíveis.', 'warning');
+          return false;
+        }
+        applyIDDData(data);
+        return true;
+      } catch (e) {
+        console.error(e);
+        showToast('Não foi possível ler os indicadores. Verifique a ligação e tente de novo.', 'danger');
+        return false;
+      }
+    }
+
+    async function reloadPanelData() {
+      const icon = document.getElementById("iconReloadData");
+      if (icon) icon.classList.add("animate-spin");
+      const ok = await loadPanelData();
+      if (icon) icon.classList.remove("animate-spin");
+      if (ok) showToast('Indicadores atualizados.', 'success');
+    }
+
+    // Sessão: vem do Supabase (js/painel.js), depois de o código pessoal ser aceite
+    let currentUser = null;
+
+    function getActiveUser() {
+      return currentUser;
+    }
+
+    function goToEntry() {
+      window.location.href = 'index.html';
+    }
+
+    // Controlo de abertura & saltar introdução (#painel)
+    function dismissIntroOverlay(instant = false) {
+      const overlay = document.getElementById("landing-overlay");
+      document.documentElement.classList.add("skip-landing-intro");
+      if (!overlay) return;
+
+      if (instant) {
+        overlay.style.display = "none";
+        overlay.style.opacity = "0";
+        overlay.style.pointerEvents = "none";
+        loadPanelData();
+      } else {
+        overlay.style.opacity = "0";
+        overlay.style.pointerEvents = "none";
+        setTimeout(() => {
+          overlay.style.display = "none";
+          loadPanelData();
+        }, 600);
+      }
+    }
+
+    // Verifica se foi aberto com #painel e se possui sessão ativa obrigatória
+    function checkAndHandleSkipIntro() {
+      const hash = (window.location.hash || "").toLowerCase();
+      const search = (window.location.search || "").toLowerCase();
+      const user = getActiveUser();
+
+      // Sem utilizador autenticado, o acesso ao painel é bloqueado e deve ser feito via área introdutória
+      if (!user) {
+        showLandingPage(false);
+        return false;
+      }
+
+      const shouldSkip = hash.includes("painel") || hash.includes("dashboard") || search.includes("skipintro");
+      if (shouldSkip) {
+        dismissIntroOverlay(true);
+        return true;
+      } else if (hash.includes("intro") || hash.includes("landing") || !hash) {
+        showLandingPage(false);
+        return false;
+      }
+      return false;
+    }
+
+    // Botão "Iniciar Plataforma": com código válido abre o painel; sem código vai para a entrada
+    function handleLaunchPlatform() {
+      if (!currentUser) {
+        goToEntry();
+        return;
+      }
+      dismissIntroOverlay(false);
+      try {
+        window.history.replaceState(null, '', window.location.pathname + '#painel');
+      } catch (e) {
+        window.location.hash = 'painel';
+      }
+    }
+
+    function startApp() {
+      handleLaunchPlatform();
+    }
+
+    function showLandingPage(cleanUrl = true) {
+      if (cleanUrl) {
+        try {
+          if (window.history && window.history.replaceState) {
+            window.history.replaceState(null, '', window.location.pathname);
+          } else {
+            window.location.hash = '';
+          }
+        } catch (e) {
+          try { window.location.hash = ''; } catch (err) { }
+        }
+      }
+      document.documentElement.classList.remove("skip-landing-intro");
+      const overlay = document.getElementById("landing-overlay");
+      if (overlay) {
+        overlay.style.display = "flex";
+        overlay.style.pointerEvents = "auto";
+        overlay.scrollTop = 0;
+        void overlay.offsetHeight;
+        overlay.style.opacity = "1";
+      }
+      try {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      } catch (e) { }
+    }
+
+    function scrollToTop() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function checkIsGestorActive() {
+      return !!currentUser && currentUser.role === 'Gestor';
+    }
+
+    function logoutCurrentUser() {
+      Painel.leave();
+    }
+
+    function handleGestorLinkClick(e) {
+      if (checkIsGestorActive()) return true;
+      if (e) e.preventDefault();
+      showToast('Esta área é reservada à equipa de gestão.', 'warning');
+      return false;
+    }
+
+    function formatFirstAndLastName(user) {
+      if (!user) return '';
+      if (user.firstName && user.lastName) return `${user.firstName} ${user.lastName}`.trim();
+
+      const rawName = (user.name || user.displayName || user.fullName || '').trim();
+      let emailPersonName = '';
+      if (user.email) {
+        const userPart = user.email.split('@')[0];
+        if (userPart && !/^(gestor|utilizador|admin|auditor|g|u)$/i.test(userPart)) {
+          const emailParts = userPart.split(/[._-]/).filter(Boolean).map(p => p.charAt(0).toUpperCase() + p.slice(1).toLowerCase());
+          if (emailParts.length >= 2) {
+            emailPersonName = `${emailParts[0]} ${emailParts[emailParts.length - 1]}`;
+          } else if (emailParts.length === 1 && emailParts[0].length > 1) {
+            emailPersonName = emailParts[0];
+          }
+        }
+      }
+
+      if (emailPersonName && (!rawName || /^(g|u|gestor|utilizador|gestor de projeto|utilizador municipal)$/i.test(rawName))) {
+        return emailPersonName;
+      }
+
+      if (rawName && !/^(g|u|gestor|utilizador)$/i.test(rawName)) {
+        if (/^gestor(\s+de\s+projeto)?$/i.test(rawName) || /^utilizador(\s+municipal)?$/i.test(rawName)) {
+          return emailPersonName || rawName;
+        }
+        const clean = rawName.replace(/^(dr\.|dra\.|eng\.|engª|arq\.|arqª|prof\.|profª)\s+/i, '').trim();
+        const parts = clean.split(/\s+/).filter(Boolean);
+        if (parts.length >= 2) return `${parts[0]} ${parts[parts.length - 1]}`;
+        if (parts.length === 1) return emailPersonName || parts[0];
+      }
+
+      if (emailPersonName) return emailPersonName;
+      const isGestor = (user.role === 'Gestor' || user.role === 'Admin' || (user.email && user.email.toLowerCase().includes('gestor')));
+      return isGestor ? 'Gestor de Projeto' : 'Utilizador Municipal';
+    }
+
+    function getUserInitials(name, role = 'Utilizador') {
+      const fallback = role === 'Gestor' ? 'GP' : 'UM';
+      if (!name) return fallback;
+      const trimmed = name.trim();
+      if (/^gestor$/i.test(trimmed)) return 'G';
+      if (/^utilizador$/i.test(trimmed)) return 'U';
+      if (/^gestor\s+de\s+projeto$/i.test(trimmed)) return 'GP';
+      if (/^utilizador\s+municipal$/i.test(trimmed)) return 'UM';
+
+      const clean = trimmed.replace(/^(dr\.|dra\.|eng\.|engª|arq\.|arqª|prof\.|profª)\s+/i, '').trim();
+      const parts = clean.split(/\s+/).filter(Boolean);
+      if (parts.length >= 2) {
+        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+      }
+      if (parts.length === 1 && parts[0].length >= 1) {
+        return parts[0].substring(0, Math.min(2, parts[0].length)).toUpperCase();
+      }
+      return fallback;
+    }
+
+    // Atualização da Interface do Cabeçalho com dados da Sessão
+    function syncSessionUI(user) {
+      const authContainer = document.getElementById('authHeaderContainer');
+      const profileContainer = document.getElementById('userProfileHeader');
+      const btnHeaderSignIn = document.getElementById('btnHeaderSignIn');
+      const headerUserSession = document.getElementById('headerUserSessionContainer');
+
+      if (user) {
+        if (authContainer) authContainer.classList.add('hidden');
+        if (profileContainer) {
+          profileContainer.classList.remove('hidden');
+          profileContainer.classList.add('flex');
+        }
+        if (btnHeaderSignIn) btnHeaderSignIn.classList.add('hidden');
+        if (headerUserSession) headerUserSession.classList.remove('hidden');
+
+        const isGestorUser = (user.role === 'Gestor' || user.role === 'Admin' || user.role === 'Auditor' || checkIsGestorActive());
+        const roleLabel = isGestorUser ? 'Gestor' : 'Utilizador';
+        const firstAndLastName = formatFirstAndLastName(user);
+        const initials = getUserInitials(firstAndLastName, roleLabel);
+
+        const avatarEl = document.getElementById('userAvatarText');
+        const headerAvatar = document.getElementById('headerAvatarText');
+        const flyoutAvatar = document.getElementById('msFlyoutAvatarCircle');
+        if (avatarEl) avatarEl.innerText = initials;
+        if (headerAvatar) headerAvatar.innerText = initials;
+        if (flyoutAvatar) flyoutAvatar.innerText = initials;
+
+        const nameEl = document.getElementById('userDisplayName');
+        const emailEl = document.getElementById('userDisplayEmail');
+        const flyoutName = document.getElementById('msFlyoutUserName');
+        const flyoutEmail = document.getElementById('msFlyoutUserEmail');
+        const flyoutRole = document.getElementById('msFlyoutUserRole');
+        const roleBadge = document.getElementById('userRoleBadge');
+
+        if (nameEl) nameEl.innerText = firstAndLastName;
+        if (emailEl) emailEl.innerText = user.email || 'Acesso por código pessoal';
+        if (flyoutName) flyoutName.innerText = firstAndLastName;
+        if (flyoutEmail) flyoutEmail.innerText = user.email || 'Acesso por código pessoal';
+        if (flyoutRole) flyoutRole.innerText = roleLabel;
+
+        if (roleBadge) {
+          roleBadge.innerText = roleLabel;
+          if (isGestorUser) {
+            roleBadge.className = 'px-1.5 py-0.2 rounded text-[9px] font-extrabold bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700';
+          } else {
+            roleBadge.className = 'px-1.5 py-0.2 rounded text-[9px] font-extrabold bg-sky-100 dark:bg-sky-900/50 text-sky-800 dark:text-sky-300 border border-sky-200 dark:border-sky-700';
+          }
+        }
+      } else {
+        if (authContainer) authContainer.classList.remove('hidden');
+        if (profileContainer) {
+          profileContainer.classList.add('hidden');
+          profileContainer.classList.remove('flex');
+        }
+        if (btnHeaderSignIn) btnHeaderSignIn.classList.remove('hidden');
+        if (headerUserSession) headerUserSession.classList.add('hidden');
+      }
+
+      // Indicativo de Área de Gestão: Apenas ícone no canto direito quando sessão de Gestor está ativa
+      const isGestor = checkIsGestorActive();
+      const gestorLinks = [document.getElementById('headerGestorBadge'), document.getElementById('mobile-tab-gestor')];
+      gestorLinks.forEach((link) => {
+        if (!link) return;
+        link.classList.toggle('hidden', !isGestor);
+        link.classList.toggle('flex', isGestor);
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openPrivacyModal() {
+      const modal = document.getElementById('privacyModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+      }
+    }
+
+    function closePrivacyModal() {
+      const modal = document.getElementById('privacyModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    /*
+     * Gestão de aparência e acessibilidade
+     * Temas: claro, escuro ou automático do sistema
+     * Ajustar o tamanho da letra (escala rem proporcional)
+     * Configurações de alto contraste para facilitar a leitura
+     */
+    const A11Y_FONT_KEY = 'vfx_font_scale';
+    const A11Y_CONTRAST_KEY = 'vfx_high_contrast';
+    const A11Y_THEME_MODE_KEY = 'theme_mode';
+    const PREFERS_DARK_MQL = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+    function getSystemTheme() {
+      return (PREFERS_DARK_MQL && PREFERS_DARK_MQL.matches) ? 'dark' : 'light';
+    }
+
+    function getStoredThemeMode() {
+      try {
+        return localStorage.getItem(A11Y_THEME_MODE_KEY) || 'auto';
+      } catch (e) {
+        return 'auto';
+      }
+    }
+
+    function applyThemeMode(mode, silent) {
+      const root = document.documentElement;
+
+      // Limpar classes de modos de visualização especiais
+      root.classList.remove('theme-reading', 'theme-a11y');
+
+      let effectiveDark = false;
+      if (mode === 'reading') {
+        root.classList.add('theme-reading');
+        root.classList.remove('dark');
+        effectiveDark = false;
+      } else if (mode === 'dark') {
+        root.classList.add('dark');
+        effectiveDark = true;
+      } else if (mode === 'light') {
+        root.classList.remove('dark');
+        effectiveDark = false;
+      } else if (mode === 'auto') {
+        effectiveDark = (getSystemTheme() === 'dark');
+        if (effectiveDark) {
+          root.classList.add('dark');
+        } else {
+          root.classList.remove('dark');
+        }
+      } else if (mode === 'a11y') {
+        root.classList.add('theme-a11y');
+        effectiveDark = (getSystemTheme() === 'dark');
+        if (effectiveDark) {
+          root.classList.add('dark');
+        } else {
+          root.classList.remove('dark');
+        }
+      }
+
+      try {
+        localStorage.setItem(A11Y_THEME_MODE_KEY, mode);
+        localStorage.setItem('theme', mode === 'reading' ? 'reading' : (effectiveDark ? 'dark' : 'light'));
+      } catch (e) { }
+
+      updateThemeIcons();
+      updateAccessibilityUI();
+
+      if (!silent && typeof showToast === 'function') {
+        const labels = {
+          'light': '1. Sol: Modo Claro ativado',
+          'dark': '2. Lua: Modo Escuro ativado',
+          'reading': '3. Livro: Modo de Leitura ativado (Conforto Ocular)',
+          'auto': 'Modo Automático (Sistema)',
+          'a11y': 'Modo de Acessibilidade'
+        };
+        showToast(labels[mode] || `Tema: ${mode}`, 'info');
+      }
+    }
+
+    function setThemeMode(mode) {
+      applyThemeMode(mode, false);
+    }
+
+    function toggleLights() {
+      const currentMode = getStoredThemeMode();
+      let nextMode = 'light';
+      if (currentMode === 'light') {
+        nextMode = 'dark';
+      } else if (currentMode === 'dark') {
+        nextMode = 'reading';
+      } else {
+        nextMode = 'light';
+      }
+      setThemeMode(nextMode);
+    }
+
+    function toggleThemeMode() {
+      toggleLights();
+    }
+
+    function setFontScale(scale, silent) {
+      const validScales = ['90', '100', '115', '125'];
+      if (!validScales.includes(String(scale))) scale = '100';
+      scale = String(scale);
+
+      const root = document.documentElement;
+      if (scale === '100') {
+        root.style.fontSize = '';
+      } else {
+        root.style.fontSize = `${scale}%`;
+      }
+
+      try {
+        localStorage.setItem(A11Y_FONT_KEY, scale);
+      } catch (e) { }
+
+      updateAccessibilityUI();
+
+      if (!silent && typeof showToast === 'function') {
+        const labels = { '90': 'Pequeno (90%)', '100': 'Padrão (100%)', '115': 'Grande (115%)', '125': 'Muito Grande (125%)' };
+        showToast(`Tamanho da letra ajustado para ${labels[scale] || scale + '%'}.`, 'info');
+      }
+    }
+
+    function stepFontScale(direction) {
+      const validScales = ['90', '100', '115', '125'];
+      let currentScale = '100';
+      try {
+        currentScale = localStorage.getItem(A11Y_FONT_KEY) || '100';
+      } catch (e) { }
+      let idx = validScales.indexOf(String(currentScale));
+      if (idx === -1) idx = 1;
+      const newIdx = Math.max(0, Math.min(validScales.length - 1, idx + direction));
+      setFontScale(validScales[newIdx], false);
+    }
+
+    function setHighContrast(enable, silent) {
+      const root = document.documentElement;
+      if (enable) {
+        root.classList.add('high-contrast');
+      } else {
+        root.classList.remove('high-contrast');
+      }
+
+      try {
+        localStorage.setItem(A11Y_CONTRAST_KEY, enable ? 'true' : 'false');
+      } catch (e) { }
+
+      updateAccessibilityUI();
+
+      if (!silent && typeof showToast === 'function') {
+        showToast(`Alto contraste ${enable ? 'ativado' : 'desativado'}.`, 'info');
+      }
+    }
+
+    function toggleHighContrast() {
+      const isHigh = document.documentElement.classList.contains('high-contrast');
+      setHighContrast(!isHigh, false);
+    }
+
+    function resetAccessibilityDefaults() {
+      setFontScale('100', true);
+      setHighContrast(false, true);
+      setThemeMode('auto');
+      if (typeof showToast === 'function') {
+        showToast('Definições de acessibilidade e aparência repostas.', 'info');
+      }
+    }
+
+    function updateAccessibilityUI() {
+      const currentMode = getStoredThemeMode();
+      let currentScale = '100';
+      let isHighContrast = false;
+      try {
+        currentScale = localStorage.getItem(A11Y_FONT_KEY) || '100';
+        isHighContrast = localStorage.getItem(A11Y_CONTRAST_KEY) === 'true';
+      } catch (e) { }
+
+      // Atualizar Cartões de Tema
+      const modes = ['light', 'dark', 'auto'];
+      modes.forEach(m => {
+        const card = document.getElementById(`themeOption${m.charAt(0).toUpperCase() + m.slice(1)}`);
+        if (!card) return;
+        const isSelected = (currentMode === m);
+        const checkIcon = card.querySelector('.theme-check');
+
+        if (isSelected) {
+          card.classList.add('border-rose-600', 'bg-rose-50/60', 'dark:bg-rose-950/30', 'ring-2', 'ring-rose-500/30');
+          card.classList.remove('border-slate-200', 'dark:border-slate-800', 'bg-white', 'dark:bg-[#101726]');
+          if (checkIcon) {
+            checkIcon.classList.remove('hidden');
+            checkIcon.classList.add('flex');
+          }
+        } else {
+          card.classList.remove('border-rose-600', 'bg-rose-50/60', 'dark:bg-rose-950/30', 'ring-2', 'ring-rose-500/30');
+          card.classList.add('border-slate-200', 'dark:border-slate-800', 'bg-white', 'dark:bg-[#101726]');
+          if (checkIcon) {
+            checkIcon.classList.add('hidden');
+            checkIcon.classList.remove('flex');
+          }
+        }
+      });
+
+      const themeCurrentLabel = document.getElementById('themeCurrentLabel');
+      if (themeCurrentLabel) {
+        const labels = { 'light': 'Claro', 'dark': 'Escuro', 'auto': 'Automático (Sistema)' };
+        themeCurrentLabel.textContent = labels[currentMode] || 'Automático';
+      }
+
+      // Atualizar Botões de Escala de Fonte
+      const scales = ['90', '100', '115', '125'];
+      scales.forEach(s => {
+        const btn = document.getElementById(`btnFontScale${s}`);
+        if (!btn) return;
+        const isSelected = (currentScale === s);
+        if (isSelected) {
+          btn.className = 'font-scale-btn py-2 px-1 text-center rounded-lg border border-rose-600 bg-rose-600 text-white font-bold text-xs shadow-xs transition cursor-pointer';
+        } else {
+          btn.className = 'font-scale-btn py-2 px-1 text-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-medium transition cursor-pointer';
+        }
+      });
+
+      const badge = document.getElementById('fontScaleDisplayBadge');
+      if (badge) {
+        const scaleNames = { '90': '90% (Pequeno)', '100': '100% (Padrão)', '115': '115% (Grande)', '125': '125% (Muito Grande)' };
+        badge.textContent = scaleNames[currentScale] || `${currentScale}%`;
+      }
+
+      const minusBtn = document.getElementById('btnFontMinus');
+      const plusBtn = document.getElementById('btnFontPlus');
+      if (minusBtn) minusBtn.disabled = (currentScale === '90');
+      if (plusBtn) plusBtn.disabled = (currentScale === '125');
+
+      // Atualizar Switch de Alto Contraste
+      const switchBtn = document.getElementById('highContrastSwitch');
+      const switchThumb = document.getElementById('highContrastThumb');
+      const contrastBadge = document.getElementById('highContrastBadge');
+
+      if (switchBtn && switchThumb) {
+        switchBtn.setAttribute('aria-checked', isHighContrast ? 'true' : 'false');
+        if (isHighContrast) {
+          switchBtn.classList.remove('bg-slate-300', 'dark:bg-slate-700');
+          switchBtn.classList.add('bg-rose-600');
+          switchThumb.classList.remove('translate-x-0');
+          switchThumb.classList.add('translate-x-5');
+        } else {
+          switchBtn.classList.remove('bg-rose-600');
+          switchBtn.classList.add('bg-slate-300', 'dark:bg-slate-700');
+          switchThumb.classList.remove('translate-x-5');
+          switchThumb.classList.add('translate-x-0');
+        }
+      }
+
+      if (contrastBadge) {
+        if (isHighContrast) {
+          contrastBadge.className = 'px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30';
+          contrastBadge.textContent = 'Ativado';
+        } else {
+          contrastBadge.className = 'px-2 py-0.5 rounded-full text-[9px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400';
+          contrastBadge.textContent = 'Desativado';
+        }
+      }
+
+      // Atualizar Menu Suspenso (Dropdown) de Definições Rápidas (Auto e Acessibilidade)
+      const btnAuto = document.getElementById('ddThemeAuto');
+      const btnA11y = document.getElementById('ddThemeA11y');
+
+      const activeCardClass = 'group flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl border-2 border-sky-500 bg-sky-50/80 dark:bg-sky-950/40 text-sky-800 dark:text-sky-200 shadow-xs transition cursor-pointer active:scale-95 font-bold ring-1 ring-sky-500/20';
+      const inactiveCardClass = 'group flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl border border-slate-200/80 dark:border-slate-700/60 bg-slate-50/60 hover:bg-slate-100 dark:bg-slate-800/40 dark:hover:bg-slate-800/80 text-slate-700 dark:text-slate-200 transition cursor-pointer active:scale-95 shadow-2xs';
+
+      if (btnAuto) {
+        btnAuto.className = (currentMode === 'auto') ? activeCardClass : inactiveCardClass;
+      }
+      if (btnA11y) {
+        btnA11y.className = (currentMode === 'a11y') ? activeCardClass : inactiveCardClass;
+      }
+
+      const ddFontScaleLabel = document.getElementById('ddFontScaleLabel');
+      if (ddFontScaleLabel) {
+        ddFontScaleLabel.textContent = `${currentScale}%`;
+      }
+      const ddBtnMinus = document.getElementById('ddBtnFontMinus');
+      const ddBtnPlus = document.getElementById('ddBtnFontPlus');
+      if (ddBtnMinus) ddBtnMinus.disabled = (currentScale === '90');
+      if (ddBtnPlus) ddBtnPlus.disabled = (currentScale === '125');
+
+      const ddSwitch = document.getElementById('ddHighContrastSwitch');
+      const ddThumb = document.getElementById('ddHighContrastThumb');
+      if (ddSwitch && ddThumb) {
+        ddSwitch.setAttribute('aria-checked', isHighContrast ? 'true' : 'false');
+        if (isHighContrast) {
+          ddSwitch.classList.remove('bg-slate-300', 'dark:bg-slate-600');
+          ddSwitch.classList.add('bg-sky-600');
+          ddThumb.classList.remove('translate-x-0');
+          ddThumb.classList.add('translate-x-5');
+        } else {
+          ddSwitch.classList.remove('bg-sky-600');
+          ddSwitch.classList.add('bg-slate-300', 'dark:bg-slate-600');
+          ddThumb.classList.remove('translate-x-5');
+          ddThumb.classList.add('translate-x-0');
+        }
+      }
+
+      if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+      }
+    }
+
+    function initAccessibilitySettings() {
+      const mode = getStoredThemeMode();
+      applyThemeMode(mode, true);
+
+      let scale = '100';
+      let highContrast = false;
+      try {
+        scale = localStorage.getItem(A11Y_FONT_KEY) || '100';
+        highContrast = localStorage.getItem(A11Y_CONTRAST_KEY) === 'true';
+      } catch (e) { }
+
+      setFontScale(scale, true);
+      setHighContrast(highContrast, true);
+
+      if (PREFERS_DARK_MQL) {
+        PREFERS_DARK_MQL.addEventListener('change', () => {
+          if (getStoredThemeMode() === 'auto') {
+            applyThemeMode('auto', true);
+          }
+        });
+      }
+
+      window.addEventListener('storage', (e) => {
+        if (e.key === A11Y_THEME_MODE_KEY || e.key === 'theme') {
+          applyThemeMode(getStoredThemeMode(), true);
+        }
+        if (e.key === A11Y_FONT_KEY) {
+          setFontScale(e.newValue || '100', true);
+        }
+        if (e.key === A11Y_CONTRAST_KEY) {
+          setHighContrast(e.newValue === 'true', true);
+        }
+      });
+
+      updateAccessibilityUI();
+    }
+
+    function updateThemeIcons() {
+      const root = document.documentElement;
+      const isReading = root.classList.contains("theme-reading");
+      const isDark = root.classList.contains("dark");
+      const currentMode = getStoredThemeMode();
+
+      const thumb = document.getElementById("theme-toggle-thumb");
+      const iconSun = document.getElementById("icon-sun");
+      const iconMoon = document.getElementById("icon-moon");
+      const iconBook = document.getElementById("icon-book");
+      const btnLight = document.getElementById("theme-btn-light");
+      const btnDark = document.getElementById("theme-btn-dark");
+      const btnReading = document.getElementById("theme-btn-reading");
+
+      let activeIndex = 0; // 0 = Sol (Claro), 1 = Lua (Escuro), 2 = Livro (Leitura)
+      if (isReading || currentMode === 'reading') {
+        activeIndex = 2;
+      } else if (isDark || currentMode === 'dark') {
+        activeIndex = 1;
+      } else {
+        activeIndex = 0;
+      }
+
+      if (thumb) {
+        const offset = activeIndex * 29; // 0px, 29px, 58px
+        thumb.style.transform = `translateX(${offset}px)`;
+        if (activeIndex === 2) {
+          thumb.className = "absolute top-[2px] left-[2.5px] w-[27px] h-[27px] rounded-full transition-all duration-300 ease-in-out shadow-xs bg-[#fdfaf3] border border-[#d2bc99] pointer-events-none";
+        } else if (activeIndex === 1) {
+          thumb.className = "absolute top-[2px] left-[2.5px] w-[27px] h-[27px] rounded-full transition-all duration-300 ease-in-out shadow-xs bg-[#101726] border border-slate-700/80 pointer-events-none";
+        } else {
+          thumb.className = "absolute top-[2px] left-[2.5px] w-[27px] h-[27px] rounded-full transition-all duration-300 ease-in-out shadow-xs bg-white border border-slate-200 pointer-events-none";
+        }
+      }
+
+      if (iconSun) {
+        if (activeIndex === 0) {
+          iconSun.className = "w-3.5 h-3.5 text-amber-500 scale-110 transition-all duration-200";
+        } else {
+          iconSun.className = "w-3.5 h-3.5 text-slate-400 dark:text-slate-500 group-hover:text-amber-500 transition-all duration-200";
+        }
+      }
+
+      if (iconMoon) {
+        if (activeIndex === 1) {
+          iconMoon.className = "w-3.5 h-3.5 text-sky-400 dark:text-sky-300 scale-110 transition-all duration-200";
+        } else {
+          iconMoon.className = "w-3.5 h-3.5 text-slate-400 dark:text-slate-500 group-hover:text-sky-400 transition-all duration-200";
+        }
+      }
+
+      if (iconBook) {
+        if (activeIndex === 2) {
+          iconBook.className = "w-3.5 h-3.5 text-amber-700 dark:text-amber-500 scale-110 transition-all duration-200";
+        } else {
+          iconBook.className = "w-3.5 h-3.5 text-slate-400 dark:text-slate-500 group-hover:text-amber-600 transition-all duration-200";
+        }
+      }
+
+      if (btnLight) btnLight.setAttribute("aria-pressed", activeIndex === 0 ? "true" : "false");
+      if (btnDark) btnDark.setAttribute("aria-pressed", activeIndex === 1 ? "true" : "false");
+      if (btnReading) btnReading.setAttribute("aria-pressed", activeIndex === 2 ? "true" : "false");
+
+      if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+      }
+    }
+
+    // Controlo de Menus Dropdown (Áreas e Pilares)
+    function toggleDropdown(event, type) {
+      if (event) {
+        event.stopPropagation();
+        event.preventDefault();
+      }
+      const isAreas = type === 'areas';
+      const targetMenu = document.getElementById(isAreas ? 'dropdown-areas-menu' : 'dropdown-analise-menu');
+      const otherMenu = document.getElementById(isAreas ? 'dropdown-analise-menu' : 'dropdown-areas-menu');
+
+      if (otherMenu) otherMenu.classList.add('hidden');
+      if (targetMenu) targetMenu.classList.toggle('hidden');
+    }
+
+    function closeAllDropdowns() {
+      const m1 = document.getElementById('dropdown-areas-menu');
+      const m2 = document.getElementById('dropdown-analise-menu');
+      if (m1) m1.classList.add('hidden');
+      if (m2) m2.classList.add('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      const inAreas = e.target.closest('#areas-dropdown-container');
+      const inAnalise = e.target.closest('#analise-dropdown-container');
+      if (!inAreas && !inAnalise) {
+        closeAllDropdowns();
+      }
+      const inAvatar = e.target.closest('#btnUserAvatar');
+      const inFlyout = e.target.closest('#msAccountFlyout');
+      if (!inAvatar && !inFlyout) {
+        toggleMsAccountFlyout(false);
+      }
+      const inSettings = e.target.closest('#headerSettingsDropdownWrapper');
+      if (!inSettings) {
+        closeConfigDropdown();
+      }
+    });
+
+    // Menu Mobile Lateral
+    function toggleMobileMenu(forceState = null) {
+      const sidebar = document.getElementById("mobile-sidebar");
+      const backdrop = document.getElementById("mobile-sidebar-backdrop");
+      if (!sidebar || !backdrop) return;
+
+      const isOpen = !sidebar.classList.contains("-translate-x-full");
+      const next = forceState !== null ? forceState : !isOpen;
+
+      if (next) {
+        backdrop.classList.remove("hidden");
+        setTimeout(() => {
+          backdrop.classList.remove("opacity-0");
+          sidebar.classList.remove("-translate-x-full");
+        }, 10);
+      } else {
+        sidebar.classList.add("-translate-x-full");
+        backdrop.classList.add("opacity-0");
+        setTimeout(() => {
+          backdrop.classList.add("hidden");
+        }, 300);
+      }
+    }
+
+    // account card
+    function toggleMsAccountFlyout(forceState = null) {
+      const flyout = document.getElementById('msAccountFlyout');
+      if (!flyout) return;
+      if (forceState !== null) {
+        if (forceState) flyout.classList.remove('hidden');
+        else flyout.classList.add('hidden');
+      } else {
+        flyout.classList.toggle('hidden');
+      }
+    }
+
+    // Controlo do Dropdown de Definições Rápidas
+    function toggleConfigDropdown(e = null) {
+      if (e && e.stopPropagation) e.stopPropagation();
+      const card = document.getElementById('settingsDropdownCard');
+      if (!card) return;
+      const willOpen = card.classList.contains('hidden');
+      if (willOpen) {
+        card.classList.remove('hidden');
+        updateAccessibilityUI();
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+      } else {
+        card.classList.add('hidden');
+      }
+    }
+
+    function closeConfigDropdown() {
+      const card = document.getElementById('settingsDropdownCard');
+      if (card && !card.classList.contains('hidden')) {
+        card.classList.add('hidden');
+      }
+    }
+
+    function toggleDdDadosDetails() {
+      const details = document.getElementById('ddDadosDetails');
+      const chevron = document.getElementById('ddDadosChevron');
+      if (!details) return;
+      const isHidden = details.classList.contains('hidden');
+      if (isHidden) {
+        details.classList.remove('hidden');
+        if (chevron) chevron.classList.add('rotate-180');
+      } else {
+        details.classList.add('hidden');
+        if (chevron) chevron.classList.remove('rotate-180');
+      }
+    }
+
+    function openConfigModal() {
+      const modal = document.getElementById('configModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        updateAccessibilityUI();
+      }
+    }
+
+    function closeConfigModal() {
+      const modal = document.getElementById('configModal');
+      if (modal) modal.classList.add('hidden');
+      if (modal) modal.classList.remove('flex');
+    }
+
+    // Sistema de Notificações Toast
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+
+      const toast = document.createElement('div');
+      toast.className = `p-3.5 rounded-xl shadow-xl text-xs sm:text-sm font-semibold flex items-center gap-2.5 transition-all duration-300 transform translate-y-3 opacity-0 pointer-events-auto border ${type === 'success' ? 'bg-emerald-600 text-white border-emerald-500' :
+        type === 'danger' ? 'bg-rose-600 text-white border-rose-500' :
+          type === 'warning' ? 'bg-amber-600 text-white border-amber-500' :
+            'bg-slate-900 text-white border-slate-700'
+        }`;
+
+      const iconName = type === 'success' ? 'check-circle' :
+        type === 'danger' ? 'alert-triangle' :
+          type === 'warning' ? 'alert-circle' : 'info';
+
+      toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+      container.appendChild(toast);
+
+      if (window.lucide) lucide.createIcons();
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-3', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    // Acompanha a mudança de tema feita noutro separador
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'theme') {
+        const isLight = e.newValue === 'light';
+        if (isLight) {
+          document.documentElement.classList.remove('dark');
+        } else {
+          document.documentElement.classList.add('dark');
+        }
+        updateThemeIcons();
+      }
+    });
+
+    // Inicialização ao carregar o DOM
+    document.addEventListener("DOMContentLoaded", async () => {
+      // Restaurar Definições de Acessibilidade & Aparência
+      initAccessibilitySettings();
+
+      // Perguntar à base de dados se esta sessão tem um código válido
+      let reader = null;
+      try {
+        reader = await Painel.start();
+      } catch (e) {
+        console.error(e);
+      }
+      if (reader) {
+        currentUser = {
+          id: reader.id,
+          name: reader.label,
+          email: '',
+          role: ['manager', 'admin'].includes(reader.role) ? 'Gestor' : 'Utilizador',
+          department: 'Acesso por código pessoal'
+        };
+      }
+      syncSessionUI(currentUser);
+
+      // Com código válido e #painel, salta a introdução e lê os indicadores; sem código fica a introdução
+      checkAndHandleSkipIntro();
+
+      // Prevenção de Drag & Drop de imagens e elementos
+      document.addEventListener('dragstart', function (e) {
+        e.preventDefault();
+        return false;
+      });
+    });
+  </script>
+
+</body>
+
+</html>
