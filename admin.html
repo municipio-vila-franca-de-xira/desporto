@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+
+<html lang="pt-PT" class="gate">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plano Estratégico Desportivo | CMVFX | Admin</title>
+
+  <!-- Cabeçalhos de Segurança: a página só carrega ficheiros do próprio site e só fala com a base de dados -->
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src https://hnbsbyuwzkkqnsnhermx.supabase.co; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="robots" content="noindex">
+
+  <link rel="icon" type="image/png" href="assets/logo.png">
+
+  <!-- Tipos de letra, estilos e bibliotecas servidos pelo próprio site -->
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+
+<body>
+
+  <!-- Mensagem para quem não tem acesso (a mesma para todos os casos) -->
+  <main id="noAccess" role="alert">
+    <div class="card">
+      <div class="icon"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></div>
+      <h1>Sem acesso a esta área</h1>
+      <p>Reveja os seus dados de acesso ou peça ajuda à equipa do projeto.</p>
+      <a href="index.html">Voltar à página de entrada</a>
+    </div>
+  </main>
+
+  <header class="top">
+    <div class="brand">
+      <img src="assets/logo.png" alt="">
+      <span>Área de Admin</span>
+      <span class="who" id="whoLabel"></span>
+    </div>
+    <nav aria-label="Áreas da plataforma">
+      <a href="gestor.html">Área de Gestor</a>
+      <a href="index.html#documents">Documentos</a>
+      <a href="estrategia.html#painel">Painel</a>
+      <button type="button" id="leaveBtn">Sair</button>
+    </nav>
+  </header>
+
+  <main class="page">
+    <h1 class="title">Permissões &amp; Segurança</h1>
+    <p class="lead">Criar, renovar, anular e eliminar códigos de acesso. Cada ação fica no registo.</p>
+
+    <div id="pageMsg" class="msg ok" role="status" hidden></div>
+
+    <!-- Criar códigos -->
+    <section class="panel" aria-labelledby="createTitle">
+      <h2 id="createTitle">Criar códigos</h2>
+      <p class="hint">Os códigos aparecem uma só vez, aqui. Na base de dados não ficam guardados, por isso copie-os para a lista antes de sair.</p>
+      <form id="createForm" class="fields" autocomplete="off">
+        <div class="field">
+          <label for="newHowMany">Quantos</label>
+          <input type="number" id="newHowMany" min="1" max="100" step="1" value="1" required>
+        </div>
+        <div class="field">
+          <label for="newRole">Perfil</label>
+          <select id="newRole">
+            <option value="reader">Leitor</option>
+            <option value="manager">Gestor</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="newUntil">Válido até</label>
+          <input type="date" id="newUntil" value="2027-02-26" required>
+        </div>
+        <button type="submit" id="newSubmit" class="btn primary">
+          <i class="fa-solid fa-key" aria-hidden="true"></i> Criar códigos
+        </button>
+      </form>
+
+      <div id="createdBox" class="created" hidden>
+        <p class="warn">Copie estes códigos agora. Depois de sair desta página não voltam a aparecer.</p>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr><th scope="col">Etiqueta</th><th scope="col">Código</th><th scope="col">Link pessoal</th></tr>
+            </thead>
+            <tbody id="createdBody"></tbody>
+          </table>
+        </div>
+        <div class="row">
+          <button type="button" id="copyBtn" class="btn plain"><i class="fa-solid fa-copy" aria-hidden="true"></i> Copiar tudo para o Excel</button>
+          <button type="button" id="hideBtn" class="btn plain">Já copiei, esconder</button>
+          <span id="copyMsg" class="muted" role="status"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Códigos existentes -->
+    <section class="panel" aria-labelledby="readersTitle">
+      <div class="head">
+        <h2 id="readersTitle">Códigos de acesso</h2>
+        <span>
+          <span id="readersCount" class="muted"></span>
+          <button type="button" id="reloadBtn" class="btn small plain"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Atualizar</button>
+        </span>
+      </div>
+      <p class="hint">Anular pára o acesso e mantém o que a pessoa escreveu. Eliminar apaga também as notas, a avaliação e os acessos.</p>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr><th scope="col">Etiqueta</th><th scope="col">Perfil</th><th scope="col">Válido até</th><th scope="col">Estado</th><th scope="col">Ações</th></tr>
+          </thead>
+          <tbody id="readersBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Registo -->
+    <section class="panel" aria-labelledby="logTitle">
+      <h2 id="logTitle">Registo de ações</h2>
+      <p class="hint">As 200 ações mais recentes de admins e gestores. Só os admins veem este registo.</p>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr><th scope="col">Quando</th><th scope="col">Quem</th><th scope="col">Ação</th><th scope="col">Sobre</th></tr>
+          </thead>
+          <tbody id="logBody"></tbody>
+        </table>
+      </div>
+      <p id="logEmpty" class="muted" hidden>Ainda não há ações registadas.</p>
+    </section>
+  </main>
+
+  <dialog id="askDialog" aria-labelledby="askTitle">
+    <h2 id="askTitle"></h2>
+    <p id="askText"></p>
+    <div class="field" id="askDateRow">
+      <label for="askDate">Válido até</label>
+      <input type="date" id="askDate">
+    </div>
+    <p id="askMsg" class="err" role="alert"></p>
+    <div class="ends">
+      <button type="button" id="askCancel" class="btn plain">Cancelar</button>
+      <button type="button" id="askConfirm" class="btn primary"></button>
+    </div>
+  </dialog>
+
+  <script src="vendor/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+
+</html>
