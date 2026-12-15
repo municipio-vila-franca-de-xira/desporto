@@ -8,6 +8,7 @@ const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const Admin = {
   me: null,
+  refused: false,
   readers: [],
   log: [],
 
@@ -19,6 +20,8 @@ const Admin = {
     const { data: { session } } = await db.auth.getSession();
     if (!session) return false;
     const { data: allowed, error } = await db.rpc('is_admin');
+    // a clear "no" from the database, not a failed connection
+    if (!error && !allowed) this.refused = true;
     if (error || !allowed) return false;
     const { data: id } = await db.rpc('current_reader_id');
     const { data: me } = await db.from('readers').select('id,label,role,valid_until').eq('id', id).single();
@@ -55,6 +58,21 @@ const Admin = {
   async remove(readerId) {
     const { error } = await db.rpc('admin_delete_reader', { target_reader: readerId });
     if (error) throw error;
+  },
+
+  // code entry on this page, for someone who came here without access.
+  // 'ok' = may come in, 'role' = valid code without access here, 'wrong' = no such code
+  async enter(code) {
+    const { data: { session } } = await db.auth.getSession();
+    if (!session) {
+      const { error } = await db.auth.signInAnonymously();
+      if (error) throw error;
+    }
+    const { data, error } = await db.rpc('redeem_code', { code });
+    if (error) throw error;
+    if (!data || !data.length) return 'wrong';
+    const { data: allowed } = await db.rpc('is_admin');
+    return allowed ? 'ok' : 'role';
   },
 
   async leave() {
@@ -296,6 +314,51 @@ function hideCreated() {
   $('createdBox').hidden = true;
 }
 
+// the code entry shown to someone without access to this page
+function startGate(area) {
+  const form = document.getElementById('gateForm');
+  const msg = document.getElementById('gateMsg');
+  const btn = document.getElementById('gateBtn');
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const code = document.getElementById('gateCode').value.trim();
+    if (!code) return;
+    btn.disabled = true;
+    msg.textContent = 'A verificar o código…';
+    try {
+      const answer = await area.enter(code);
+      if (answer === 'ok') {
+        location.reload();
+        return;
+      }
+      msg.textContent = answer === 'role'
+        ? 'Este código é válido, mas não dá acesso a esta área.'
+        : 'Este código não existe ou já passou do prazo.';
+    } catch (e) {
+      console.error(e);
+      // a stale session would fail every time, so start clean on the next try
+      try { await db.auth.signOut({ scope: 'local' }); } catch (err) {}
+      msg.textContent = 'Não foi possível entrar. Tente de novo daqui a pouco.';
+    }
+    btn.disabled = false;
+  });
+  document.getElementById('gateCode').focus();
+
+  // a session that tried to come in here without access is closed: going back
+  // to the reading page asks for the code again
+  if (area.refused) {
+    db.auth.signOut({ scope: 'local' }).catch(() => {});
+    try {
+      Object.keys(localStorage).filter((k) => k.startsWith('eval_sub_')).forEach((k) => localStorage.removeItem(k));
+      for (const store of [sessionStorage, localStorage]) {
+        store.removeItem('gestor_active');
+        store.removeItem('vfx_auth_session');
+        store.removeItem('portaldocs_current_user');
+      }
+    } catch (e) {}
+  }
+}
+
 window.addEventListener('DOMContentLoaded', async () => {
   // only someone the database recognises as an admin gets in
   let allowed = false;
@@ -307,6 +370,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   if (!allowed) {
     document.documentElement.classList.add('denied');
     document.documentElement.classList.remove('gate');
+    startGate(Admin);
     return;
   }
 
@@ -326,4 +390,10 @@ window.addEventListener('DOMContentLoaded', async () => {
   });
 
   document.documentElement.classList.remove('gate');
+});
+
+// coming back with the browser's "back" button can show this page as it was left.
+// load it again, so it asks the database who this is
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) location.reload();
 });
