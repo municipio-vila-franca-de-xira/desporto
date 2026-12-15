@@ -19,6 +19,24 @@ html.denied #noAccess { display: flex; align-items: center; justify-content: cen
 #noAccess a { display: block; padding: 0.75rem 1.5rem; border-radius: 0.75rem; background: #aa182c; color: #fff; font-weight: 600; text-decoration: none; }
 #noAccess a:hover { background: #851121; }
 
+/* the code entry inside the card */
+#noAccess form { text-align: left; }
+#noAccess label { display: block; margin-bottom: 0.375rem; color: #64748b; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+#noAccess input { width: 100%; margin-bottom: 1rem; padding: 0.75rem 0.875rem; border: 1px solid #cbd5e1; border-radius: 0.75rem; background: #fff; color: #0f172a; font-family: ui-monospace, Consolas, monospace; font-size: 0.875rem; }
+#noAccess button { width: 100%; padding: 0.75rem 1.5rem; border: 0; border-radius: 0.75rem; background: #aa182c; color: #fff; font: inherit; font-size: 0.875rem; font-weight: 600; cursor: pointer; }
+#noAccess button:hover { background: #851121; }
+#noAccess button:disabled { opacity: 0.6; cursor: default; }
+#noAccess input:focus-visible, #noAccess button:focus-visible { outline: 2px solid #aa182c; outline-offset: 2px; }
+#noAccess #gateMsg { min-height: 1.25rem; margin: 0.75rem 0 0.5rem; color: #b91c1c; font-size: 0.75rem; font-weight: 600; }
+#noAccess a { display: inline; padding: 0; background: none; color: #64748b; font-size: 0.8125rem; font-weight: 500; text-decoration: underline; }
+#noAccess a:hover { background: none; color: #0f172a; }
+html.dark #noAccess label { color: #94a3b8; }
+html.dark #noAccess input { border-color: #334155; background: #0f172a; color: #fff; }
+html.dark #noAccess #gateMsg { color: #fca5a5; }
+html.dark #noAccess a { color: #94a3b8; }
+html.dark #noAccess a:hover { color: #fff; }
+html.dark #noAccess input:focus-visible, html.dark #noAccess button:focus-visible { outline-color: #f1a3ad; }
+
 /* top bar */
 .top { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding: 0.625rem 1rem; border-bottom: 1px solid #e2e8f0; background: #fff; }
 .top .brand { display: flex; align-items: center; gap: 0.625rem; margin-right: auto; font-weight: 700; color: #0f172a; }
