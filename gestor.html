@@ -120,6 +120,29 @@
     html.dark #noAccess p {
       color: #94a3b8;
     }
+
+    /* the code entry inside the card */
+    #noAccess form { text-align: left; }
+    #noAccess label { display: block; margin-bottom: 0.375rem; color: #64748b; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+    #noAccess input { width: 100%; margin-bottom: 1rem; padding: 0.75rem 0.875rem; border: 1px solid #cbd5e1; border-radius: 0.75rem; background: #fff; color: #0f172a; font-family: ui-monospace, Consolas, monospace; font-size: 0.875rem; }
+    #noAccess button { width: 100%; padding: 0.75rem 1.5rem; border: 0; border-radius: 0.75rem; background: #aa182c; color: #fff; font: inherit; font-size: 0.875rem; font-weight: 600; cursor: pointer; }
+    #noAccess button:hover { background: #851121; }
+    #noAccess button:disabled { opacity: 0.6; cursor: default; }
+    #noAccess input:focus-visible, #noAccess button:focus-visible { outline: 2px solid #aa182c; outline-offset: 2px; }
+    #noAccess #gateMsg { min-height: 1.25rem; margin: 0.75rem 0 0.5rem; color: #b91c1c; font-size: 0.75rem; font-weight: 600; }
+    #noAccess a { display: inline; padding: 0; background: none; color: #64748b; font-size: 0.8125rem; font-weight: 500; text-decoration: underline; }
+    #noAccess a:hover { background: none; color: #0f172a; }
+    html.dark #noAccess label { color: #94a3b8; }
+    html.dark #noAccess input { border-color: #334155; background: #0f172a; color: #fff; }
+    html.dark #noAccess #gateMsg { color: #fca5a5; }
+    html.dark #noAccess a { color: #94a3b8; }
+    html.dark #noAccess a:hover { color: #fff; }
+    html.dark #noAccess input:focus-visible, html.dark #noAccess button:focus-visible { outline-color: #f1a3ad; }
+
+    /* Escudo da Área de Admin, no vermelho da Câmara (#aa182c) */
+    #headerAdminBadge { border: 1px solid #f1a3ad; background: #f8e4e7; color: #aa182c; }
+    #headerAdminBadge:hover { background: #f1cfd4; }
+    html.dark #headerAdminBadge { border-color: #851121; background: rgba(170, 24, 44, 0.25); color: #f1a3ad; }
   </style>
   <script src="vendor/lucide.min.js"></script>
   <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
@@ -663,12 +686,18 @@
 <body
   class="min-h-screen bg-slate-50 text-slate-800 dark:bg-[#090d16] dark:text-slate-100 flex flex-col antialiased selection:bg-indigo-500/30">
 
-  <!-- Mensagem para quem não tem acesso (a mesma para todos os casos) -->
-  <main id="noAccess" role="alert">
+  <!-- Quem chega sem acesso vê só este cartão: a entrada por código (a mesma para todos os casos) -->
+  <main id="noAccess">
     <div class="card">
       <div class="icon"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></div>
-      <h1>Sem acesso a esta área</h1>
-      <p>Reveja os seus dados de acesso ou peça ajuda à equipa do projeto.</p>
+      <h1>Área reservada</h1>
+      <p>Para entrar nesta área, introduza um código de gestor ou de admin.</p>
+      <form id="gateForm" autocomplete="off">
+        <label for="gateCode">Código de acesso</label>
+        <input type="text" id="gateCode" required spellcheck="false" autocapitalize="off">
+        <button type="submit" id="gateBtn">Entrar</button>
+      </form>
+      <p id="gateMsg" role="alert"></p>
       <a href="index.html">Voltar à página de entrada</a>
     </div>
   </main>
@@ -874,6 +903,12 @@
           title="Área de Gestão">
           <i data-lucide="shield-check" class="w-4 h-4 sm:w-4.5 sm:h-4.5"></i>
         </div>
+        <!-- Área de Admin: só aparece a quem entrou com um código de admin -->
+        <a href="admin.html" id="headerAdminBadge"
+          class="hidden items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-lg shadow-2xs cursor-pointer"
+          title="Abrir a Área de Admin" aria-label="Abrir a Área de Admin">
+          <i data-lucide="key-round" class="w-4 h-4 sm:w-4.5 sm:h-4.5"></i>
+        </a>
 
         <!-- Alternância de Cor / Tema: Switch 3 Opções (1. Sol - Claro, 2. Lua - Escuro, 3. Livro - Leitura) -->
         <div id="themeToggleSegmented"
@@ -1113,6 +1148,10 @@
       <a href="index.html#documents" id="mobile-tab-documents" onclick="toggleMobileMenu(false);"
         class="flex items-center gap-3 w-full p-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none">
         <i data-lucide="files" class="w-5 h-5 opacity-70"></i> Documentos
+      </a>
+      <a href="admin.html" id="mobile-tab-admin" onclick="toggleMobileMenu(false);"
+        class="hidden items-center gap-3 w-full p-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none">
+        <i data-lucide="key-round" class="w-5 h-5 opacity-70"></i> Área de Admin
       </a>
       <button onclick="showToast('Instalações: dados em estruturação.', 'info'); toggleMobileMenu(false);"
         class="flex items-center gap-3 w-full p-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none">
@@ -3510,7 +3549,17 @@
       if (!allowed) {
         document.documentElement.classList.add('denied');
         document.documentElement.classList.remove('gate');
+        startGate(Gestor);
         return;
+      }
+
+      // A ligação para a Área de Admin só aparece a quem entrou com um código de admin
+      if (Gestor.me.role === 'admin') {
+        ['headerAdminBadge', 'mobile-tab-admin'].forEach((id) => {
+          const link = document.getElementById(id);
+          link.classList.remove('hidden');
+          link.classList.add('flex');
+        });
       }
 
       currentUser = {
