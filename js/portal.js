@@ -21,6 +21,10 @@ const Portal = {
     return !!this.reader && (this.reader.role === 'manager' || this.reader.role === 'admin');
   },
 
+  isAdmin() {
+    return !!this.reader && this.reader.role === 'admin';
+  },
+
   // the page keys everything by e-mail. there is none, so one is made from the label
   userFromReader() {
     const slug = this.reader.label.toLowerCase().replace(/\s+/g, '-');
@@ -113,8 +117,12 @@ const Portal = {
       // keep the code out of the address bar and the history
       try { history.replaceState(null, '', location.pathname); } catch (e) {}
       this.say('');
-      // managers and admins start in the manager area. only right after the code:
-      // coming back to this page later, with the session still open, stays here
+      // admins start in the admin area and managers in the manager area. only right
+      // after the code: coming back to this page later, with the session still open, stays here
+      if (this.isAdmin()) {
+        location.replace('admin.html');
+        return;
+      }
       if (this.isManager()) {
         location.replace('gestor.html');
         return;
@@ -351,3 +359,9 @@ updateAuthHeaderUI = function () {
     if (el) el.textContent = 'Acesso por código pessoal';
   }
 };
+
+// coming back with the browser's "back" button can show this page as it was left,
+// session and all. load it again, so it asks the database who this is
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) location.reload();
+});
