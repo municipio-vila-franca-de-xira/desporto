@@ -6,6 +6,7 @@ const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const Gestor = {
   me: null,
+  refused: false,
   docs: [],
   readers: [],
   log: [],
@@ -38,6 +39,8 @@ const Gestor = {
     const { data: { session } } = await db.auth.getSession();
     if (!session) return false;
     const { data: allowed, error } = await db.rpc('is_manager');
+    // a clear "no" from the database, not a failed connection
+    if (!error && !allowed) this.refused = true;
     if (error || !allowed) return false;
     const { data: id } = await db.rpc('current_reader_id');
     const { data: me } = await db.from('readers').select('id,label,role,valid_until').eq('id', id).single();
@@ -164,4 +167,24 @@ function startGate(area) {
     btn.disabled = false;
   });
   document.getElementById('gateCode').focus();
+
+  // a session that tried to come in here without access is closed: going back
+  // to the reading page asks for the code again
+  if (area.refused) {
+    db.auth.signOut({ scope: 'local' }).catch(() => {});
+    try {
+      Object.keys(localStorage).filter((k) => k.startsWith('eval_sub_')).forEach((k) => localStorage.removeItem(k));
+      for (const store of [sessionStorage, localStorage]) {
+        store.removeItem('gestor_active');
+        store.removeItem('vfx_auth_session');
+        store.removeItem('portaldocs_current_user');
+      }
+    } catch (e) {}
+  }
 }
+
+// coming back with the browser's "back" button can show this page as it was left.
+// load it again, so it asks the database who this is
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) location.reload();
+});
