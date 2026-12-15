@@ -9,6 +9,9 @@ const Portal = {
   docs: [],
   pdfCache: {},
   savedNotes: {},
+  // this reader's suggestions, in the shape the page expects
+  suggestions: [],
+  suggestionStatus: { pending: 'Pendente', review: 'Em Análise', done: 'Implementada', archived: 'Arquivada' },
   loadedReviewFor: null,
 
   currentDoc() {
@@ -141,7 +144,73 @@ const Portal = {
   async open(greet) {
     setAuthenticatedCollaborator(this.userFromReader(), greet);
     await this.loadDocuments();
+    await this.loadSuggestions();
     routeInitialView();
+  },
+
+  // suggestions live in the database: the reader sees their own, with the
+  // status and the answer the managers gave
+  async loadSuggestions() {
+    const { data, error } = await db.from('suggestions')
+      .select('id,number,kind,body,status,manager_notes,hidden_by_reader,created_at')
+      .eq('reader_id', this.reader.id)
+      .order('number', { ascending: false });
+    if (error) {
+      console.error(error);
+      return;
+    }
+    const two = (n) => String(n).padStart(2, '0');
+    this.suggestions = data.map((row) => {
+      const when = new Date(row.created_at);
+      const date = two(when.getDate()) + '/' + two(when.getMonth() + 1) + '/' + when.getFullYear();
+      return {
+        id: row.id,
+        number: row.number,
+        type: row.kind,
+        content: row.body,
+        userName: this.reader.label,
+        userEmail: '',
+        status: this.suggestionStatus[row.status] || row.status,
+        date,
+        timestamp: date + ' ' + two(when.getHours()) + ':' + two(when.getMinutes()),
+        managerNotes: row.manager_notes,
+        deletedByUser: row.hidden_by_reader,
+        wasHidden: row.hidden_by_reader,
+        deletedByManager: false
+      };
+    });
+  },
+
+  // the page hands over its whole list each time. what is new is sent to the
+  // database, and what the reader took off their list is marked there
+  async keepSuggestions(list) {
+    const before = this.suggestions;
+    this.suggestions = list;
+    for (const item of list) {
+      if (String(item.id).startsWith('sug_')) {
+        const { data, error } = await db.rpc('add_suggestion', { kind: item.type, body: item.content });
+        if (error || !data || !data.length) {
+          console.error(error);
+          this.suggestions = this.suggestions.filter((s) => s !== item);
+          closeSuggestionModal();
+          showToast(error && error.message.includes('three active')
+            ? 'Atingiu o limite máximo de 3 sugestões ativas.'
+            : 'Não foi possível enviar a sugestão. Tente de novo daqui a pouco.', 'warning');
+        } else {
+          // the arrival number is given by the database, in order of arrival for everyone
+          item.id = data[0].id;
+          item.number = data[0].number;
+          const shown = document.getElementById('feedbackSugNumber');
+          if (shown) shown.textContent = '#' + item.number;
+        }
+        renderUserSuggestionsPage();
+        updateSuggestionsBadge();
+      } else if (item.deletedByUser && !(before.find((s) => s.id === item.id) || {}).wasHidden) {
+        item.wasHidden = true;
+        const { error } = await db.rpc('hide_suggestion', { target: item.id });
+        if (error) console.error(error);
+      }
+    }
   },
 
   async leave() {
@@ -347,6 +416,42 @@ const keepEvaluationInPage = recordUserEvaluation;
 recordUserEvaluation = function (ev) {
   keepEvaluationInPage(ev);
   Portal.saveEvaluation(ev);
+};
+
+// suggestions: the page kept them in localStorage, on this browser only
+getStoredSuggestions = function () {
+  return Portal.suggestions;
+};
+
+saveStoredSuggestions = function (list) {
+  Portal.keepSuggestions(list);
+};
+
+// the reader cannot change the status of a suggestion: taking back one that is
+// still being analysed takes it off their list, and the managers see it as withdrawn
+handleActiveSuggestionTrashClick = function (id) {
+  if (!confirm('Deseja retirar esta sugestão?\n\nDeixa de aparecer na sua lista. A equipa de Gestão continua a vê-la, marcada como retirada.')) return;
+  const list = getStoredSuggestions();
+  const item = list.find((s) => s.id === id);
+  if (!item) return;
+  item.deletedByUser = true;
+  saveStoredSuggestions(list);
+  renderUserSuggestionsPage();
+  updateSuggestionsBadge();
+  showToast('Sugestão retirada.', 'info');
+};
+
+// opening the suggestions page fetches them again, to show new answers
+const openSuggestions = handleSuggestionsNavClick;
+handleSuggestionsNavClick = function (event) {
+  const answer = openSuggestions(event);
+  if (Portal.reader) {
+    Portal.loadSuggestions().then(() => {
+      renderUserSuggestionsPage();
+      updateSuggestionsBadge();
+    });
+  }
+  return answer;
 };
 
 // show the label where the page would show an e-mail address
