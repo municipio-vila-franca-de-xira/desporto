@@ -108,6 +108,21 @@ const Gestor = {
     });
   },
 
+  // code entry on this page, for someone who came here without access.
+  // 'ok' = may come in, 'role' = valid code without access here, 'wrong' = no such code
+  async enter(code) {
+    const { data: { session } } = await db.auth.getSession();
+    if (!session) {
+      const { error } = await db.auth.signInAnonymously();
+      if (error) throw error;
+    }
+    const { data, error } = await db.rpc('redeem_code', { code });
+    if (error) throw error;
+    if (!data || !data.length) return 'wrong';
+    const { data: allowed } = await db.rpc('is_manager');
+    return allowed ? 'ok' : 'role';
+  },
+
   async leave() {
     try { await db.auth.signOut({ scope: 'local' }); } catch (e) {}
     try {
@@ -119,3 +134,34 @@ const Gestor = {
     location.href = 'index.html';
   }
 };
+
+// the code entry shown to someone without access to this page
+function startGate(area) {
+  const form = document.getElementById('gateForm');
+  const msg = document.getElementById('gateMsg');
+  const btn = document.getElementById('gateBtn');
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const code = document.getElementById('gateCode').value.trim();
+    if (!code) return;
+    btn.disabled = true;
+    msg.textContent = 'A verificar o código…';
+    try {
+      const answer = await area.enter(code);
+      if (answer === 'ok') {
+        location.reload();
+        return;
+      }
+      msg.textContent = answer === 'role'
+        ? 'Este código é válido, mas não dá acesso a esta área.'
+        : 'Este código não existe ou já passou do prazo.';
+    } catch (e) {
+      console.error(e);
+      // a stale session would fail every time, so start clean on the next try
+      try { await db.auth.signOut({ scope: 'local' }); } catch (err) {}
+      msg.textContent = 'Não foi possível entrar. Tente de novo daqui a pouco.';
+    }
+    btn.disabled = false;
+  });
+  document.getElementById('gateCode').focus();
+}
