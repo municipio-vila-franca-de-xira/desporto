@@ -24,12 +24,18 @@
 
 <body>
 
-  <!-- Mensagem para quem não tem acesso (a mesma para todos os casos) -->
-  <main id="noAccess" role="alert">
+  <!-- Quem chega sem acesso vê só este cartão: a entrada por código (a mesma para todos os casos) -->
+  <main id="noAccess">
     <div class="card">
       <div class="icon"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></div>
-      <h1>Sem acesso a esta área</h1>
-      <p>Reveja os seus dados de acesso ou peça ajuda à equipa do projeto.</p>
+      <h1>Área reservada</h1>
+      <p>Para entrar nesta área, introduza um código de admin.</p>
+      <form id="gateForm" autocomplete="off">
+        <label for="gateCode">Código de acesso</label>
+        <input type="text" id="gateCode" required spellcheck="false" autocapitalize="off">
+        <button type="submit" id="gateBtn">Entrar</button>
+      </form>
+      <p id="gateMsg" role="alert"></p>
       <a href="index.html">Voltar à página de entrada</a>
     </div>
   </main>
