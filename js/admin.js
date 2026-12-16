@@ -219,7 +219,7 @@ function ask(kind, reader) {
   const texts = {
     renew: ['Renovar ' + reader.label, 'O código fica o mesmo e passa a valer até ao fim do dia escolhido.', 'Renovar'],
     cancel: ['Anular ' + reader.label, 'O código deixa de dar acesso a partir de agora. As notas e a avaliação desta pessoa ficam guardadas, e pode renovar o código mais tarde.', 'Anular código'],
-    delete: ['Eliminar ' + reader.label, 'Apaga o código e tudo o que esta pessoa escreveu: notas, avaliação e registo de acessos. Não se pode desfazer. Para manter o que escreveu e só parar o acesso, anule o código.', 'Eliminar tudo']
+    delete: ['Eliminar ' + reader.label, 'Apaga o código e a etiqueta desta pessoa. Não se pode desfazer. As notas, a avaliação, as sugestões e os acessos ficam guardados, assinados "Eliminado" e um número. Para só parar o acesso, anule o código.', 'Eliminar código']
   }[kind];
   $('askTitle').textContent = texts[0];
   $('askText').textContent = texts[1];
