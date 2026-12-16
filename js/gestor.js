@@ -16,7 +16,7 @@ const Gestor = {
   ratings: [],
   loadedAt: null,
 
-  roleNames: { reader: 'Leitor', manager: 'Gestor', admin: 'Admin' },
+  roleNames: { reader: 'Leitor', manager: 'Gestor', admin: 'Admin', deleted: 'Eliminado' },
 
   stamp(iso) {
     const when = new Date(iso);
@@ -61,9 +61,9 @@ const Gestor = {
     const [docs, readers, log, comments, ratings] = await Promise.all([
       this.all('documents', 'id,title,page_count,created_at', ['created_at']),
       this.all('readers', 'id,label,role,valid_until', ['label']),
-      this.all('access_log', 'id,reader_id,document_id,event,created_at', ['id']),
-      this.all('comments', 'id,reader_id,document_id,page,body,created_at', ['created_at', 'id']),
-      this.all('ratings', 'reader_id,document_id,score,clarity,key_section,updated_at', ['document_id', 'reader_id'])
+      this.all('access_log', 'id,reader_id,former_reader,document_id,event,created_at', ['id']),
+      this.all('comments', 'id,reader_id,former_reader,document_id,page,body,created_at', ['created_at', 'id']),
+      this.all('ratings', 'id,reader_id,former_reader,document_id,score,clarity,key_section,updated_at', ['id'])
     ]);
     Object.assign(this, { docs, readers, log, comments, ratings, loadedAt: new Date() });
     await this.loadSuggestions();
@@ -118,20 +118,34 @@ const Gestor = {
     this.suggestions = this.suggestions.filter((s) => s.id !== id);
   },
 
+  // what a deleted reader did stays in the database with no reader_id, signed
+  // "Eliminado 01". each signature becomes a row of its own, after the readers
+  formerReaders() {
+    const names = new Set();
+    for (const list of [this.log, this.comments, this.ratings]) {
+      for (const row of list) if (!row.reader_id) names.add(row.former_reader || 'Eliminado');
+    }
+    return [...names].sort().map((label) => ({ id: null, label, role: 'deleted', valid_until: null }));
+  },
+
   // one row per reader, in the shape the page's table and charts expect
   rows(title) {
     const doc = this.docs.find((d) => d.title === title);
     const docId = doc ? doc.id : null;
     const now = new Date();
 
-    return this.readers.map((r) => {
+    return this.readers.concat(this.formerReaders()).map((r) => {
+      const gone = r.role === 'deleted';
+      const own = (row) => (gone
+        ? !row.reader_id && (row.former_reader || 'Eliminado') === r.label
+        : row.reader_id === r.id);
       // coming in is not tied to a document; opening is
       const events = this.log
-        .filter((e) => e.reader_id === r.id && (e.event === 'enter' || e.document_id === docId))
+        .filter((e) => own(e) && (e.event === 'enter' || e.document_id === docId))
         .sort((a, b) => b.id - a.id);
-      const mine = this.comments.filter((c) => c.reader_id === r.id && c.document_id === docId);
+      const mine = this.comments.filter((c) => own(c) && c.document_id === docId);
       const general = mine.find((c) => !c.page);
-      const rating = this.ratings.find((x) => x.reader_id === r.id && x.document_id === docId);
+      const rating = this.ratings.find((x) => own(x) && x.document_id === docId);
 
       const notes = mine
         .filter((c) => c.page || !rating)
@@ -139,13 +153,14 @@ const Gestor = {
         .map((c) => ({ page: c.page, text: c.body, timestamp: this.stamp(c.created_at) }));
 
       return {
-        id: r.id,
+        id: gone ? 'former-' + r.label.toLowerCase().replace(/\s+/g, '-') : r.id,
         name: r.label,
         // the page uses this field as the row key; it is never shown
         email: r.label.toLowerCase().replace(/\s+/g, '-'),
         department: this.roleNames[r.role] || r.role,
-        validUntil: this.stamp(r.valid_until),
-        expired: new Date(r.valid_until) <= now,
+        deleted: gone,
+        validUntil: gone ? '' : this.stamp(r.valid_until),
+        expired: gone || new Date(r.valid_until) <= now,
         entries: events.filter((e) => e.event === 'enter').length,
         opens: events.filter((e) => e.event === 'open').length,
         firstAccess: events.length ? this.stamp(events[events.length - 1].created_at) : '',
