@@ -103,6 +103,12 @@ const Portal = {
     } catch (e) {
       console.error(e);
     }
+    // no code and no session: the presentation comes first. its "Iniciar
+    // Plataforma" button sends people back here with #entrar
+    if (location.hash !== '#entrar') {
+      location.replace('estrategia.html');
+      return;
+    }
     navigateTo('login');
   },
 
