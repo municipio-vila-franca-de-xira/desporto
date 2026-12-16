@@ -2314,7 +2314,7 @@
         const emailKey = (c.email || '').toLowerCase();
         const safeId = 'collab_' + (c.id || emailKey).replace(/[^a-zA-Z0-9_]/g, '_');
         const displayName = c.name || 'Leitor';
-        const codeInfo = (c.expired ? 'Código expirado a ' : 'Código válido até ') + c.validUntil;
+        const codeInfo = c.deleted ? 'Leitor eliminado' : (c.expired ? 'Código expirado a ' : 'Código válido até ') + c.validUntil;
         const initials = (displayName.match(/\d+$/) || [displayName.slice(0, 2).toUpperCase()])[0];
         const state = c.opens > 0 ? 'Abriu o documento' : (c.entries > 0 ? 'Entrou, não abriu' : 'Ainda não entrou');
         const stateClass = c.opens > 0
@@ -2783,7 +2783,7 @@
       content += `Emitido em: ${new Date().toLocaleString('pt-PT')}\n\n`;
 
       content += `Perfil: ${c.department}\n`;
-      content += `Código válido até: ${c.validUntil}\n`;
+      content += c.deleted ? 'Leitor eliminado\n' : `Código válido até: ${c.validUntil}\n`;
       content += `Entradas no portal: ${c.entries}\n`;
       content += `Aberturas do documento: ${c.opens}\n`;
       content += `Primeiro acesso: ${c.firstAccess || '-'}\n`;
