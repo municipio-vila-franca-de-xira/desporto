@@ -56,8 +56,13 @@ const Portal = {
   },
 
   async loadDocuments() {
-    const { data, error } = await db.from('documents')
-      .select('id,title,storage_path,page_count,created_at').order('created_at');
+    let { data, error } = await db.from('documents')
+      .select('id,title,storage_path,page_count,created_at,read_until').order('created_at');
+    if (error) {
+      // a database without the reading date (17_reading_deadline.sql) still lists the documents
+      ({ data, error } = await db.from('documents')
+        .select('id,title,storage_path,page_count,created_at').order('created_at'));
+    }
     if (error) console.error(error);
     this.docs = (data || []).map((d, i) => ({
       id: d.id,
@@ -66,6 +71,7 @@ const Portal = {
       summary: d.page_count ? d.page_count + ' páginas. Leia, anote página a página e submeta a sua avaliação.' : 'Leia, anote página a página e submeta a sua avaliação.',
       category: 'Em consulta',
       ficheiroPdf: d.storage_path,
+      readUntil: d.read_until || null,
       ano: new Date(d.created_at).getFullYear(),
       entryNumber: i + 1
     }));
@@ -361,10 +367,27 @@ const Portal = {
 window.VfxLivrosGov = {
   getPublishedDocuments: () => Portal.docs,
   getCatalog: () => [],
-  isReadingTimeExpired: () => !Portal.reader || new Date(Portal.reader.valid_until) <= new Date(),
-  formatReadingTimeBadge() {
-    const until = Portal.reader ? new Date(Portal.reader.valid_until) : null;
-    if (!until || until <= new Date()) {
+  // the date on the card: the document's reading date, or the date of the person's
+  // code if that comes first (or the document has none)
+  readingDeadline(doc) {
+    if (!Portal.reader) return null;
+    const code = new Date(Portal.reader.valid_until);
+    const known = doc ? Portal.docs.find((d) => d.id === doc.id || d.name === doc.name) : null;
+    if (!known || !known.readUntil) return code;
+    const reading = new Date(known.readUntil);
+    // managers and admins see the readers' date, though their own codes last longer
+    return (Portal.isManager() || reading < code) ? reading : code;
+  },
+  // readers stop at the date on the card. managers and admins can still open the
+  // document after it, to follow up on notes and evaluations
+  isReadingTimeExpired(doc) {
+    if (!Portal.reader) return true;
+    const until = Portal.isManager() ? new Date(Portal.reader.valid_until) : this.readingDeadline(doc);
+    return until <= new Date();
+  },
+  formatReadingTimeBadge(doc) {
+    const until = this.readingDeadline(doc);
+    if (!until || this.isReadingTimeExpired(doc)) {
       return {
         text: 'Prazo expirado', fullLabel: 'Prazo de leitura expirado', isExpired: true,
         badgeClass: 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700'
