@@ -893,6 +893,18 @@
           <i data-lucide="files" class="w-4 h-4 header-action-icon opacity-75"></i>
           <span>Documentos</span>
         </a>
+
+        <!-- Divisor vertical antes de Sugestões -->
+        <div class="w-px h-5 bg-slate-300 dark:bg-slate-800 mx-1.5 lg:mx-2.5"></div>
+
+        <!-- Sugestões dos leitores -->
+        <button type="button" id="header-tab-suggestions" onclick="showSuggestionsView()"
+          class="header-action-btn flex-shrink-0 p-2 sm:px-3 sm:py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 transition-colors outline-none text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer relative mr-2"
+          title="Análise de Sugestões dos Leitores">
+          <i data-lucide="message-square" class="w-4 h-4 header-action-icon opacity-75"></i>
+          <span>Sugestões</span>
+          <span id="headerSuggestionsBadge" class="header-suggestions-badge hidden min-w-[16px] h-4 px-1 bg-amber-500 text-white rounded-full text-[10px] font-black items-center justify-center shadow-xs">0</span>
+        </button>
       </div>
 
       <!-- Direita: Identificador Gestor + Alternância de Cor (Lua/Sol) + Roda Dentada (Definições) + Avatar 'A' -->
@@ -1149,6 +1161,10 @@
         class="flex items-center gap-3 w-full p-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none">
         <i data-lucide="files" class="w-5 h-5 opacity-70"></i> Documentos
       </a>
+      <button type="button" id="mobile-tab-suggestions" onclick="toggleMobileMenu(false); showSuggestionsView();"
+        class="flex items-center gap-3 w-full p-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none text-left">
+        <i data-lucide="message-square" class="w-5 h-5 opacity-70"></i> Sugestões dos Leitores
+      </button>
       <a href="admin.html" id="mobile-tab-admin" onclick="toggleMobileMenu(false);"
         class="hidden items-center gap-3 w-full p-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none">
         <i data-lucide="key-round" class="w-5 h-5 opacity-70"></i> Área de Admin
@@ -1413,6 +1429,145 @@
   <main class="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 w-full theme-transition">
 
     <!-- Área de visão geral de desempenho e leitura da equipa -->
+    <!-- ============================================================== -->
+    <!-- ÁREA DE ANÁLISE DE SUGESTÕES DOS LEITORES                       -->
+    <!-- ============================================================== -->
+    <div id="suggestionsView" class="w-full space-y-6 hidden animate-fade-in">
+
+      <!-- BANNER EXECUTIVO DE SUGESTÕES -->
+      <div
+        class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-white via-amber-50/40 to-orange-50/50 dark:from-[#0d1627] dark:via-[#1c1d2e] dark:to-[#171226] text-slate-800 dark:text-slate-100 p-6 sm:p-8 shadow-sm dark:shadow-2xl border border-amber-200/70 dark:border-amber-900/40 dashboard-card-smooth">
+        <div class="absolute -right-10 -bottom-10 w-72 h-72 bg-amber-500/10 rounded-full blur-3xl pointer-events-none">
+        </div>
+        <div class="absolute right-40 top-0 w-64 h-64 bg-orange-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div class="space-y-2 max-w-2xl">
+            <div
+              class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 text-xs font-semibold border border-amber-200/80 dark:border-amber-800/60 shadow-2xs">
+              <i class="fa-regular fa-lightbulb text-[11px]"></i>
+              <span>Canal de Participação &amp; Inovação</span>
+            </div>
+            <h2
+              class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100 leading-tight">
+              Análise de Sugestões dos Leitores
+            </h2>
+            <p class="text-slate-600 dark:text-slate-300 text-xs sm:text-sm leading-relaxed">
+              Consulte todas as sugestões submetidas na página de leitura, mude o estado de cada uma e escreva o
+              parecer da gestão. Quem a escreveu vê o estado e o parecer na sua página de Sugestões.
+            </p>
+          </div>
+          <button type="button" onclick="showDashboardView()"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#f26522] hover:bg-[#d9531e] text-white text-xs font-bold transition shadow-sm hover:shadow-md cursor-pointer flex-shrink-0">
+            <i class="fa-solid fa-chart-column text-xs"></i>
+            <span>Voltar aos Indicadores</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- CARDS DE KPIS DE SUGESTÕES -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        <!-- KPI Total -->
+        <div
+          class="bg-white dark:bg-[#151f32] p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex items-center justify-between">
+          <div>
+            <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">Total
+              Submetidas</span>
+            <span id="kpiSugTotal"
+              class="text-3xl font-extrabold text-slate-900 dark:text-slate-100 mt-1 block">0</span>
+            <span class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 block">propostas recebidas</span>
+          </div>
+          <div
+            class="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center text-lg">
+            <i class="fa-regular fa-comment-dots"></i>
+          </div>
+        </div>
+        <!-- KPI Pendentes -->
+        <div
+          class="bg-white dark:bg-[#151f32] p-5 rounded-2xl border border-amber-200/80 dark:border-amber-900/50 shadow-xs flex items-center justify-between">
+          <div>
+            <span
+              class="text-[11px] font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider block">Pendentes</span>
+            <span id="kpiSugPending"
+              class="text-3xl font-extrabold text-amber-600 dark:text-amber-400 mt-1 block">0</span>
+            <span class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 block">a aguardar análise</span>
+          </div>
+          <div
+            class="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-hourglass-half"></i>
+          </div>
+        </div>
+        <!-- KPI Em Análise -->
+        <div
+          class="bg-white dark:bg-[#151f32] p-5 rounded-2xl border border-sky-200/80 dark:border-sky-900/50 shadow-xs flex items-center justify-between">
+          <div>
+            <span class="text-[11px] font-bold text-sky-600 dark:text-sky-400 uppercase tracking-wider block">Em
+              Análise</span>
+            <span id="kpiSugReview" class="text-3xl font-extrabold text-sky-600 dark:text-sky-400 mt-1 block">0</span>
+            <span class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 block">em avaliação técnica</span>
+          </div>
+          <div
+            class="w-12 h-12 rounded-xl bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </div>
+        </div>
+        <!-- KPI Implementadas -->
+        <div
+          class="bg-white dark:bg-[#151f32] p-5 rounded-2xl border border-emerald-200/80 dark:border-emerald-900/50 shadow-xs flex items-center justify-between">
+          <div>
+            <span
+              class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider block">Implementadas</span>
+            <span id="kpiSugImplemented"
+              class="text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1 block">0</span>
+            <span class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 block">integradas com sucesso</span>
+          </div>
+          <div
+            class="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- BARRA DE FILTROS E PESQUISA DE SUGESTÕES -->
+      <div
+        class="bg-white dark:bg-[#151f32] p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex flex-col md:flex-row items-center gap-3 justify-between">
+        <div class="w-full md:w-80 relative">
+          <i
+            class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-400 text-xs"></i>
+          <input type="text" id="sugSearchInput" oninput="renderSuggestionsView()"
+            placeholder="Pesquisar por etiqueta, número ou texto..."
+            class="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 dark:border-slate-700/80 rounded-xl bg-slate-50 dark:bg-[#101726] text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500">
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
+          <!-- Contador de Resultados -->
+          <span id="sugResultsCounter" class="text-xs font-semibold text-slate-500 dark:text-slate-300 px-2">
+            0 sugestões
+          </span>
+          <!-- Filtro de Estado -->
+          <select id="sugStatusFilter" onchange="renderSuggestionsView()" title="Filtrar sugestões por estado"
+            aria-label="Filtrar sugestões por estado"
+            class="py-2 px-3 text-xs border border-slate-300 dark:border-slate-700/80 rounded-xl bg-slate-50 dark:bg-[#101726] text-slate-700 dark:text-slate-200 font-medium focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer">
+            <option value="all">Todos os Estados</option>
+            <option value="Pendente">Pendente</option>
+            <option value="Em Análise">Em Análise</option>
+            <option value="Implementada">Implementada</option>
+            <option value="Arquivada">Arquivada</option>
+          </select>
+          <!-- Filtro de Utilizador -->
+          <select id="sugUserFilter" onchange="renderSuggestionsView()" title="Filtrar sugestões por autor"
+            aria-label="Filtrar sugestões por autor"
+            class="py-2 px-3 text-xs border border-slate-300 dark:border-slate-700/80 rounded-xl bg-slate-50 dark:bg-[#101726] text-slate-700 dark:text-slate-200 font-medium focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer">
+            <option value="all">Todos os Autores</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- LISTAGEM DE SUGESTÕES -->
+      <div id="suggestionsCardsContainer" class="space-y-4">
+        <!-- Renderizado dinamicamente por renderSuggestionsView() -->
+      </div>
+    </div>
+
     <div id="dashboardView" class="w-full space-y-6 hidden animate-fade-in">
 
       <!-- Banner de boas-vindas / resumo executivo -->
@@ -1954,6 +2109,7 @@
       try {
         await Gestor.load();
         refreshDashboard();
+        renderSuggestionsView();
         showToast('Dados atualizados.', 'success');
       } catch (e) {
         console.error(e);
@@ -3256,6 +3412,225 @@
       window.location.href = 'estrategia.html';
     }
 
+    // =========================================================================
+    // ANÁLISE DE SUGESTÕES DOS LEITORES (os dados vêm de js/gestor.js)
+    // =========================================================================
+    const SUG_TAB_OFF = "header-action-btn flex-shrink-0 p-2 sm:px-3 sm:py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 transition-colors outline-none text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer relative mr-2";
+    const SUG_TAB_ON = "header-action-btn tab-active active-tab flex-shrink-0 px-3.5 py-1.5 rounded-xl sm:rounded-2xl text-sm font-semibold flex items-center gap-2 transition-all outline-none bg-orange-100/90 text-[#f26522] dark:bg-[#3f2212] dark:text-orange-200 border border-orange-200 dark:border-orange-900/60 shadow-2xs cursor-pointer relative mr-2";
+    const SUG_MOB_OFF = "flex items-center gap-3 w-full p-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none text-left";
+    const SUG_MOB_ON = "flex items-center gap-3 w-full p-3 rounded-xl text-sm font-semibold text-[#f26522] dark:text-orange-400 bg-orange-50 dark:bg-orange-500/10 transition-colors outline-none text-left";
+
+    function setSuggestionsTab(active) {
+      const tab = document.getElementById('header-tab-suggestions');
+      if (tab) {
+        tab.className = active ? SUG_TAB_ON : SUG_TAB_OFF;
+        tab.innerHTML = '<i data-lucide="message-square" class="w-4 h-4 header-action-icon ' + (active ? 'text-[#f26522] dark:text-orange-200' : 'opacity-75') + '"></i><span>Sugestões</span><span id="headerSuggestionsBadge" class="header-suggestions-badge hidden min-w-[16px] h-4 px-1 bg-amber-500 text-white rounded-full text-[10px] font-black items-center justify-center shadow-xs">0</span>';
+      }
+      const mobile = document.getElementById('mobile-tab-suggestions');
+      if (mobile) mobile.className = active ? SUG_MOB_ON : SUG_MOB_OFF;
+      updateSuggestionsBadge();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // O número no separador são as sugestões ainda por analisar
+    function updateSuggestionsBadge() {
+      const pending = Gestor.suggestions.filter(s => s.status === 'Pendente').length;
+      document.querySelectorAll('.header-suggestions-badge').forEach((badge) => {
+        badge.textContent = pending;
+        badge.classList.toggle('hidden', pending === 0);
+        badge.classList.toggle('inline-flex', pending > 0);
+      });
+    }
+
+    function showSuggestionsView() {
+      if (isSessionLocked) return;
+      const dashboardView = document.getElementById('dashboardView');
+      const suggestionsView = document.getElementById('suggestionsView');
+      if (dashboardView) dashboardView.classList.add('hidden');
+      if (suggestionsView) suggestionsView.classList.remove('hidden');
+      setSuggestionsTab(true);
+      try {
+        history.replaceState(null, null, '#sugestoes');
+      } catch (e) { }
+      renderSuggestionsView();
+      scrollToTop();
+    }
+
+    function renderSuggestionsView() {
+      const list = Gestor.suggestions;
+      const isAdmin = Gestor.me && Gestor.me.role === 'admin';
+      updateSuggestionsBadge();
+
+      document.getElementById('kpiSugTotal').textContent = list.length;
+      document.getElementById('kpiSugPending').textContent = list.filter(s => s.status === 'Pendente').length;
+      document.getElementById('kpiSugReview').textContent = list.filter(s => s.status === 'Em Análise').length;
+      document.getElementById('kpiSugImplemented').textContent = list.filter(s => s.status === 'Implementada').length;
+
+      // Lista de autores (etiquetas) para o filtro
+      const userSelect = document.getElementById('sugUserFilter');
+      const selectedUser = userSelect.value;
+      const names = [...new Set(list.map(s => s.userName))].sort((a, b) => a.localeCompare(b, 'pt', { numeric: true }));
+      userSelect.innerHTML = '<option value="all">Todos os Autores</option>' +
+        names.map(n => `<option value="${escapeHtml(n)}" ${selectedUser === n ? 'selected' : ''}>${escapeHtml(n)}</option>`).join('');
+
+      const q = (document.getElementById('sugSearchInput').value || '').toLowerCase().trim();
+      const statusFilter = document.getElementById('sugStatusFilter').value;
+      const userFilter = userSelect.value;
+
+      const filtered = list.filter(s => {
+        if (statusFilter !== 'all' && s.status !== statusFilter) return false;
+        if (userFilter !== 'all' && s.userName !== userFilter) return false;
+        if (q) {
+          const text = [s.content, s.userName, s.managerNotes, s.number, s.type].join(' ').toLowerCase();
+          if (!text.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('sugResultsCounter').textContent = filtered.length === 1 ? '1 sugestão' : `${filtered.length} sugestões`;
+
+      const container = document.getElementById('suggestionsCardsContainer');
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="p-12 text-center bg-white dark:bg-[#151f32] rounded-2xl border border-slate-200/80 dark:border-slate-800/80">
+            <i class="fa-regular fa-comment-dots text-4xl text-slate-300 dark:text-slate-600 mb-3 block"></i>
+            <h4 class="font-bold text-base text-slate-700 dark:text-slate-200">Nenhuma sugestão encontrada</h4>
+            <p class="text-xs text-slate-400 mt-1 max-w-sm mx-auto">${list.length ? 'Não há registos com os filtros selecionados. Altere os critérios de pesquisa.' : 'Ainda nenhum leitor enviou sugestões.'}</p>
+          </div>
+        `;
+        return;
+      }
+
+      let cardsHtml = '';
+      filtered.forEach(sug => {
+        let roleBadgeClass = 'bg-sky-100 text-sky-800 border-sky-200 dark:bg-sky-900/50 dark:text-sky-300 dark:border-sky-700';
+        if (sug.userRole === 'Gestor' || sug.userRole === 'Admin') roleBadgeClass = 'bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800';
+        if (sug.userRole === 'Eliminado') roleBadgeClass = 'bg-slate-100 text-slate-600 border-slate-300 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700';
+
+        let statusColor = 'border-amber-300 text-amber-700 bg-amber-50 dark:bg-amber-950/50 dark:text-amber-300';
+        if (sug.status === 'Em Análise') statusColor = 'border-sky-300 text-sky-700 bg-sky-50 dark:bg-sky-950/50 dark:text-sky-300';
+        if (sug.status === 'Implementada') statusColor = 'border-emerald-300 text-emerald-700 bg-emerald-50 dark:bg-emerald-950/50 dark:text-emerald-300';
+        if (sug.status === 'Arquivada') statusColor = 'border-slate-300 text-slate-600 bg-slate-100 dark:bg-slate-800 dark:text-slate-400';
+
+        const id = escapeHtml(sug.id);
+        cardsHtml += `
+          <div class="bg-white dark:bg-[#151f32] p-5 sm:p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800/90 shadow-sm space-y-4 transition hover:border-slate-300 dark:hover:border-slate-700">
+            <!-- Topo do cartão: autor e estado -->
+            <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800/80">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <div class="w-10 h-10 rounded-full bg-[#0078d4] text-white flex items-center justify-center font-bold text-xs shadow-xs flex-shrink-0">
+                  ${escapeHtml(sug.userInitials)}
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h4 class="font-bold text-sm text-slate-900 dark:text-slate-100 truncate">${escapeHtml(sug.userName)}</h4>
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold border ${roleBadgeClass}">
+                      ${escapeHtml(sug.userRole)}
+                    </span>
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200">
+                      #${escapeHtml(sug.number)} • ${escapeHtml(sug.type)}
+                    </span>
+                    ${sug.deletedByUser ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400" title="Quem a escreveu retirou-a da sua lista">Retirada pelo leitor</span>' : ''}
+                  </div>
+                  <div class="flex items-center gap-2 mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                    <i class="fa-regular fa-clock text-[10px]"></i>
+                    <span>Submetida a ${escapeHtml(sug.timestamp)}</span>
+                    <span>•</span>
+                    <span class="font-semibold text-slate-600 dark:text-slate-300">${sug.wordCount} ${sug.wordCount === 1 ? 'palavra' : 'palavras'}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Estado (e eliminar, só para admins) -->
+              <div class="flex items-center gap-2 flex-shrink-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider hidden sm:inline">Estado:</span>
+                  <select onchange="updateSuggestionStatus('${id}', this.value)" aria-label="Estado da sugestão ${escapeHtml(sug.number)}"
+                    class="py-1 px-2.5 rounded-xl text-xs font-bold border ${statusColor} outline-none cursor-pointer transition">
+                    ${['Pendente', 'Em Análise', 'Implementada', 'Arquivada'].map(st => `<option value="${st}" ${sug.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                  </select>
+                </div>
+                ${isAdmin ? `<button type="button" onclick="deleteSuggestion('${id}')"
+                  class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer" title="Eliminar sugestão" aria-label="Eliminar a sugestão ${escapeHtml(sug.number)}">
+                  <i class="fa-solid fa-trash-can text-xs"></i>
+                </button>` : ''}
+              </div>
+            </div>
+
+            <!-- Texto da sugestão -->
+            <div class="p-4 rounded-xl bg-slate-50/90 dark:bg-[#11192a] border border-slate-200/80 dark:border-slate-800/90 shadow-2xs">
+              <p class="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed font-normal whitespace-pre-wrap tracking-wide">${escapeHtml(sug.content)}</p>
+            </div>
+
+            <!-- Parecer da gestão -->
+            <div class="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 justify-between">
+              <div class="flex-1 min-w-0">
+                <input type="text" id="notes_${id}" value="${escapeHtml(sug.managerNotes || '')}" maxlength="500"
+                  placeholder="Adicionar parecer ou notas da gestão..." aria-label="Parecer da gestão para a sugestão ${escapeHtml(sug.number)}"
+                  class="w-full px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#101726] text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-400 text-xs outline-none focus:ring-2 focus:ring-amber-500 transition" />
+              </div>
+              <div class="flex items-center gap-2 flex-shrink-0">
+                <button type="button" onclick="saveSuggestionManagerNotes('${id}')"
+                  class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-100 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-2xs">
+                  <i class="fa-solid fa-floppy-disk text-[11px]"></i>
+                  <span>Guardar Parecer</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = cardsHtml;
+    }
+
+    function suggestionProblem(e) {
+      console.error(e);
+      showToast('Não foi possível guardar. Verifique a ligação ou entre de novo com o seu código.', 'error');
+      renderSuggestionsView();
+    }
+
+    async function updateSuggestionStatus(id, newStatus) {
+      const item = Gestor.suggestions.find(s => s.id === id);
+      if (!item) return;
+      // O parecer que estiver escrito na caixa é guardado com o estado
+      const box = document.getElementById('notes_' + id);
+      try {
+        await Gestor.answerSuggestion(id, newStatus, box ? box.value.trim() : item.managerNotes);
+        renderSuggestionsView();
+        showToast(`Sugestão #${item.number}: estado "${newStatus}".`, 'success');
+      } catch (e) {
+        suggestionProblem(e);
+      }
+    }
+
+    async function saveSuggestionManagerNotes(id) {
+      const item = Gestor.suggestions.find(s => s.id === id);
+      const box = document.getElementById('notes_' + id);
+      if (!item || !box) return;
+      try {
+        await Gestor.answerSuggestion(id, item.status, box.value.trim());
+        renderSuggestionsView();
+        showToast(`Parecer da sugestão #${item.number} guardado.`, 'success');
+      } catch (e) {
+        suggestionProblem(e);
+      }
+    }
+
+    // Só para admins: a base de dados não deixa mais ninguém eliminar
+    async function deleteSuggestion(id) {
+      const item = Gestor.suggestions.find(s => s.id === id);
+      if (!item) return;
+      if (!confirm(`Eliminar a sugestão #${item.number}?\n\nDeixa de existir, também para quem a escreveu. Não se pode desfazer.`)) return;
+      try {
+        await Gestor.deleteSuggestion(id);
+        renderSuggestionsView();
+        showToast(`Sugestão #${item.number} eliminada.`, 'success');
+      } catch (e) {
+        suggestionProblem(e);
+      }
+    }
+
     function showDashboardView(docName) {
       if (isSessionLocked) return;
       const docsView = document.getElementById("docsView");
@@ -3283,16 +3658,10 @@
         tabDocs.innerHTML = '<i data-lucide="files" class="w-4 h-4 header-action-icon opacity-75"></i><span>Documentos</span>';
       }
 
-      const tabSuggestionsDash = document.getElementById("header-tab-suggestions");
-      if (tabSuggestionsDash) {
-        tabSuggestionsDash.className = "header-action-btn flex-shrink-0 p-2 sm:px-3 sm:py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 transition-colors outline-none text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer relative";
-        tabSuggestionsDash.innerHTML = '<i data-lucide="message-square" class="w-4 h-4 header-action-icon opacity-75"></i><span>Sugestões</span><span id="headerSuggestionsBadgeDash" class="header-suggestions-badge hidden min-w-[16px] h-4 px-1 bg-amber-500 text-white rounded-full text-[10px] font-black items-center justify-center shadow-xs">0</span>';
-      }
+      setSuggestionsTab(false);
 
       const mobDocBtnDash = document.getElementById("mobile-tab-documents");
       if (mobDocBtnDash) mobDocBtnDash.className = "flex items-center gap-3 w-full p-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none text-left";
-      const mobSugBtnDash = document.getElementById("mobile-tab-suggestions");
-      if (mobSugBtnDash) mobSugBtnDash.className = "flex items-center gap-3 w-full p-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none text-left";
 
       try {
         history.replaceState(null, null, "#dashboard");
@@ -3584,7 +3953,10 @@
         }
       });
 
+      // Um endereço acabado em #sugestoes abre logo as sugestões
+      const startOnSuggestions = location.hash === '#sugestoes';
       showDashboardView(Gestor.docs.length ? Gestor.docs[0].title : '');
+      if (startOnSuggestions) showSuggestionsView();
 
       if (typeof lucide !== 'undefined') {
         lucide.createIcons();
