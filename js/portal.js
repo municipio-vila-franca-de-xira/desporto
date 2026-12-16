@@ -348,7 +348,7 @@ const Portal = {
       clarity: ev.clareza,
       key_section: ev.seccaoInteresse,
       updated_at: new Date().toISOString()
-    });
+    }, { onConflict: 'document_id,reader_id' });
     // one general comment per reader: a new evaluation replaces the old text
     const cleared = await db.from('comments').delete()
       .eq('document_id', doc.id).eq('reader_id', this.reader.id).is('page', null).is('section_id', null);
