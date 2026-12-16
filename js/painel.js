@@ -7,8 +7,9 @@
 // what it reads:
 //   readers         who this session is (label and role)
 //   dashboard_data  the values, in the row named 'idd'
-// who may read is decided by the database rules (02_access and
-// 09_dashboard_data), not here: without a valid code the answers are empty.
+//   suggestions     how many are waiting, for the number next to "Sugestões"
+// who may read is decided by the database rules (02_access, 09_dashboard_data
+// and 16_suggestions), not here: without a valid code the answers are empty.
 //
 // needs vendor/supabase.js and js/config.js loaded first.
 
@@ -35,6 +36,14 @@ const Painel = {
     const { data, error } = await db.from('dashboard_data').select('data').eq('key', 'idd').maybeSingle();
     if (error) throw error;
     return data ? data.data : null;
+  },
+
+  // how many suggestions are waiting for an answer, all readers together.
+  // only managers and admins get the real number: the database shows a
+  // reader their own suggestions and nothing else. null = could not be read
+  async pendingSuggestions() {
+    const { data, error } = await db.from('suggestions').select('id').eq('status', 'pending');
+    return error || !data ? null : data.length;
   },
 
   // closes the session in this browser and goes back to the reading page
