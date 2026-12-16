@@ -942,6 +942,17 @@
           <span>Documentos</span>
         </a>
 
+        <!-- Divisor vertical antes de Sugestões -->
+        <div id="headerSuggestionsDivider" class="hidden w-px h-5 bg-slate-300 dark:bg-slate-800 mx-1.5 lg:mx-2.5"></div>
+
+        <!-- Sugestões: só com código. O leitor vai escrever as suas; o gestor vai ver as de todos -->
+        <a href="index.html#sugestoes" id="header-tab-suggestions"
+          class="header-action-btn hidden flex-shrink-0 p-2 sm:px-3 sm:py-1.5 rounded-lg text-sm font-medium items-center gap-1.5 transition-colors outline-none text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer"
+          title="Deixar Sugestão / Indicação">
+          <i data-lucide="message-square" class="w-4 h-4 header-action-icon opacity-75"></i>
+          <span>Sugestões</span>
+        </a>
+
       </div>
 
       <!-- Direita: Identificador Gestor + Alternância de Cor (Lua/Sol) + Roda Dentada (Definições) + Avatar 'A' -->
@@ -1537,6 +1548,11 @@
         onclick="toggleMobileMenu(false);"
         class="flex items-center gap-3 w-full p-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none">
         <i data-lucide="files" class="w-5 h-5 opacity-70"></i> Documentos
+      </a>
+      <a href="index.html#sugestoes" id="mobile-tab-suggestions"
+        onclick="toggleMobileMenu(false);"
+        class="hidden items-center gap-3 w-full p-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none">
+        <i data-lucide="message-square" class="w-5 h-5 opacity-70"></i> Sugestões
       </a>
       <a href="gestor.html" id="mobile-tab-gestor" onclick="toggleMobileMenu(false); return handleGestorLinkClick(event);"
         class="hidden items-center gap-3 w-full p-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none">
@@ -2235,6 +2251,20 @@
         link.classList.toggle('hidden', !isGestor);
         link.classList.toggle('flex', isGestor);
       });
+
+      // Sugestões: aparece a quem entrou com código. O leitor vai para a sua lista,
+      // na página dos documentos; gestores e admins vão para a análise, na Área de Gestor
+      const hasCode = !!user;
+      const suggestionLinks = [document.getElementById('header-tab-suggestions'), document.getElementById('mobile-tab-suggestions')];
+      suggestionLinks.forEach((link) => {
+        if (!link) return;
+        link.href = isGestor ? 'gestor.html#sugestoes' : 'index.html#sugestoes';
+        link.title = isGestor ? 'Análise de Sugestões dos Leitores' : 'Deixar Sugestão / Indicação';
+        link.classList.toggle('hidden', !hasCode);
+        link.classList.toggle('flex', hasCode);
+      });
+      const suggestionsDivider = document.getElementById('headerSuggestionsDivider');
+      if (suggestionsDivider) suggestionsDivider.classList.toggle('hidden', !hasCode);
 
       if (window.lucide) lucide.createIcons();
     }
