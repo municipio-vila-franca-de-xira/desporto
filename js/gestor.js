@@ -7,6 +7,8 @@ const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const Gestor = {
   me: null,
   refused: false,
+  suggestions: [],
+  statusNames: { pending: 'Pendente', review: 'Em Análise', done: 'Implementada', archived: 'Arquivada' },
   docs: [],
   readers: [],
   log: [],
@@ -64,6 +66,56 @@ const Gestor = {
       this.all('ratings', 'reader_id,document_id,score,clarity,key_section,updated_at', ['document_id', 'reader_id'])
     ]);
     Object.assign(this, { docs, readers, log, comments, ratings, loadedAt: new Date() });
+    await this.loadSuggestions();
+  },
+
+  // every reader's suggestions, in the shape the page expects. a problem here
+  // leaves the list empty instead of stopping the rest of the page
+  async loadSuggestions() {
+    let rows = [];
+    try {
+      rows = await this.all('suggestions',
+        'id,number,reader_id,kind,body,status,manager_notes,hidden_by_reader,former_reader,created_at', ['number']);
+    } catch (e) {
+      console.error(e);
+    }
+    const roles = { reader: 'Leitor', manager: 'Gestor', admin: 'Admin' };
+    this.suggestions = rows.reverse().map((row) => {
+      const reader = this.readers.find((r) => r.id === row.reader_id);
+      // a deleted reader's suggestions stay, signed "Eliminado 01"
+      const name = reader ? reader.label : (row.former_reader || 'Eliminado');
+      const digits = (name.match(/\d+$/) || [''])[0];
+      return {
+        id: row.id,
+        number: row.number,
+        type: row.kind,
+        content: row.body,
+        status: this.statusNames[row.status] || row.status,
+        managerNotes: row.manager_notes,
+        deletedByUser: row.hidden_by_reader,
+        userName: name,
+        userRole: reader ? (roles[reader.role] || reader.role) : 'Eliminado',
+        userInitials: name.charAt(0).toUpperCase() + digits,
+        timestamp: this.stamp(row.created_at),
+        wordCount: row.body.trim().split(/\s+/).filter(Boolean).length
+      };
+    });
+  },
+
+  // status and answer are set together, by the database function for managers
+  async answerSuggestion(id, statusName, notes) {
+    const status = Object.keys(this.statusNames).find((key) => this.statusNames[key] === statusName);
+    const { error } = await db.rpc('answer_suggestion', { target: id, new_status: status, notes });
+    if (error) throw error;
+    const item = this.suggestions.find((s) => s.id === id);
+    if (item) Object.assign(item, { status: statusName, managerNotes: notes });
+  },
+
+  // the database only lets an admin delete
+  async deleteSuggestion(id) {
+    const { error } = await db.from('suggestions').delete().eq('id', id);
+    if (error) throw error;
+    this.suggestions = this.suggestions.filter((s) => s.id !== id);
   },
 
   // one row per reader, in the shape the page's table and charts expect
