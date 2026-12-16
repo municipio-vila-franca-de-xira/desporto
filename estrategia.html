@@ -34,7 +34,12 @@
       try {
         var h = (window.location.hash || "").toLowerCase();
         var s = (window.location.search || "").toLowerCase();
-        var hasAuth = !!(sessionStorage.getItem('vfx_auth_session') || localStorage.getItem('vfx_auth_session') || sessionStorage.getItem('portaldocs_current_user') || localStorage.getItem('portaldocs_current_user'));
+        // A sessão do código pessoal é guardada pelo Supabase neste browser, numa chave "sb-...-auth-token".
+        // Se lá está, a apresentação não chega a aparecer; se afinal o código já não valer, volta a aparecer
+        var hasAuth = false;
+        for (var i = 0; i < localStorage.length; i++) {
+          if (/^sb-.+-auth-token$/.test(localStorage.key(i) || '')) { hasAuth = true; break; }
+        }
         if (hasAuth && (h.indexOf("painel") !== -1 || h.indexOf("dashboard") !== -1 || s.indexOf("skipintro") !== -1)) {
           document.documentElement.classList.add("skip-landing-intro");
         }
@@ -951,6 +956,7 @@
           title="Deixar Sugestão / Indicação">
           <i data-lucide="message-square" class="w-4 h-4 header-action-icon opacity-75"></i>
           <span>Sugestões</span>
+          <span class="suggestions-badge hidden min-w-[16px] h-4 px-1 bg-amber-500 text-white rounded-full text-[10px] font-black items-center justify-center">0</span>
         </a>
 
       </div>
@@ -1553,6 +1559,7 @@
         onclick="toggleMobileMenu(false);"
         class="hidden items-center gap-3 w-full p-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none">
         <i data-lucide="message-square" class="w-5 h-5 opacity-70"></i> Sugestões
+        <span class="suggestions-badge hidden min-w-[16px] h-4 px-1 bg-amber-500 text-white rounded-full text-[10px] font-black items-center justify-center ml-auto">0</span>
       </a>
       <a href="gestor.html" id="mobile-tab-gestor" onclick="toggleMobileMenu(false); return handleGestorLinkClick(event);"
         class="hidden items-center gap-3 w-full p-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none">
@@ -2118,6 +2125,22 @@
 
     function logoutCurrentUser() {
       Painel.leave();
+    }
+
+    // Gestores e admins veem, junto a "Sugestões", quantas estão por responder.
+    // O leitor não vê número nenhum: só lê as suas
+    async function updateSuggestionsBadge() {
+      const badges = document.querySelectorAll('.suggestions-badge');
+      let pending = null;
+      if (checkIsGestorActive()) {
+        try { pending = await Painel.pendingSuggestions(); } catch (e) { console.error(e); }
+      }
+      badges.forEach((badge) => {
+        const show = pending > 0;
+        badge.textContent = show ? pending : '0';
+        badge.classList.toggle('hidden', !show);
+        badge.classList.toggle('flex', show);
+      });
     }
 
     function handleGestorLinkClick(e) {
@@ -2888,6 +2911,7 @@
         };
       }
       syncSessionUI(currentUser);
+      updateSuggestionsBadge();
 
       // Com código válido e #painel, salta a introdução e lê os indicadores; sem código fica a introdução
       checkAndHandleSkipIntro();
