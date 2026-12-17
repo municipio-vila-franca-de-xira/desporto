@@ -909,12 +909,12 @@
 
       <!-- Direita: Identificador Gestor + Alternância de Cor (Lua/Sol) + Roda Dentada (Definições) + Avatar 'A' -->
       <div class="flex items-center flex-shrink-0 gap-1.5 sm:gap-2.5">
-        <!-- Identificador Visual: Área de Gestor (Apenas Indicativo Visual - Não Clicável) -->
-        <div id="headerGestorBadge"
-          class="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-300/80 dark:border-emerald-700/80 select-none shadow-2xs cursor-default"
-          title="Área de Gestão">
-          <i data-lucide="shield-check" class="w-4 h-4 sm:w-4.5 sm:h-4.5"></i>
-        </div>
+        <!-- Entrada para o repositório de documentos e auditoria (gestão) -->
+        <button type="button" id="headerGestorBadge" onclick="showDocsView()"
+          class="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-300/80 dark:border-emerald-700/80 hover:bg-emerald-100 dark:hover:bg-emerald-900/70 shadow-2xs cursor-pointer transition-colors outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+          title="Gestor: repositório de documentos e auditoria" aria-label="Gestor: repositório de documentos e auditoria">
+          <i data-lucide="folder-cog" class="w-4 h-4 sm:w-4.5 sm:h-4.5"></i>
+        </button>
         <!-- Área de Admin: só aparece a quem entrou com um código de admin -->
         <a href="admin.html" id="headerAdminBadge"
           class="hidden items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-lg shadow-2xs cursor-pointer"
@@ -1161,6 +1161,10 @@
         class="flex items-center gap-3 w-full p-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none">
         <i data-lucide="files" class="w-5 h-5 opacity-70"></i> Documentos
       </a>
+      <button type="button" id="mobile-tab-repository" onclick="toggleMobileMenu(false); showDocsView();"
+        class="flex items-center gap-3 w-full p-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none text-left">
+        <i data-lucide="folder-cog" class="w-5 h-5 opacity-70"></i> Repositório e Auditoria
+      </button>
       <button type="button" id="mobile-tab-suggestions" onclick="toggleMobileMenu(false); showSuggestionsView();"
         class="flex items-center gap-3 w-full p-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none text-left">
         <i data-lucide="message-square" class="w-5 h-5 opacity-70"></i> Sugestões dos Leitores
@@ -1427,6 +1431,107 @@
 
   <!-- Conteúdo principal -->
   <main class="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 w-full theme-transition">
+
+    <!-- ============================================================== -->
+    <!-- REPOSITÓRIO DE DOCUMENTOS E AUDITORIA                           -->
+    <!-- ============================================================== -->
+    <div id="docsView" class="w-full space-y-6 hidden animate-fade-in">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+          Área do Gestor - Repositório &amp; Auditoria
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 font-medium">
+          Gestão documental centralizada, auditoria de leitores e monitorização de conformidade institucional.
+        </p>
+      </div>
+
+      <hr class="border-t border-slate-200 dark:border-slate-800">
+
+      <div class="space-y-4 sm:space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <!-- Estado do pedido de autorização (só para o gestor) -->
+          <div id="docRequestStatus" class="hidden text-xs font-medium rounded-xl border px-3.5 py-2 flex items-center gap-2" role="status"></div>
+          <div class="flex items-center justify-end gap-2 sm:ml-auto">
+            <button type="button" onclick="showDashboardView()"
+              class="px-3.5 py-2 sm:px-4 sm:py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all flex items-center gap-2 cursor-pointer">
+              <i class="fa-solid fa-arrow-left text-xs"></i>
+              <span>Voltar aos Indicadores</span>
+            </button>
+            <button type="button" id="btnAddDocument" onclick="openDocModal()"
+              class="px-3.5 py-2 sm:px-4 sm:py-2 rounded-xl text-xs font-bold bg-[#1e293b] hover:bg-[#0f172a] dark:bg-slate-800 dark:hover:bg-slate-700 text-white shadow-sm hover:shadow transition-all flex items-center gap-2 cursor-pointer active:scale-95">
+              <i class="fa-solid fa-file-circle-plus text-xs"></i>
+              <span>Adicionar Documento</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="documents-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7 items-stretch"></div>
+      </div>
+
+      <hr class="border-t border-slate-200 dark:border-slate-800">
+
+      <div
+        class="bg-white dark:bg-[#151f32] rounded-3xl p-6 sm:p-7 border border-slate-200/90 dark:border-slate-800 shadow-xs space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div
+              class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-900/60 text-amber-600 dark:text-amber-400 flex items-center justify-center text-lg flex-shrink-0 shadow-2xs">
+              <i class="fa-solid fa-clock-rotate-left"></i>
+            </div>
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Documentos Analisados (Histórico
+                de Publicações)</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Documentos retirados da página do utilizador.
+                Selecione um documento na lista para inspecionar os indicadores de leitura.</p>
+            </div>
+          </div>
+          <span id="analyzedDocsBadge"
+            class="inline-flex items-center self-start sm:self-center px-3.5 py-1 rounded-full text-xs font-bold bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 shadow-2xs whitespace-nowrap">
+            0 documentos analisados
+          </span>
+        </div>
+
+        <div class="pt-1">
+          <label for="analyzedDocsSelect"
+            class="text-[11px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400 mb-2 flex items-center gap-1.5">
+            <i class="fa-solid fa-list-check"></i>
+            <span>Lista de documentos analisados (entrada • título • ano de divulgação):</span>
+          </label>
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div class="relative flex-1">
+              <select id="analyzedDocsSelect" onchange="handleAnalyzedDocSelectChange(this.value)"
+                class="w-full text-xs sm:text-sm font-semibold rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/80 py-2.5 pl-3.5 pr-10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500 transition cursor-pointer appearance-none shadow-2xs">
+              </select>
+              <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-400">
+                <i class="fa-solid fa-chevron-down text-xs"></i>
+              </div>
+            </div>
+            <button type="button" id="btnAnalyzedDocPerformance" onclick="openAnalyzedDocPerformance()"
+              class="flex-shrink-0 px-4 py-2 rounded-xl bg-[#00875a] hover:bg-[#00704a] disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-xs shadow-sm hover:shadow transition flex items-center justify-center gap-2 cursor-pointer active:scale-95 whitespace-nowrap"
+              title="Abrir Visão de Desempenho do Documento Analisado">
+              <i data-lucide="bar-chart-2" class="w-3.5 h-3.5 stroke-[2.2]"></i>
+              <span>Visão de Desempenho</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="analyzedDocDetailsBox"
+          class="hidden p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/90 dark:border-slate-800 text-xs grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <span class="text-[10.5px] text-slate-500 dark:text-slate-400 block font-medium">Entrada de Publicação &amp; Ano:</span>
+            <span id="analyzedDetailEntryYear" class="font-bold text-slate-800 dark:text-slate-100 text-xs block mt-0.5"></span>
+          </div>
+          <div>
+            <span class="text-[10.5px] text-slate-500 dark:text-slate-400 block font-medium">Tempo de Leitura Concedido:</span>
+            <span id="analyzedDetailReadingTime" class="font-bold text-slate-800 dark:text-slate-100 text-xs block mt-0.5"></span>
+          </div>
+          <div>
+            <span class="text-[10.5px] text-slate-500 dark:text-slate-400 block font-medium">Avaliação Média dos Leitores:</span>
+            <span id="analyzedDetailRating" class="font-bold text-emerald-600 dark:text-emerald-400 text-xs flex items-center gap-1.5 mt-0.5"></span>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <!-- Área de visão geral de desempenho e leitura da equipa -->
     <!-- ============================================================== -->
@@ -1908,6 +2013,154 @@
 
 
   </main>
+
+  <!-- ======================================================================== -->
+  <!-- ADICIONAR DOCUMENTO: PEDIDO DE AUTORIZAÇÃO (GESTOR) E FORMULÁRIO           -->
+  <!-- ======================================================================== -->
+  <div id="newDocModal" role="dialog" aria-modal="true" aria-labelledby="newDocModalTitle"
+    class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-[7000] flex items-center justify-center p-3 sm:p-4 transition-all">
+    <div
+      class="bg-white dark:bg-[#151f32] rounded-3xl max-w-lg sm:max-w-xl w-full max-h-[92vh] flex flex-col p-6 sm:p-7 shadow-2xl border border-slate-200/80 dark:border-slate-800 text-left animate-scale-up relative transition-colors duration-300">
+      <button type="button" onclick="closeDocModal()"
+        class="absolute top-5 right-5 text-slate-400 hover:text-slate-700 dark:hover:text-white transition w-8 h-8 rounded-full flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800/80 cursor-pointer"
+        aria-label="Fechar" title="Fechar">
+        <i class="fa-solid fa-xmark text-sm"></i>
+      </button>
+
+      <div class="flex items-center gap-3.5 mb-5 pr-8">
+        <div
+          class="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 flex items-center justify-center flex-shrink-0 shadow-2xs">
+          <i class="fa-solid fa-file-circle-plus text-lg"></i>
+        </div>
+        <div>
+          <h2 id="newDocModalTitle" class="text-lg font-bold text-slate-900 dark:text-white tracking-tight">Adicionar Novo Documento</h2>
+          <p id="newDocModalIntro" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
+        </div>
+      </div>
+
+      <!-- A. Pedido de autorização ao administrador (gestor sem autorização) -->
+      <form id="formDocRequest" onsubmit="handleDocRequest(event)" class="hidden space-y-4">
+        <div id="docRequestWaiting" class="hidden p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200 space-y-1"></div>
+        <div id="docRequestFields" class="space-y-4">
+          <div>
+            <label for="docRequestTitle" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              Título do documento a adicionar <span class="text-rose-500 font-bold">*</span>
+            </label>
+            <input type="text" id="docRequestTitle" required maxlength="200" class="w-full h-10 text-xs sm:text-[13px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/90 px-3.5 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition shadow-2xs hover:border-slate-300 dark:hover:border-slate-600">
+            <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">O documento será publicado com este título, depois de autorizado.</p>
+          </div>
+          <div>
+            <label for="docRequestNote" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Nota para o administrador (opcional)</label>
+            <input type="text" id="docRequestNote" maxlength="300" class="w-full h-10 text-xs sm:text-[13px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/90 px-3.5 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition shadow-2xs hover:border-slate-300 dark:hover:border-slate-600">
+          </div>
+        </div>
+        <div class="flex items-center justify-end pt-3.5 gap-2.5 border-t border-slate-100 dark:border-slate-800">
+          <button type="button" onclick="closeDocModal()"
+            class="h-10 px-5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer">
+            Fechar
+          </button>
+          <button type="button" id="btnCancelDocRequest" onclick="handleCancelDocRequest()"
+            class="hidden h-10 px-5 rounded-xl border border-rose-200 dark:border-rose-800 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer">
+            Cancelar Pedido
+          </button>
+          <button type="submit" id="btnSubmitDocRequest"
+            class="h-10 bg-[#1e293b] hover:bg-[#0f172a] dark:bg-slate-800 dark:hover:bg-slate-700 text-white font-bold text-xs sm:text-sm px-6 rounded-xl shadow-sm hover:shadow transition active:scale-95 cursor-pointer flex items-center gap-2">
+            <i class="fa-solid fa-paper-plane text-xs"></i>
+            <span>Pedir Autorização</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- B. Formulário do documento (admin, ou gestor com autorização) -->
+      <form id="formNewDoc" onsubmit="handleAddNewDoc(event)"
+        class="hidden space-y-4 overflow-y-auto px-2.5 py-1.5 -mx-2.5 max-h-[calc(92vh-120px)]">
+        <div>
+          <label for="docInputFile" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+            1. Ficheiro PDF <span class="text-rose-500 font-bold">*</span>
+          </label>
+          <input type="file" id="docInputFile" required accept="application/pdf,.pdf"
+            class="block w-full text-xs text-slate-700 dark:text-slate-200 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/90 file:mr-3 file:h-10 file:px-4 file:border-0 file:bg-slate-100 dark:file:bg-slate-800 file:text-xs file:font-semibold file:text-slate-700 dark:file:text-slate-200 file:cursor-pointer cursor-pointer">
+          <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">Só PDF, até 50 MB. Fica guardado em área privada: só quem tem código o pode abrir.</p>
+        </div>
+
+        <div>
+          <label for="docInputName" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+            2. Título da Publicação / Livro <span class="text-rose-500 font-bold">*</span>
+          </label>
+          <input type="text" id="docInputName" required maxlength="200" class="w-full h-10 text-xs sm:text-[13px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/90 px-3.5 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition shadow-2xs hover:border-slate-300 dark:hover:border-slate-600 read-only:bg-slate-100 dark:read-only:bg-slate-800 read-only:cursor-not-allowed">
+          <p id="docInputNameHelp" class="text-[10px] text-slate-500 dark:text-slate-400 mt-1"></p>
+        </div>
+
+        <div>
+          <label for="docInputSummary" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Subtítulo / Descrição Resumida</label>
+          <input type="text" id="docInputSummary" maxlength="200"
+            placeholder="ex: Relatório Estratégico Municipal e Orçamento Desportivo" class="w-full h-10 text-xs sm:text-[13px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/90 px-3.5 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition shadow-2xs hover:border-slate-300 dark:hover:border-slate-600">
+        </div>
+
+        <div
+          class="p-3.5 rounded-2xl bg-slate-50/70 dark:bg-slate-900/50 border border-slate-200/80 dark:border-slate-800 space-y-2.5">
+          <p class="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+            <i class="fa-regular fa-clock text-rose-500"></i>
+            <span>3. Tempo de Leitura Concedido</span>
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="docReadingTimeType" class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Unidade Temporal:</label>
+              <div class="relative">
+                <select id="docReadingTimeType" onchange="handleReadingTimeTypeChange(this.value)" class="w-full h-10 text-xs sm:text-[13px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/90 pl-3.5 pr-9 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition cursor-pointer appearance-none shadow-2xs">
+                  <option value="days">Dias</option>
+                  <option value="weeks" selected>Semanas</option>
+                  <option value="months">Mês</option>
+                  <option value="indefinite">Indefinido (Sem Limite)</option>
+                </select>
+                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-400"><i class="fa-solid fa-chevron-down text-[10px]"></i></div>
+              </div>
+            </div>
+            <div id="readingTimeValueContainer">
+              <label for="docReadingTimeValue" class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Duração:</label>
+              <div class="relative">
+                <select id="docReadingTimeValue" onchange="updateReadingTimePreview()" class="w-full h-10 text-xs sm:text-[13px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/90 pl-3.5 pr-9 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition cursor-pointer appearance-none shadow-2xs"></select>
+                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-400"><i class="fa-solid fa-chevron-down text-[10px]"></i></div>
+              </div>
+            </div>
+          </div>
+          <div
+            class="flex items-center justify-between text-[11px] pt-1.5 border-t border-slate-200/60 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+            <span>Data Limite de Leitura:</span>
+            <span id="readingTimePreviewText" class="font-bold text-rose-600 dark:text-rose-400"></span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="docInputCategory" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Categoria / Pilar</label>
+            <div class="relative">
+              <select id="docInputCategory" class="w-full h-10 text-xs sm:text-[13px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/90 pl-3.5 pr-9 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition cursor-pointer appearance-none shadow-2xs"></select>
+              <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-400"><i class="fa-solid fa-chevron-down text-[10px]"></i></div>
+            </div>
+          </div>
+          <div>
+            <label for="docInputYear" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Ano de Divulgação</label>
+            <input type="number" id="docInputYear" min="2000" max="2035" required class="w-full h-10 text-xs sm:text-[13px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/90 px-3.5 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition shadow-2xs hover:border-slate-300 dark:hover:border-slate-600">
+          </div>
+        </div>
+
+        <p id="docFormMsg" class="hidden text-xs font-semibold text-rose-700 dark:text-rose-300" role="alert"></p>
+
+        <div class="flex items-center justify-end pt-3.5 gap-2.5 border-t border-slate-100 dark:border-slate-800 mt-4">
+          <button type="button" onclick="closeDocModal()"
+            class="h-10 px-5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer">
+            Cancelar
+          </button>
+          <button type="submit" id="btnSubmitNewDoc"
+            class="h-10 bg-[#1e293b] hover:bg-[#0f172a] dark:bg-slate-800 dark:hover:bg-slate-700 text-white disabled:opacity-60 disabled:cursor-wait font-bold text-xs sm:text-sm px-6 rounded-xl shadow-sm hover:shadow transition active:scale-95 cursor-pointer flex items-center gap-2">
+            <i class="fa-solid fa-file-circle-plus text-xs"></i>
+            <span id="btnSubmitNewDocText">Publicar Documento</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
 
 
 
@@ -3447,6 +3700,8 @@
       const dashboardView = document.getElementById('dashboardView');
       const suggestionsView = document.getElementById('suggestionsView');
       if (dashboardView) dashboardView.classList.add('hidden');
+      document.getElementById('docsView').classList.add('hidden');
+      setRepositoryTab(false);
       if (suggestionsView) suggestionsView.classList.remove('hidden');
       setSuggestionsTab(true);
       try {
@@ -3631,8 +3886,434 @@
       }
     }
 
+    // ====================================================================
+    // REPOSITÓRIO DE DOCUMENTOS E AUDITORIA
+    // ====================================================================
+    function docEntry(doc) {
+      return 'Entrada #' + String(doc.number || 0).padStart(2, '0');
+    }
+
+    function docYear(doc) {
+      return doc.year || new Date(doc.created_at).getFullYear();
+    }
+
+    // Prazo de leitura do documento, em texto
+    function docDeadline(doc) {
+      if (!doc.read_until) return { text: 'Tempo de Leitura: Indefinido', over: false };
+      const until = new Date(doc.read_until);
+      const day = until.toLocaleDateString('pt-PT');
+      const left = Math.ceil((until - new Date()) / 86400000);
+      if (left <= 0) return { text: 'Prazo de leitura terminado a ' + day, over: true };
+      return { text: 'Leitura até ' + day + ' (' + (left === 1 ? 'resta 1 dia' : 'restam ' + left + ' dias') + ')', over: false };
+    }
+
+    function docStars(average) {
+      const full = Math.round(average);
+      let html = '';
+      for (let s = 1; s <= 5; s++) {
+        html += '<i class="fa-solid fa-star ' + (s <= full ? 'text-amber-400' : 'text-slate-300 dark:text-slate-700') + '"></i>';
+      }
+      return html;
+    }
+
+    function docRatingText(stats) {
+      return stats.count ? stats.average.toFixed(1).replace('.', ',') : '0';
+    }
+
+    // Mensagem para quem está a usar a página, a partir do erro da base de dados
+    function docProblem(e) {
+      console.error(e);
+      const text = String((e && e.message) || e).toLowerCase();
+      const known = [
+        ['not a pdf', 'O ficheiro tem de ser um PDF válido.'],
+        ['pdf too big', 'O PDF tem mais de 50 MB.'],
+        ['no authorization', 'Não tem uma autorização por usar. Peça autorização ao administrador.'],
+        ['one request at a time', 'Já tem um pedido à espera do administrador.'],
+        ['the date must be in the future', 'A data limite de leitura tem de ser no futuro.'],
+        ['that file already belongs', 'Esse ficheiro já pertence a um documento.'],
+        ['no such document', 'Esse documento já não está na página dos leitores.'],
+        ['no such request', 'Esse pedido já foi respondido ou cancelado.'],
+        ['managers only', 'O seu código já não dá acesso a esta área.'],
+        ['exceeded the maximum allowed size', 'O PDF tem mais de 50 MB.'],
+        ['mime type', 'O ficheiro tem de ser um PDF.']
+      ];
+      const found = known.find((pair) => text.includes(pair[0]));
+      return found ? found[1] : 'Não foi possível concluir. Tente de novo daqui a pouco.';
+    }
+
+    function showDocsView() {
+      if (isSessionLocked) return;
+      document.getElementById('dashboardView').classList.add('hidden');
+      document.getElementById('suggestionsView').classList.add('hidden');
+      document.getElementById('docsView').classList.remove('hidden');
+      setSuggestionsTab(false);
+      setRepositoryTab(true);
+      try {
+        history.replaceState(null, null, '#repositorio');
+      } catch (e) { }
+      renderDocsView();
+      scrollToTop();
+    }
+
+    // Marca a entrada do repositório como a vista aberta
+    function setRepositoryTab(active) {
+      const badge = document.getElementById('headerGestorBadge');
+      if (badge) {
+        badge.classList.toggle('ring-2', active);
+        badge.classList.toggle('ring-emerald-500', active);
+        if (active) badge.setAttribute('aria-current', 'page'); else badge.removeAttribute('aria-current');
+      }
+      const mobile = document.getElementById('mobile-tab-repository');
+      if (mobile) {
+        mobile.classList.toggle('text-emerald-700', active);
+        mobile.classList.toggle('dark:text-emerald-300', active);
+        mobile.classList.toggle('bg-emerald-50', active);
+        mobile.classList.toggle('dark:bg-emerald-500/10', active);
+      }
+    }
+
+    function renderDocsView() {
+      renderDocRequestStatus();
+      renderDocsGrid();
+      populateAnalyzedDocsDropdown();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Faixa com o estado do último pedido de autorização do gestor
+    function renderDocRequestStatus() {
+      const box = document.getElementById('docRequestStatus');
+      const tones = {
+        wait: 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200',
+        ok: 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200',
+        no: 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-200'
+      };
+      let tone = '';
+      let html = '';
+      if (!Gestor.isAdmin()) {
+        const allowed = Gestor.authorization();
+        const waiting = Gestor.waitingRequest();
+        const last = Gestor.myRequests()[0];
+        if (allowed) {
+          tone = tones.ok;
+          html = '<i class="fa-solid fa-circle-check"></i><span>Autorização concedida para «' + escapeHtml(allowed.title) + '». Já pode adicionar o documento.</span>';
+        } else if (waiting) {
+          tone = tones.wait;
+          html = '<i class="fa-regular fa-hourglass-half"></i><span>Pedido à espera do administrador: «' + escapeHtml(waiting.title) + '».</span>';
+        } else if (last && last.status === 'refused') {
+          tone = tones.no;
+          html = '<i class="fa-solid fa-circle-xmark"></i><span>Pedido recusado: «' + escapeHtml(last.title) + '»' +
+            (last.decision_note ? '. Motivo: ' + escapeHtml(last.decision_note) : '') + '</span>';
+        }
+      }
+      box.className = (html ? 'flex ' : 'hidden ') + 'text-xs font-medium rounded-xl border px-3.5 py-2 items-center gap-2 ' + tone;
+      box.innerHTML = html;
+    }
+
+    function renderDocsGrid() {
+      const grid = document.getElementById('documents-grid');
+      const docs = Gestor.activeDocs();
+      let html = '';
+
+      docs.forEach((doc) => {
+        const category = doc.category || '';
+        let icon = 'fa-file-invoice';
+        if (category.includes('Financeir')) icon = 'fa-file-invoice-dollar';
+        else if (category.includes('Evento')) icon = 'fa-calendar-days';
+        else if (category.includes('Praticante') || category.includes('Treinador')) icon = 'fa-users';
+
+        const deadline = docDeadline(doc);
+        const stats = Gestor.ratingStats(doc.id);
+        const ratingTip = stats.count
+          ? docRatingText(stats) + ' / 5 estrelas (' + stats.count + (stats.count === 1 ? ' avaliação' : ' avaliações') + ')'
+          : 'Sem avaliações registadas';
+        const title = escapeHtml(doc.title);
+
+        html += `
+          <div data-doc="${doc.id}" class="bg-white dark:bg-[#151f32] rounded-3xl p-6 sm:p-7 border border-slate-200/90 dark:border-slate-800 shadow-xs flex flex-col justify-between relative min-h-[240px]">
+            <div>
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-start gap-4 min-w-0 flex-1">
+                  <div class="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-rose-50 dark:bg-rose-500/10 border-rose-100 dark:border-rose-500/20 text-rose-500 dark:text-rose-400 border flex items-center justify-center flex-shrink-0 shadow-2xs">
+                    <i class="fa-solid ${icon} text-2xl"></i>
+                  </div>
+                  <div class="text-left min-w-0 flex-1">
+                    <div class="flex items-center gap-2 mb-1">
+                      <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-black bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800">${docEntry(doc)}</span>
+                      <span class="text-[11px] font-mono font-semibold text-slate-500 dark:text-slate-400">Ano ${docYear(doc)}</span>
+                    </div>
+                    <h3 class="font-bold text-slate-900 dark:text-white text-base sm:text-lg leading-snug tracking-tight truncate" title="${title}">${title}</h3>
+                    <p class="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">${escapeHtml(doc.subtitle || 'Documento oficial do Município')}</p>
+                  </div>
+                </div>
+                <div class="flex flex-col items-center gap-1.5 flex-shrink-0 -mt-1 -mr-1">
+                  <a href="index.html#documents"
+                    class="w-7 h-7 rounded-lg flex items-center justify-center text-[#aa182c] dark:text-[#ff5c8a] hover:bg-rose-500/10 dark:hover:bg-rose-500/20 transition-all cursor-pointer"
+                    title="Abrir na área de documentos" aria-label="Abrir «${title}» na área de documentos">
+                    <i data-lucide="external-link" class="w-4 h-4 stroke-[2.2]"></i>
+                  </a>
+                  <button type="button" data-doc-performance="${doc.id}"
+                    class="w-7 h-7 rounded-lg flex items-center justify-center text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/10 dark:hover:bg-emerald-500/20 transition-all cursor-pointer"
+                    title="Visão de Desempenho" aria-label="Visão de Desempenho de «${title}»">
+                    <i data-lucide="bar-chart-2" class="w-4 h-4 stroke-[2.2]"></i>
+                  </button>
+                  <button type="button" data-doc-withdraw="${doc.id}"
+                    class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-all cursor-pointer"
+                    title="Retirar dos Leitores e Mover para Analisados" aria-label="Retirar «${title}» dos leitores">
+                    <i data-lucide="trash-2" class="w-4 h-4 stroke-[2]"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="mt-3.5 flex items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold ${deadline.over ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-800 dark:text-rose-300 border-rose-200 dark:border-rose-800' : 'bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800'} border shadow-2xs">
+                  <i class="fa-regular fa-clock text-[10px]"></i>
+                  <span>${deadline.text}</span>
+                </span>
+              </div>
+            </div>
+            <div class="mt-6 flex items-end justify-between gap-3">
+              <span class="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80 shadow-2xs">${escapeHtml(category || 'Sem categoria')}</span>
+              <div class="text-right flex flex-col items-end" title="${ratingTip}">
+                <div class="flex items-baseline gap-1">
+                  <span class="text-base sm:text-lg font-black ${stats.count ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'} leading-none">${docRatingText(stats)}</span>
+                  <span class="text-[10px] sm:text-xs font-bold text-slate-500 dark:text-slate-400 leading-none">/ 5 estrelas</span>
+                </div>
+                <div class="flex items-center gap-0.5 text-xs mt-1" aria-hidden="true">${docStars(stats.average)}</div>
+              </div>
+            </div>
+          </div>`;
+      });
+
+      // Caixas vazias até completar a linha de três, como no original
+      const empty = docs.length === 0 ? 3 : (docs.length % 3 === 0 ? 3 : 3 - (docs.length % 3));
+      for (let i = 0; i < empty; i++) {
+        html += `
+          <button type="button" data-doc-add
+            class="group bg-transparent hover:bg-slate-50/50 dark:hover:bg-slate-800/20 rounded-3xl p-6 sm:p-7 border-2 border-dashed border-slate-200/90 dark:border-slate-800/80 hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-200 min-h-[240px] cursor-pointer flex items-center justify-center"
+            title="Adicionar Documento" aria-label="Adicionar Documento">
+          </button>`;
+      }
+      grid.innerHTML = html;
+    }
+
+    // Os botões dos cartões: um só ouvinte, sem texto dos documentos dentro de atributos onclick
+    document.addEventListener('click', (event) => {
+      const target = event.target.closest('[data-doc-performance],[data-doc-withdraw],[data-doc-add]');
+      if (!target) return;
+      if (target.hasAttribute('data-doc-add')) return openDocModal();
+      const id = target.getAttribute('data-doc-performance') || target.getAttribute('data-doc-withdraw');
+      const doc = Gestor.docs.find((d) => d.id === id);
+      if (!doc) return;
+      if (target.hasAttribute('data-doc-performance')) showDashboardView(doc.title);
+      else handleWithdrawDoc(doc);
+    });
+
+    async function handleWithdrawDoc(doc) {
+      if (!confirm('Deseja retirar o documento "' + doc.title + '" da página dos leitores?\n\n' +
+        'O documento passa para "Documentos Analisados", com as notas, as avaliações e a Visão de Desempenho. ' +
+        'Só o administrador o pode repor ou eliminar.')) return;
+      try {
+        await Gestor.withdrawDocument(doc.id);
+        showToast('Documento "' + doc.title + '" retirado dos leitores e movido para Documentos Analisados.', 'info');
+      } catch (e) {
+        showToast(docProblem(e), 'error');
+      }
+      renderDocsView();
+    }
+
+    function populateAnalyzedDocsDropdown() {
+      const select = document.getElementById('analyzedDocsSelect');
+      const list = Gestor.withdrawnDocs();
+      document.getElementById('analyzedDocsBadge').textContent =
+        list.length + (list.length === 1 ? ' documento analisado' : ' documentos analisados');
+      document.getElementById('btnAnalyzedDocPerformance').disabled = list.length === 0;
+      if (!list.length) {
+        select.innerHTML = '<option value="">Nenhum documento analisado no momento (todos os documentos estão ativos)</option>';
+        handleAnalyzedDocSelectChange('');
+        return;
+      }
+      const keep = select.value;
+      select.innerHTML = list.map((doc) =>
+        '<option value="' + doc.id + '">' + escapeHtml(docEntry(doc) + ' • ' + doc.title + ' • ' + docYear(doc)) + '</option>').join('');
+      if (list.some((doc) => doc.id === keep)) select.value = keep;
+      handleAnalyzedDocSelectChange(select.value);
+    }
+
+    function handleAnalyzedDocSelectChange(id) {
+      const box = document.getElementById('analyzedDocDetailsBox');
+      const doc = Gestor.docs.find((d) => d.id === id);
+      box.classList.toggle('hidden', !doc);
+      if (!doc) return;
+      const stats = Gestor.ratingStats(doc.id);
+      document.getElementById('analyzedDetailEntryYear').textContent = docEntry(doc) + ' • ' + docYear(doc);
+      document.getElementById('analyzedDetailReadingTime').textContent =
+        doc.read_until ? 'Até ' + new Date(doc.read_until).toLocaleDateString('pt-PT') : 'Indefinido';
+      document.getElementById('analyzedDetailRating').textContent = stats.count
+        ? docRatingText(stats) + ' / 5 (' + stats.count + (stats.count === 1 ? ' avaliação' : ' avaliações') + ')'
+        : 'Sem avaliações';
+    }
+
+    function openAnalyzedDocPerformance() {
+      const doc = Gestor.docs.find((d) => d.id === document.getElementById('analyzedDocsSelect').value);
+      if (doc) showDashboardView(doc.title);
+    }
+
+    // --- Janela "Adicionar Documento" ---
+    let docModalOpener = null;
+
+    function openDocModal() {
+      docModalOpener = document.activeElement;
+      const request = document.getElementById('formDocRequest');
+      const form = document.getElementById('formNewDoc');
+      const intro = document.getElementById('newDocModalIntro');
+      const allowed = Gestor.isAdmin() ? null : Gestor.authorization();
+      const canAdd = Gestor.isAdmin() || !!allowed;
+
+      request.classList.toggle('hidden', canAdd);
+      form.classList.toggle('hidden', !canAdd);
+
+      if (canAdd) {
+        form.reset();
+        intro.textContent = 'O documento ficará disponível na Área do Gestor e na área de documentos dos leitores.';
+        const name = document.getElementById('docInputName');
+        name.value = allowed ? allowed.title : '';
+        name.readOnly = !!allowed;
+        document.getElementById('docInputNameHelp').textContent = allowed
+          ? 'Título autorizado pelo administrador. Para outro título, é preciso novo pedido.'
+          : 'O título oficial da publicação.';
+        document.getElementById('docInputCategory').innerHTML =
+          Gestor.categories.map((c) => '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>').join('');
+        document.getElementById('docInputYear').value = new Date().getFullYear();
+        document.getElementById('docReadingTimeType').value = 'weeks';
+        handleReadingTimeTypeChange('weeks');
+        docFormMessage('');
+      } else {
+        const waiting = Gestor.waitingRequest();
+        const box = document.getElementById('docRequestWaiting');
+        intro.textContent = 'Cada documento precisa de uma autorização do administrador.';
+        request.reset();
+        box.classList.toggle('hidden', !waiting);
+        document.getElementById('docRequestFields').classList.toggle('hidden', !!waiting);
+        document.getElementById('btnSubmitDocRequest').classList.toggle('hidden', !!waiting);
+        document.getElementById('btnCancelDocRequest').classList.toggle('hidden', !waiting);
+        document.getElementById('docRequestTitle').required = !waiting;
+        if (waiting) {
+          box.innerHTML = '<p class="font-bold">Pedido à espera do administrador</p><p>«' + escapeHtml(waiting.title) + '»' +
+            (waiting.note ? ' — ' + escapeHtml(waiting.note) : '') + '</p><p>Pedido feito a ' + Gestor.stamp(waiting.created_at) +
+            '. Quando for autorizado, este botão abre o formulário do documento.</p>';
+        }
+      }
+      document.getElementById('newDocModal').classList.remove('hidden');
+      const first = (canAdd ? form : request).querySelector('input:not([readonly]), button');
+      if (first) first.focus();
+    }
+
+    function closeDocModal() {
+      document.getElementById('newDocModal').classList.add('hidden');
+      if (docModalOpener && docModalOpener.focus) docModalOpener.focus();
+    }
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !document.getElementById('newDocModal').classList.contains('hidden')) closeDocModal();
+    });
+
+    function docFormMessage(text) {
+      const msg = document.getElementById('docFormMsg');
+      msg.textContent = text;
+      msg.classList.toggle('hidden', !text);
+    }
+
+    function handleReadingTimeTypeChange(type) {
+      const options = {
+        days: [[3, '3 Dias'], [7, '7 Dias (1 Semana)', true], [15, '15 Dias'], [30, '30 Dias']],
+        weeks: [[1, '1 Semana'], [2, '2 Semanas', true], [3, '3 Semanas'], [4, '4 Semanas (1 Mês)']],
+        months: [[1, '1 Mês', true], [2, '2 Meses'], [3, '3 Meses (Trimestre)'], [6, '6 Meses (Semestre)']]
+      };
+      document.getElementById('readingTimeValueContainer').classList.toggle('hidden', type === 'indefinite');
+      document.getElementById('docReadingTimeValue').innerHTML = (options[type] || [])
+        .map((o) => '<option value="' + o[0] + '"' + (o[2] ? ' selected' : '') + '>' + o[1] + '</option>').join('');
+      updateReadingTimePreview();
+    }
+
+    // Fim do último dia de leitura; null = sem limite
+    function docReadUntil() {
+      const type = document.getElementById('docReadingTimeType').value;
+      const amount = parseInt(document.getElementById('docReadingTimeValue').value, 10);
+      if (type === 'indefinite' || !amount) return null;
+      const until = new Date();
+      if (type === 'days') until.setDate(until.getDate() + amount);
+      if (type === 'weeks') until.setDate(until.getDate() + amount * 7);
+      if (type === 'months') until.setMonth(until.getMonth() + amount);
+      until.setHours(23, 59, 59, 0);
+      return until;
+    }
+
+    function updateReadingTimePreview() {
+      const until = docReadUntil();
+      document.getElementById('readingTimePreviewText').textContent =
+        until ? until.toLocaleDateString('pt-PT') + ' às 23:59' : 'Sem limite';
+    }
+
+    async function handleDocRequest(event) {
+      event.preventDefault();
+      const button = document.getElementById('btnSubmitDocRequest');
+      const title = document.getElementById('docRequestTitle').value.trim();
+      if (!title) return;
+      button.disabled = true;
+      try {
+        await Gestor.requestDocument(title, document.getElementById('docRequestNote').value.trim());
+        closeDocModal();
+        showToast('Pedido enviado ao administrador.', 'success');
+      } catch (e) {
+        showToast(docProblem(e), 'error');
+      }
+      button.disabled = false;
+      renderDocsView();
+    }
+
+    async function handleCancelDocRequest() {
+      const waiting = Gestor.waitingRequest();
+      if (!waiting || !confirm('Cancelar o pedido de autorização para "' + waiting.title + '"?')) return;
+      try {
+        await Gestor.cancelRequest(waiting.id);
+        closeDocModal();
+        showToast('Pedido cancelado.', 'info');
+      } catch (e) {
+        showToast(docProblem(e), 'error');
+      }
+      renderDocsView();
+    }
+
+    async function handleAddNewDoc(event) {
+      event.preventDefault();
+      const button = document.getElementById('btnSubmitNewDoc');
+      const label = document.getElementById('btnSubmitNewDocText');
+      const until = docReadUntil();
+      const title = document.getElementById('docInputName').value.trim();
+      docFormMessage('');
+      button.disabled = true;
+      label.textContent = 'A enviar o PDF…';
+      try {
+        await Gestor.addDocument({
+          file: document.getElementById('docInputFile').files[0],
+          title,
+          subtitle: document.getElementById('docInputSummary').value.trim(),
+          category: document.getElementById('docInputCategory').value,
+          year: parseInt(document.getElementById('docInputYear').value, 10) || null,
+          readUntil: until ? until.toISOString() : null
+        });
+        closeDocModal();
+        showToast('Documento "' + title + '" publicado.', 'success');
+      } catch (e) {
+        docFormMessage(docProblem(e));
+      }
+      button.disabled = false;
+      label.textContent = 'Publicar Documento';
+      renderDocsView();
+    }
+
     function showDashboardView(docName) {
       if (isSessionLocked) return;
+      setRepositoryTab(false);
       const docsView = document.getElementById("docsView");
       const dashboardView = document.getElementById("dashboardView");
       const suggestionsView = document.getElementById("suggestionsView");
@@ -3955,8 +4636,11 @@
 
       // Um endereço acabado em #sugestoes abre logo as sugestões
       const startOnSuggestions = location.hash === '#sugestoes';
-      showDashboardView(Gestor.docs.length ? Gestor.docs[0].title : '');
+      const startOnRepository = location.hash === '#repositorio';
+      const firstDoc = Gestor.activeDocs()[0] || Gestor.docs[0];
+      showDashboardView(firstDoc ? firstDoc.title : '');
       if (startOnSuggestions) showSuggestionsView();
+      if (startOnRepository) showDocsView();
 
       if (typeof lucide !== 'undefined') {
         lucide.createIcons();
