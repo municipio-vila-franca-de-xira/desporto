@@ -10,6 +10,10 @@ const Gestor = {
   suggestions: [],
   statusNames: { pending: 'Pendente', review: 'Em Análise', done: 'Implementada', archived: 'Arquivada' },
   docs: [],
+  requests: [],
+  categories: ['Planeamento Geral', 'Financeiro & Orçamento', 'Eventos & Instalações',
+    'Praticantes & Atletas', 'Treinadores & Quadros Técnicos', 'Saúde & Comunidade'],
+  maxPdfBytes: 50 * 1024 * 1024,
   readers: [],
   log: [],
   comments: [],
@@ -59,7 +63,8 @@ const Gestor = {
     if (!allowed) throw new Error('not a manager');
 
     const [docs, readers, log, comments, ratings] = await Promise.all([
-      this.all('documents', 'id,title,page_count,created_at', ['created_at']),
+      this.all('documents',
+        'id,number,title,subtitle,category,year,storage_path,page_count,read_until,withdrawn_at,created_at', ['created_at']),
       this.all('readers', 'id,label,role,valid_until', ['label']),
       this.all('access_log', 'id,reader_id,former_reader,document_id,event,created_at', ['id']),
       this.all('comments', 'id,reader_id,former_reader,document_id,page,body,created_at', ['created_at', 'id']),
@@ -67,6 +72,135 @@ const Gestor = {
     ]);
     Object.assign(this, { docs, readers, log, comments, ratings, loadedAt: new Date() });
     await this.loadSuggestions();
+    await this.loadRequests();
+  },
+
+  // requests to add a document: a manager gets their own, an admin gets all.
+  // a problem here leaves the list empty instead of stopping the rest of the page
+  async loadRequests() {
+    try {
+      const { data, error } = await db.from('document_requests')
+        .select('id,requested_by,title,note,status,decision_note,decided_by,decided_at,document_id,created_at')
+        .order('created_at', { ascending: false }).range(0, 199);
+      if (error) throw error;
+      this.requests = data;
+    } catch (e) {
+      console.error(e);
+      this.requests = [];
+    }
+  },
+
+  isAdmin() {
+    return !!this.me && this.me.role === 'admin';
+  },
+
+  // on the readers' page / taken off it and kept for the managers
+  activeDocs() {
+    return this.docs.filter((d) => !d.withdrawn_at);
+  },
+
+  withdrawnDocs() {
+    return this.docs.filter((d) => d.withdrawn_at);
+  },
+
+  myRequests() {
+    return this.requests.filter((q) => q.requested_by === this.me.label);
+  },
+
+  // the request still waiting for an admin, and the authorization not used yet
+  waitingRequest() {
+    return this.myRequests().find((q) => q.status === 'pending') || null;
+  },
+
+  authorization() {
+    const allowed = this.myRequests().filter((q) => q.status === 'authorized');
+    return allowed.length ? allowed[allowed.length - 1] : null;
+  },
+
+  // average of the evaluations of one document
+  ratingStats(docId) {
+    const scores = this.ratings.filter((g) => g.document_id === docId).map((g) => g.score);
+    const average = scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : 0;
+    return { count: scores.length, average };
+  },
+
+  async requestDocument(title, note) {
+    const { error } = await db.rpc('request_document', { title, note: note || '' });
+    if (error) throw error;
+    await this.loadRequests();
+  },
+
+  async cancelRequest(id) {
+    const { error } = await db.rpc('cancel_document_request', { target: id });
+    if (error) throw error;
+    await this.loadRequests();
+  },
+
+  // pages of a pdf chosen on this computer; null if it cannot be read.
+  // the reader for pdf files is only fetched when a document is being added
+  async pageCount(file) {
+    try {
+      if (typeof pdfjsLib === 'undefined') {
+        await new Promise((resolve, reject) => {
+          const tag = document.createElement('script');
+          tag.src = 'vendor/pdfjs/pdf.min.js';
+          tag.onload = resolve;
+          tag.onerror = reject;
+          document.head.appendChild(tag);
+        });
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdfjs/pdf.worker.min.js';
+      }
+      const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false }).promise;
+      return pdf.numPages;
+    } catch (e) {
+      console.error(e);
+      return null;
+    }
+  },
+
+  // sends the pdf to the private bucket and then asks the database to add the
+  // document. an admin adds freely; a manager spends one authorization, and
+  // the database names the file and the title after it.
+  // info: { file, title, subtitle, category, year, readUntil }
+  async addDocument(info) {
+    const file = info.file;
+    if (!file || !/\.pdf$/i.test(file.name) || (file.type && file.type !== 'application/pdf')) {
+      throw new Error('not a pdf');
+    }
+    if (file.size > this.maxPdfBytes) throw new Error('pdf too big');
+
+    const request = this.isAdmin() ? null : this.authorization();
+    if (!this.isAdmin() && !request) throw new Error('no authorization');
+    const path = (request ? request.id : crypto.randomUUID()) + '.pdf';
+
+    const pages = await this.pageCount(file);
+    if (!pages) throw new Error('not a pdf');
+
+    const sent = await db.storage.from('documents').upload(path, file, { contentType: 'application/pdf', upsert: false });
+    // a manager trying again after a failed second step: the file is already there
+    const already = sent.error && request && /exist|duplicate/i.test(sent.error.message || '');
+    if (sent.error && !already) throw sent.error;
+
+    const { error } = await db.rpc('add_document', {
+      title: info.title,
+      subtitle: info.subtitle || null,
+      category: info.category || null,
+      year: info.year || null,
+      read_until: info.readUntil || null,
+      storage_path: path,
+      page_count: pages,
+      request: request ? request.id : null
+    });
+    if (error) throw error;
+    await this.load();
+  },
+
+  // off the readers' page; kept, with its notes and evaluations
+  async withdrawDocument(id) {
+    const { error } = await db.rpc('withdraw_document', { target: id });
+    if (error) throw error;
+    const doc = this.docs.find((d) => d.id === id);
+    if (doc) doc.withdrawn_at = new Date().toISOString();
   },
 
   // every reader's suggestions, in the shape the page expects. a problem here
