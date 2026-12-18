@@ -56,7 +56,7 @@
 
   <main class="page">
     <h1 class="title">Permissões &amp; Segurança</h1>
-    <p class="lead">Responder aos pedidos dos gestores e criar, renovar, anular e eliminar códigos de acesso. Cada ação fica no registo.</p>
+    <p class="lead">Responder aos pedidos dos gestores, repor ou eliminar documentos e criar, renovar, anular e eliminar códigos de acesso. Cada ação fica no registo.</p>
 
     <div id="pageMsg" class="msg ok" role="status" hidden></div>
 
@@ -76,6 +76,24 @@
         </table>
       </div>
       <p id="requestsEmpty" class="muted" hidden>Ainda não há pedidos.</p>
+    </section>
+
+    <!-- Documentos: retirar, repor e eliminar -->
+    <section class="panel" id="docsPanel" aria-labelledby="docsTitle" hidden>
+      <div class="head">
+        <h2 id="docsTitle">Documentos</h2>
+        <span id="docsCount" class="muted"></span>
+      </div>
+      <p class="hint">Retirar tira o documento da página dos leitores e guarda tudo; pode repô-lo mais tarde. Eliminar só aparece nos documentos retirados e apaga de vez o documento, o PDF e as notas e avaliações que os leitores lá deixaram.</p>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr><th scope="col">Entrada</th><th scope="col">Documento</th><th scope="col">Estado</th><th scope="col">Ações</th></tr>
+          </thead>
+          <tbody id="docsBody"></tbody>
+        </table>
+      </div>
+      <p id="docsEmpty" class="muted" hidden>Ainda não há documentos.</p>
     </section>
 
     <!-- Criar códigos -->
