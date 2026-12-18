@@ -66,6 +66,7 @@ p.lead { margin: 0 0 1.25rem; color: #64748b; }
 .field label { font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #64748b; }
 input, select, textarea { padding: 0.5rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 0.625rem; background: #fff; color: #0f172a; font: inherit; }
 input[type="number"] { width: 6.5rem; }
+.fields.filters { margin-bottom: 1rem; }
 textarea { width: 100%; min-height: 5rem; resize: vertical; }
 
 .btn { display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.5rem 1rem; border: 1px solid transparent; border-radius: 0.625rem; font: inherit; font-weight: 600; cursor: pointer; }
@@ -97,6 +98,9 @@ td.actions .btn + .btn { margin-left: 0.375rem; }
 .badge.off { background: #f1f5f9; color: #475569; }
 .badge.wait { background: #fffbeb; color: #92400e; }
 .badge.no { background: #fef2f2; color: #991b1b; }
+
+/* under the record: which rows are shown, and the two buttons to move */
+.pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: 1rem; }
 
 .created { margin-top: 1rem; padding: 1rem; border: 1px solid #f1a3ad; border-radius: 0.75rem; background: #fdf5f6; }
 .created .warn { margin: 0 0 0.75rem; font-weight: 600; color: #851121; }
