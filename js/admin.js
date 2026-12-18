@@ -1,5 +1,5 @@
-// admin.html: the managers' requests to add a document, access codes and the
-// record of actions. the page only asks: what an admin may do is decided by the
+// admin.html: the managers' requests to add a document, the documents, access
+// codes and the record of actions. the page only asks: what an admin may do is decided by the
 // database (14_admin_actions.sql, 21_document_management.sql). a session that
 // is not an admin gets nothing back.
 //
@@ -12,6 +12,7 @@ const Admin = {
   refused: false,
   readers: [],
   requests: [],
+  docs: [],
   log: [],
 
   roleNames: { reader: 'Leitor', manager: 'Gestor', admin: 'Admin' },
@@ -42,12 +43,17 @@ const Admin = {
       .select('id,requested_by,title,note,status,decided_by,decision_note,decided_at,created_at')
       .order('created_at', { ascending: false }).range(0, 199);
     if (requests.error) throw requests.error;
+    const docs = await db.from('documents')
+      .select('id,number,title,subtitle,storage_path,withdrawn_at,created_at')
+      .order('number').range(0, 999);
+    if (docs.error) throw docs.error;
     const log = await db.from('admin_log').select('id,actor,action,target,created_at').order('id', { ascending: false }).range(0, 199);
     if (log.error) throw log.error;
     this.readers = readers.data.sort((a, b) =>
       (this.roleOrder[a.role] - this.roleOrder[b.role]) || a.label.localeCompare(b.label, 'pt', { numeric: true }));
     const place = (q) => (q.status in this.requestOrder ? this.requestOrder[q.status] : 2);
     this.requests = requests.data.sort((a, b) => (place(a) - place(b)) || b.created_at.localeCompare(a.created_at));
+    this.docs = docs.data;
     this.log = log.data;
   },
 
@@ -80,6 +86,39 @@ const Admin = {
   async cancelRequest(requestId) {
     const { error } = await db.rpc('cancel_document_request', { target: requestId });
     if (error) throw error;
+  },
+
+  // off the readers' page. nothing is lost and it can be put back
+  async withdrawDocument(docId) {
+    const { error } = await db.rpc('withdraw_document', { target: docId });
+    if (error) throw error;
+  },
+
+  async restoreDocument(docId) {
+    const { error } = await db.rpc('admin_restore_document', { target: docId });
+    if (error) throw error;
+  },
+
+  // what goes with a document when it is deleted
+  async documentWork(docId) {
+    const count = async (table) => {
+      const { count: n, error } = await db.from(table).select('id', { count: 'exact', head: true }).eq('document_id', docId);
+      if (error) throw error;
+      return n || 0;
+    };
+    return { notes: await count('comments'), ratings: await count('ratings') };
+  },
+
+  // for good: the pdf first, then the row, so a failure half way can be tried
+  // again. only a document that was withdrawn before; its notes and
+  // evaluations go with it (the database does that)
+  async deleteDocument(doc) {
+    const file = await db.storage.from('documents').remove([doc.storage_path]);
+    if (file.error) throw file.error;
+    const { data, error } = await db.from('documents').delete()
+      .eq('id', doc.id).not('withdrawn_at', 'is', null).select('id');
+    if (error) throw error;
+    if (!data || !data.length) throw new Error('no such withdrawn document');
   },
 
   // code entry on this page, for someone who came here without access.
@@ -158,6 +197,8 @@ function explain(error) {
   if (text.includes('admins only')) return 'O seu código já não tem permissões de admin. Entre de novo.';
   if (text.includes('not your own code')) return 'Não pode alterar nem eliminar o seu próprio código.';
   if (text.includes('no such reader')) return 'Este código já não existe. A lista foi atualizada.';
+  if (text.includes('no such withdrawn document')) return 'Este documento já não está retirado: foi reposto ou eliminado. A lista foi atualizada.';
+  if (text.includes('no such document')) return 'Este documento já foi retirado ou eliminado. A lista foi atualizada.';
   if (text.includes('no such waiting request') || text.includes('no such request')) return 'Este pedido já foi tratado ou cancelado. A lista foi atualizada.';
   if (text.includes('between 1 and 100')) return 'Pode criar entre 1 e 100 códigos de cada vez.';
   if (text.includes('must be in the future')) return 'A data tem de ser no futuro.';
@@ -202,6 +243,53 @@ function drawReaders() {
     body.append(tr);
   }
   $('readersCount').textContent = Admin.readers.length + (Admin.readers.length === 1 ? ' código' : ' códigos');
+}
+
+function drawDocs() {
+  const body = $('docsBody');
+  body.replaceChildren();
+  for (const d of Admin.docs) {
+    const tr = document.createElement('tr');
+    tr.append(cell('#' + String(d.number).padStart(2, '0'), 'strong'));
+
+    const what = cell(d.title, 'text');
+    if (d.subtitle) {
+      const sub = document.createElement('small');
+      sub.textContent = d.subtitle;
+      what.append(sub);
+    }
+    tr.append(what);
+
+    const state = cell('', 'text');
+    const badge = document.createElement('span');
+    badge.className = 'badge ' + (d.withdrawn_at ? 'off' : 'on');
+    badge.textContent = d.withdrawn_at ? 'Retirado' : 'Ativo';
+    state.append(badge);
+    const when = document.createElement('small');
+    when.textContent = d.withdrawn_at ? 'Retirado em ' + stamp(d.withdrawn_at) : 'Os leitores veem este documento';
+    state.append(when);
+    tr.append(state);
+
+    const actions = cell('', 'actions');
+    const button = (text, style, kind) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn small ' + style;
+      b.textContent = text;
+      b.setAttribute('aria-label', text + ': ' + d.title);
+      b.addEventListener('click', () => askDoc(kind, d));
+      return b;
+    };
+    if (d.withdrawn_at) actions.append(button('Repor', 'plain', 'restore'), button('Eliminar', 'danger', 'erase'));
+    else actions.append(button('Retirar', 'plain', 'withdraw'));
+    tr.append(actions);
+    body.append(tr);
+  }
+  const out = Admin.docs.filter((d) => d.withdrawn_at).length;
+  $('docsCount').textContent = Admin.docs.length + (Admin.docs.length === 1 ? ' documento' : ' documentos') +
+    (out ? ', ' + out + (out === 1 ? ' retirado' : ' retirados') : '');
+  $('docsEmpty').hidden = Admin.docs.length > 0;
+  $('docsPanel').hidden = false;
 }
 
 function drawRequests() {
@@ -273,6 +361,8 @@ function actionText(action) {
     'refuse document': 'Recusou documento',
     'cancel document request': 'Cancelou pedido de documento',
     'delete document': 'Eliminou documento',
+    'withdraw document': 'Retirou documento',
+    'restore document': 'Repôs documento',
     'delete reader': 'Eliminou código'
   };
   if (fixed[action]) return fixed[action];
@@ -294,11 +384,12 @@ function drawLog() {
 async function refresh() {
   await Admin.load();
   drawRequests();
+  drawDocs();
   drawReaders();
   drawLog();
 }
 
-// one dialog for the actions on a code and for the answers to a request
+// one dialog for the actions on a code, on a request and on a document
 let pending = null;
 
 function ask(kind, reader) {
@@ -343,8 +434,60 @@ function askRequest(kind, request) {
   $('askDialog').showModal();
 }
 
+// and for a document. before deleting, it says how much goes with it
+async function askDoc(kind, doc) {
+  let work = null;
+  if (kind === 'erase') {
+    try {
+      work = await Admin.documentWork(doc.id);
+    } catch (e) {
+      console.error(e);
+      say(explain(e), 'bad');
+      return;
+    }
+  }
+  pending = { kind, doc };
+  const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+  const texts = {
+    withdraw: ['Retirar «' + doc.title + '»', 'O documento sai da página dos leitores a partir de agora. As notas, as avaliações e os acessos ficam guardados, e pode repô-lo mais tarde.', 'Retirar documento'],
+    restore: ['Repor «' + doc.title + '»', 'O documento volta a aparecer na página dos leitores, com as notas e as avaliações que já tinha.', 'Repor documento'],
+    erase: ['Eliminar «' + doc.title + '»', 'O documento e o PDF são apagados de vez e não se recuperam. ' +
+      (work && (work.notes || work.ratings)
+        ? 'Vão com ele ' + plural(work.notes, 'nota', 'notas') + ' e ' + plural(work.ratings, 'avaliação', 'avaliações') + ' dos leitores.'
+        : 'Não tem notas nem avaliações dos leitores.') +
+      ' Os acessos ficam no registo.', 'Eliminar de vez']
+  }[kind];
+  $('askTitle').textContent = texts[0];
+  $('askText').textContent = texts[1];
+  $('askConfirm').textContent = texts[2];
+  $('askConfirm').className = 'btn ' + (kind === 'erase' ? 'danger' : 'primary');
+  $('askDateRow').hidden = true;
+  $('askNoteRow').hidden = true;
+  $('askMsg').textContent = '';
+  $('askDialog').showModal();
+}
+
+async function confirmDoc(kind, doc) {
+  $('askConfirm').disabled = true;
+  try {
+    if (kind === 'withdraw') await Admin.withdrawDocument(doc.id);
+    if (kind === 'restore') await Admin.restoreDocument(doc.id);
+    if (kind === 'erase') await Admin.deleteDocument(doc);
+    $('askDialog').close();
+    say({ withdraw: 'Documento retirado: ', restore: 'Documento reposto: ', erase: 'Documento eliminado: ' }[kind] + doc.title + '.');
+  } catch (e) {
+    console.error(e);
+    $('askDialog').close();
+    say(explain(e), 'bad');
+  } finally {
+    $('askConfirm').disabled = false;
+  }
+  try { await refresh(); } catch (e) { console.error(e); }
+}
+
 async function confirmAsk() {
   if (pending.request) return confirmRequest(pending.kind, pending.request);
+  if (pending.doc) return confirmDoc(pending.kind, pending.doc);
   const { kind, reader } = pending;
   let until = null;
   if (kind === 'renew') {
@@ -506,6 +649,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   $('whoLabel').textContent = Admin.me.label;
   $('newUntil').min = dateValue(new Date());
   drawRequests();
+  drawDocs();
   drawReaders();
   drawLog();
 
