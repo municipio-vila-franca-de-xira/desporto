@@ -56,9 +56,27 @@
 
   <main class="page">
     <h1 class="title">Permissões &amp; Segurança</h1>
-    <p class="lead">Criar, renovar, anular e eliminar códigos de acesso. Cada ação fica no registo.</p>
+    <p class="lead">Responder aos pedidos dos gestores e criar, renovar, anular e eliminar códigos de acesso. Cada ação fica no registo.</p>
 
     <div id="pageMsg" class="msg ok" role="status" hidden></div>
+
+    <!-- Pedidos dos gestores para adicionar um documento -->
+    <section class="panel" id="requestsPanel" aria-labelledby="requestsTitle" hidden>
+      <div class="head">
+        <h2 id="requestsTitle">Pedidos de documentos</h2>
+        <span id="requestsCount" class="muted"></span>
+      </div>
+      <p class="hint">Um gestor só adiciona um documento depois de autorizado. Cada autorização vale para um documento e só para quem a pediu. Se recusar, o gestor vê o motivo.</p>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr><th scope="col">Pedido em</th><th scope="col">Gestor</th><th scope="col">Documento</th><th scope="col">Estado</th><th scope="col">Ações</th></tr>
+          </thead>
+          <tbody id="requestsBody"></tbody>
+        </table>
+      </div>
+      <p id="requestsEmpty" class="muted" hidden>Ainda não há pedidos.</p>
+    </section>
 
     <!-- Criar códigos -->
     <section class="panel" aria-labelledby="createTitle">
@@ -146,6 +164,10 @@
     <div class="field" id="askDateRow">
       <label for="askDate">Válido até</label>
       <input type="date" id="askDate">
+    </div>
+    <div class="field" id="askNoteRow" hidden>
+      <label for="askNote">Motivo</label>
+      <textarea id="askNote" maxlength="300"></textarea>
     </div>
     <p id="askMsg" class="err" role="alert"></p>
     <div class="ends">
