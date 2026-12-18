@@ -160,10 +160,33 @@
       </div>
     </section>
 
-    <!-- Registo -->
+    <!-- Registo: tudo o que foi feito na plataforma -->
     <section class="panel" aria-labelledby="logTitle">
-      <h2 id="logTitle">Registo de ações</h2>
-      <p class="hint">As 200 ações mais recentes de admins e gestores. Só os admins veem este registo.</p>
+      <div class="head">
+        <h2 id="logTitle">Registo de atividade</h2>
+        <span id="logCount" class="muted"></span>
+      </div>
+      <p class="hint">Tudo o que leitores, gestores e admins fizeram desde o primeiro dia, do mais recente para o mais antigo. Guarda quem, o quê e onde; nunca o texto das notas nem das sugestões. Só os admins veem este registo.</p>
+      <form id="logForm" class="fields filters" autocomplete="off" hidden>
+        <div class="field">
+          <label for="logWho">Quem</label>
+          <input type="text" id="logWho" maxlength="40" placeholder="ex.: Leitor 12" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="logKind">Ação</label>
+          <select id="logKind">
+            <option value="">Todas</option>
+            <option value="access">Entradas e documentos abertos</option>
+            <option value="notes">Notas e avaliações</option>
+            <option value="suggestions">Sugestões</option>
+            <option value="documents">Documentos e pedidos</option>
+            <option value="codes">Códigos criados e eliminados</option>
+            <option value="dates">Validade dos códigos</option>
+          </select>
+        </div>
+        <button type="submit" class="btn plain"><i class="fa-solid fa-filter" aria-hidden="true"></i> Filtrar</button>
+        <button type="button" id="logClear" class="btn plain">Limpar</button>
+      </form>
       <div class="scroll">
         <table>
           <thead>
@@ -173,6 +196,11 @@
         </table>
       </div>
       <p id="logEmpty" class="muted" hidden>Ainda não há ações registadas.</p>
+      <div id="logPager" class="pager" hidden>
+        <button type="button" id="logNewer" class="btn small plain"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Mais recentes</button>
+        <span id="logRange" class="muted" role="status"></span>
+        <button type="button" id="logOlder" class="btn small plain">Mais antigos <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+      </div>
     </section>
   </main>
 
