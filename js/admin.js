@@ -1,6 +1,7 @@
-// admin.html: access codes and the record of admin actions.
-// the page only asks: what an admin may do is decided by the database
-// (14_admin_actions.sql). a session that is not an admin gets nothing back.
+// admin.html: the managers' requests to add a document, access codes and the
+// record of actions. the page only asks: what an admin may do is decided by the
+// database (14_admin_actions.sql, 21_document_management.sql). a session that
+// is not an admin gets nothing back.
 //
 // needs vendor/supabase.js and js/config.js loaded first.
 
@@ -10,10 +11,13 @@ const Admin = {
   me: null,
   refused: false,
   readers: [],
+  requests: [],
   log: [],
 
   roleNames: { reader: 'Leitor', manager: 'Gestor', admin: 'Admin' },
   roleOrder: { admin: 0, manager: 1, reader: 2 },
+  // the ones waiting for an answer first, then the authorizations not used yet
+  requestOrder: { pending: 0, authorized: 1 },
 
   // false = no session, code expired, or not an admin
   async start() {
@@ -34,10 +38,16 @@ const Admin = {
   async load() {
     const readers = await db.from('readers').select('id,label,role,valid_until').order('label').range(0, 999);
     if (readers.error) throw readers.error;
+    const requests = await db.from('document_requests')
+      .select('id,requested_by,title,note,status,decided_by,decision_note,decided_at,created_at')
+      .order('created_at', { ascending: false }).range(0, 199);
+    if (requests.error) throw requests.error;
     const log = await db.from('admin_log').select('id,actor,action,target,created_at').order('id', { ascending: false }).range(0, 199);
     if (log.error) throw log.error;
     this.readers = readers.data.sort((a, b) =>
       (this.roleOrder[a.role] - this.roleOrder[b.role]) || a.label.localeCompare(b.label, 'pt', { numeric: true }));
+    const place = (q) => (q.status in this.requestOrder ? this.requestOrder[q.status] : 2);
+    this.requests = requests.data.sort((a, b) => (place(a) - place(b)) || b.created_at.localeCompare(a.created_at));
     this.log = log.data;
   },
 
@@ -57,6 +67,18 @@ const Admin = {
   // removes the reader and everything they wrote
   async remove(readerId) {
     const { error } = await db.rpc('admin_delete_reader', { target_reader: readerId });
+    if (error) throw error;
+  },
+
+  // answers a request that is waiting. a refusal carries the reason, which the manager reads
+  async decide(requestId, allow, note) {
+    const { error } = await db.rpc('admin_decide_document_request', { target: requestId, allow, note: note || '' });
+    if (error) throw error;
+  },
+
+  // takes back an authorization that was not used yet
+  async cancelRequest(requestId) {
+    const { error } = await db.rpc('cancel_document_request', { target: requestId });
     if (error) throw error;
   },
 
@@ -136,6 +158,7 @@ function explain(error) {
   if (text.includes('admins only')) return 'O seu código já não tem permissões de admin. Entre de novo.';
   if (text.includes('not your own code')) return 'Não pode alterar nem eliminar o seu próprio código.';
   if (text.includes('no such reader')) return 'Este código já não existe. A lista foi atualizada.';
+  if (text.includes('no such waiting request') || text.includes('no such request')) return 'Este pedido já foi tratado ou cancelado. A lista foi atualizada.';
   if (text.includes('between 1 and 100')) return 'Pode criar entre 1 e 100 códigos de cada vez.';
   if (text.includes('must be in the future')) return 'A data tem de ser no futuro.';
   return 'Não foi possível concluir. Verifique a ligação e tente de novo.';
@@ -181,11 +204,74 @@ function drawReaders() {
   $('readersCount').textContent = Admin.readers.length + (Admin.readers.length === 1 ? ' código' : ' códigos');
 }
 
+function drawRequests() {
+  const body = $('requestsBody');
+  body.replaceChildren();
+  const states = {
+    pending: ['À espera', 'wait'],
+    authorized: ['Autorizado', 'on'],
+    refused: ['Recusado', 'no'],
+    cancelled: ['Cancelado', 'off'],
+    used: ['Publicado', 'off']
+  };
+  for (const q of Admin.requests) {
+    const tr = document.createElement('tr');
+    tr.append(cell(stamp(q.created_at)), cell(q.requested_by, 'strong'));
+
+    const what = cell(q.title, 'text');
+    if (q.note) {
+      const note = document.createElement('small');
+      note.textContent = 'Nota do gestor: ' + q.note;
+      what.append(note);
+    }
+    tr.append(what);
+
+    const [label, kind] = states[q.status] || [q.status, 'off'];
+    const state = cell('', 'text');
+    const badge = document.createElement('span');
+    badge.className = 'badge ' + kind;
+    badge.textContent = label;
+    state.append(badge);
+    if (q.decided_by) {
+      const by = document.createElement('small');
+      by.textContent = q.decided_by + ', ' + stamp(q.decided_at) + (q.decision_note ? '. Motivo: ' + q.decision_note : '');
+      state.append(by);
+    }
+    tr.append(state);
+
+    const actions = cell('', 'actions');
+    const button = (text, style, handler) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn small ' + style;
+      b.textContent = text;
+      b.setAttribute('aria-label', text + ': ' + q.title + ', de ' + q.requested_by);
+      b.addEventListener('click', handler);
+      return b;
+    };
+    if (q.status === 'pending') {
+      actions.append(button('Autorizar', 'primary', () => askRequest('authorize', q)), button('Recusar', 'danger', () => askRequest('refuse', q)));
+    } else if (q.status === 'authorized') {
+      actions.append(button('Cancelar autorização', 'plain', () => askRequest('unauthorize', q)));
+    }
+    tr.append(actions);
+    body.append(tr);
+  }
+  const waiting = Admin.requests.filter((q) => q.status === 'pending').length;
+  $('requestsCount').textContent = waiting ? waiting + ' à espera de resposta' : 'Nenhum à espera';
+  $('requestsEmpty').hidden = Admin.requests.length > 0;
+  $('requestsPanel').hidden = false;
+}
+
 // the database writes the actions in english; the page shows them in portuguese
 function actionText(action) {
   const fixed = {
     'create codes': 'Criou códigos',
     'add document': 'Adicionou documento',
+    'request document': 'Pediu para adicionar documento',
+    'authorize document': 'Autorizou documento',
+    'refuse document': 'Recusou documento',
+    'cancel document request': 'Cancelou pedido de documento',
     'delete document': 'Eliminou documento',
     'delete reader': 'Eliminou código'
   };
@@ -207,11 +293,12 @@ function drawLog() {
 
 async function refresh() {
   await Admin.load();
+  drawRequests();
   drawReaders();
   drawLog();
 }
 
-// one dialog for the three actions on a code
+// one dialog for the actions on a code and for the answers to a request
 let pending = null;
 
 function ask(kind, reader) {
@@ -226,6 +313,7 @@ function ask(kind, reader) {
   $('askConfirm').textContent = texts[2];
   $('askConfirm').className = 'btn ' + (kind === 'delete' ? 'danger' : 'primary');
   $('askDateRow').hidden = kind !== 'renew';
+  $('askNoteRow').hidden = true;
   $('askMsg').textContent = '';
   if (kind === 'renew') {
     const current = new Date(reader.valid_until);
@@ -235,7 +323,28 @@ function ask(kind, reader) {
   $('askDialog').showModal();
 }
 
+// the same dialog, for a manager's request
+function askRequest(kind, request) {
+  pending = { kind, request };
+  const from = request.requested_by;
+  const texts = {
+    authorize: ['Autorizar o pedido de ' + from, from + ' passa a poder adicionar um documento com o título «' + request.title + '». A autorização vale para um só documento e pode cancelá-la enquanto não for usada.', 'Autorizar'],
+    refuse: ['Recusar o pedido de ' + from, 'O pedido para adicionar «' + request.title + '» fica recusado. ' + from + ' vê o motivo que escrever aqui e pode fazer um novo pedido.', 'Recusar pedido'],
+    unauthorize: ['Cancelar a autorização de ' + from, from + ' deixa de poder adicionar «' + request.title + '». Para o fazer, terá de pedir de novo.', 'Cancelar autorização']
+  }[kind];
+  $('askTitle').textContent = texts[0];
+  $('askText').textContent = texts[1];
+  $('askConfirm').textContent = texts[2];
+  $('askConfirm').className = 'btn ' + (kind === 'refuse' ? 'danger' : 'primary');
+  $('askDateRow').hidden = true;
+  $('askNoteRow').hidden = kind !== 'refuse';
+  $('askNote').value = '';
+  $('askMsg').textContent = '';
+  $('askDialog').showModal();
+}
+
 async function confirmAsk() {
+  if (pending.request) return confirmRequest(pending.kind, pending.request);
   const { kind, reader } = pending;
   let until = null;
   if (kind === 'renew') {
@@ -250,6 +359,26 @@ async function confirmAsk() {
     if (kind === 'delete') await Admin.remove(reader.id);
     $('askDialog').close();
     say({ renew: 'Código renovado: ', cancel: 'Código anulado: ', delete: 'Eliminado: ' }[kind] + reader.label + '.');
+  } catch (e) {
+    console.error(e);
+    $('askDialog').close();
+    say(explain(e), 'bad');
+  } finally {
+    $('askConfirm').disabled = false;
+  }
+  try { await refresh(); } catch (e) { console.error(e); }
+}
+
+async function confirmRequest(kind, request) {
+  const reason = $('askNote').value.trim();
+  if (kind === 'refuse' && !reason) { $('askMsg').textContent = 'Escreva o motivo da recusa.'; return; }
+  $('askConfirm').disabled = true;
+  try {
+    if (kind === 'authorize') await Admin.decide(request.id, true, '');
+    if (kind === 'refuse') await Admin.decide(request.id, false, reason);
+    if (kind === 'unauthorize') await Admin.cancelRequest(request.id);
+    $('askDialog').close();
+    say({ authorize: 'Pedido autorizado: ', refuse: 'Pedido recusado: ', unauthorize: 'Autorização cancelada: ' }[kind] + request.title + ' (' + request.requested_by + ').');
   } catch (e) {
     console.error(e);
     $('askDialog').close();
@@ -376,6 +505,7 @@ window.addEventListener('DOMContentLoaded', async () => {
 
   $('whoLabel').textContent = Admin.me.label;
   $('newUntil').min = dateValue(new Date());
+  drawRequests();
   drawReaders();
   drawLog();
 
