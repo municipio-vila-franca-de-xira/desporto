@@ -64,8 +64,9 @@ p.lead { margin: 0 0 1.25rem; color: #64748b; }
 .fields { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem; }
 .field { display: flex; flex-direction: column; gap: 0.25rem; }
 .field label { font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #64748b; }
-input, select { padding: 0.5rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 0.625rem; background: #fff; color: #0f172a; font: inherit; }
+input, select, textarea { padding: 0.5rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 0.625rem; background: #fff; color: #0f172a; font: inherit; }
 input[type="number"] { width: 6.5rem; }
+textarea { width: 100%; min-height: 5rem; resize: vertical; }
 
 .btn { display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.5rem 1rem; border: 1px solid transparent; border-radius: 0.625rem; font: inherit; font-weight: 600; cursor: pointer; }
 .btn:disabled { opacity: 0.6; cursor: default; }
@@ -77,7 +78,7 @@ input[type="number"] { width: 6.5rem; }
 .btn.danger { border-color: #aa182c; background: #fff; color: #aa182c; }
 .btn.danger:hover { background: #aa182c; color: #fff; }
 
-a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #aa182c; outline-offset: 2px; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid #aa182c; outline-offset: 2px; }
 
 /* tables */
 .scroll { overflow-x: auto; }
@@ -87,11 +88,15 @@ th { font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.05em; text-transf
 td.strong { font-weight: 600; color: #0f172a; white-space: nowrap; }
 td.mono { font-family: ui-monospace, Consolas, monospace; font-size: 0.75rem; word-break: break-all; }
 td.actions { white-space: nowrap; }
+td.text { min-width: 12rem; overflow-wrap: anywhere; }
+td.text small { display: block; color: #64748b; font-size: 0.75rem; }
 td.actions .btn + .btn { margin-left: 0.375rem; }
 
 .badge { display: inline-block; padding: 0.125rem 0.5rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 700; }
 .badge.on { background: #ecfdf5; color: #065f46; }
 .badge.off { background: #f1f5f9; color: #475569; }
+.badge.wait { background: #fffbeb; color: #92400e; }
+.badge.no { background: #fef2f2; color: #991b1b; }
 
 .created { margin-top: 1rem; padding: 1rem; border: 1px solid #f1a3ad; border-radius: 0.75rem; background: #fdf5f6; }
 .created .warn { margin: 0 0 0.75rem; font-weight: 600; color: #851121; }
@@ -117,7 +122,7 @@ html.dark .top .who { background: rgba(170, 24, 44, 0.3); color: #f8c9cf; }
 html.dark .top nav a, html.dark .top nav button { color: #cbd5e1; }
 html.dark .top nav a:hover, html.dark .top nav button:hover { background: #1e293b; color: #fff; }
 html.dark th, html.dark td { border-color: #1e293b; }
-html.dark input, html.dark select { border-color: #334155; background: #0f172a; color: #fff; color-scheme: dark; }
+html.dark input, html.dark select, html.dark textarea { border-color: #334155; background: #0f172a; color: #fff; color-scheme: dark; }
 html.dark .btn.plain { border-color: #334155; background: #0f172a; color: #e2e8f0; }
 html.dark .btn.plain:hover { background: #1e293b; }
 html.dark .btn.danger { border-color: #f1a3ad; background: transparent; color: #f1a3ad; }
@@ -126,7 +131,10 @@ html.dark .msg.ok { background: rgba(6, 95, 70, 0.25); color: #a7f3d0; border-co
 html.dark .msg.bad { background: rgba(153, 27, 27, 0.25); color: #fecaca; border-color: #991b1b; }
 html.dark .badge.on { background: rgba(6, 95, 70, 0.35); color: #a7f3d0; }
 html.dark .badge.off { background: #1e293b; color: #cbd5e1; }
+html.dark .badge.wait { background: rgba(146, 64, 14, 0.35); color: #fde68a; }
+html.dark .badge.no { background: rgba(153, 27, 27, 0.35); color: #fecaca; }
+html.dark td.text small { color: #94a3b8; }
 html.dark .created { border-color: #851121; background: rgba(170, 24, 44, 0.12); }
 html.dark .created .warn { color: #f8c9cf; }
 html.dark dialog .err { color: #fecaca; }
-html.dark a:focus-visible, html.dark button:focus-visible, html.dark input:focus-visible, html.dark select:focus-visible { outline-color: #f1a3ad; }
+html.dark a:focus-visible, html.dark button:focus-visible, html.dark input:focus-visible, html.dark select:focus-visible, html.dark textarea:focus-visible { outline-color: #f1a3ad; }
