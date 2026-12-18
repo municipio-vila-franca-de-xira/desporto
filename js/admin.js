@@ -13,12 +13,30 @@ const Admin = {
   readers: [],
   requests: [],
   docs: [],
+
+  // the record, one page at a time
   log: [],
+  logTotal: 0,
+  logPage: 0,
+  logSize: 50,
+  logWho: '',
+  logKind: '',
 
   roleNames: { reader: 'Leitor', manager: 'Gestor', admin: 'Admin' },
   roleOrder: { admin: 0, manager: 1, reader: 2 },
   // the ones waiting for an answer first, then the authorizations not used yet
   requestOrder: { pending: 0, authorized: 1 },
+
+  // the filter by kind of action, as the database writes them (in english).
+  // a change of date carries the date in the action itself, so it goes by its start
+  logKinds: {
+    access: { any: ['enter', 'open document'] },
+    notes: { any: ['add note', 'edit note', 'delete note', 'evaluate document', 'change evaluation', 'delete evaluation'] },
+    suggestions: { any: ['send suggestion', 'hide suggestion', 'delete suggestion', 'answer suggestion'] },
+    documents: { any: ['add document', 'withdraw document', 'restore document', 'delete document', 'request document', 'authorize document', 'refuse document', 'cancel document request'] },
+    codes: { any: ['create codes', 'delete reader'] },
+    dates: { starts: 'set valid until ' }
+  },
 
   // false = no session, code expired, or not an admin
   async start() {
@@ -33,6 +51,7 @@ const Admin = {
     if (!me) return false;
     this.me = me;
     await this.load();
+    await this.loadLog();
     return true;
   },
 
@@ -47,14 +66,29 @@ const Admin = {
       .select('id,number,title,subtitle,storage_path,withdrawn_at,created_at')
       .order('number').range(0, 999);
     if (docs.error) throw docs.error;
-    const log = await db.from('admin_log').select('id,actor,action,target,created_at').order('id', { ascending: false }).range(0, 199);
-    if (log.error) throw log.error;
     this.readers = readers.data.sort((a, b) =>
       (this.roleOrder[a.role] - this.roleOrder[b.role]) || a.label.localeCompare(b.label, 'pt', { numeric: true }));
     const place = (q) => (q.status in this.requestOrder ? this.requestOrder[q.status] : 2);
     this.requests = requests.data.sort((a, b) => (place(a) - place(b)) || b.created_at.localeCompare(a.created_at));
     this.docs = docs.data;
-    this.log = log.data;
+  },
+
+  // activity_log is everything: what admins and managers did, what readers
+  // wrote (never the text) and every entry and document opened. the database
+  // gives it to admins only
+  async loadLog() {
+    let query = db.from('activity_log').select('source,id,created_at,actor,action,target', { count: 'exact' });
+    if (this.logWho) query = query.ilike('actor', '%' + this.logWho + '%');
+    const kind = this.logKinds[this.logKind];
+    if (kind && kind.any) query = query.in('action', kind.any);
+    if (kind && kind.starts) query = query.like('action', kind.starts + '%');
+    const from = this.logPage * this.logSize;
+    const { data, count, error } = await query
+      .order('created_at', { ascending: false }).order('id', { ascending: false })
+      .range(from, from + this.logSize - 1);
+    if (error) throw error;
+    this.log = data || [];
+    this.logTotal = count || 0;
   },
 
   // the codes come back once, here. the database keeps only their hashes
@@ -354,20 +388,39 @@ function drawRequests() {
 // the database writes the actions in english; the page shows them in portuguese
 function actionText(action) {
   const fixed = {
+    'enter': 'Entrou na plataforma',
+    'open document': 'Abriu documento',
+    'add note': 'Escreveu nota',
+    'edit note': 'Alterou nota',
+    'delete note': 'Apagou nota',
+    'evaluate document': 'Avaliou documento',
+    'change evaluation': 'Alterou avaliação',
+    'delete evaluation': 'Apagou avaliação',
+    'send suggestion': 'Enviou sugestão',
+    'hide suggestion': 'Retirou sugestão',
+    'delete suggestion': 'Eliminou sugestão',
+    'answer suggestion': 'Respondeu a sugestão',
     'create codes': 'Criou códigos',
+    'delete reader': 'Eliminou código',
     'add document': 'Adicionou documento',
+    'withdraw document': 'Retirou documento',
+    'restore document': 'Repôs documento',
+    'delete document': 'Eliminou documento',
     'request document': 'Pediu para adicionar documento',
     'authorize document': 'Autorizou documento',
     'refuse document': 'Recusou documento',
-    'cancel document request': 'Cancelou pedido de documento',
-    'delete document': 'Eliminou documento',
-    'withdraw document': 'Retirou documento',
-    'restore document': 'Repôs documento',
-    'delete reader': 'Eliminou código'
+    'cancel document request': 'Cancelou pedido de documento'
   };
   if (fixed[action]) return fixed[action];
   if (action.startsWith('set valid until ')) return 'Mudou a validade para ' + action.slice(16) + ' (UTC)';
   return action;
+}
+
+// two names the database uses when there was no code behind the action
+function actorText(actor) {
+  if (actor === 'sql editor') return 'Editor SQL';
+  if (actor === '(not recorded)') return '(sem registo)';
+  return actor;
 }
 
 function drawLog() {
@@ -375,14 +428,53 @@ function drawLog() {
   body.replaceChildren();
   for (const entry of Admin.log) {
     const tr = document.createElement('tr');
-    tr.append(cell(stamp(entry.created_at)), cell(entry.actor, 'strong'), cell(actionText(entry.action)), cell(entry.target || ''));
+    tr.append(cell(stamp(entry.created_at)), cell(actorText(entry.actor), 'strong'), cell(actionText(entry.action)), cell(entry.target || ''));
     body.append(tr);
   }
+  const filtered = Admin.logWho || Admin.logKind;
+  const first = Admin.logPage * Admin.logSize;
+  $('logCount').textContent = Admin.logTotal + (Admin.logTotal === 1 ? ' registo' : ' registos') + (filtered ? ' com este filtro' : '');
+  $('logEmpty').textContent = filtered ? 'Não há registos com este filtro.' : 'Ainda não há ações registadas.';
   $('logEmpty').hidden = Admin.log.length > 0;
+  $('logRange').textContent = Admin.log.length ? (first + 1) + ' a ' + (first + Admin.log.length) + ' de ' + Admin.logTotal : '';
+  $('logNewer').disabled = Admin.logPage === 0;
+  $('logOlder').disabled = first + Admin.log.length >= Admin.logTotal;
+  $('logPager').hidden = Admin.logTotal <= Admin.logSize;
+  $('logForm').hidden = false;
+}
+
+// another page of the record, or the same one with another filter
+async function showLog(page) {
+  Admin.logPage = page;
+  try {
+    await Admin.loadLog();
+    drawLog();
+  } catch (e) {
+    console.error(e);
+    say(explain(e), 'bad');
+  }
+}
+
+function filterLog(event) {
+  event.preventDefault();
+  // the signs the database reads as "anything" are taken out of the name
+  Admin.logWho = $('logWho').value.replace(/[%_*\\]/g, '').trim();
+  $('logWho').value = Admin.logWho;
+  Admin.logKind = $('logKind').value;
+  showLog(0);
+}
+
+function clearLogFilter() {
+  $('logWho').value = '';
+  $('logKind').value = '';
+  Admin.logWho = '';
+  Admin.logKind = '';
+  showLog(0);
 }
 
 async function refresh() {
   await Admin.load();
+  await Admin.loadLog();
   drawRequests();
   drawDocs();
   drawReaders();
@@ -658,6 +750,10 @@ window.addEventListener('DOMContentLoaded', async () => {
   $('hideBtn').addEventListener('click', hideCreated);
   $('askConfirm').addEventListener('click', confirmAsk);
   $('askCancel').addEventListener('click', () => $('askDialog').close());
+  $('logForm').addEventListener('submit', filterLog);
+  $('logClear').addEventListener('click', clearLogFilter);
+  $('logNewer').addEventListener('click', () => showLog(Admin.logPage - 1));
+  $('logOlder').addEventListener('click', () => showLog(Admin.logPage + 1));
   $('leaveBtn').addEventListener('click', () => Admin.leave());
   $('reloadBtn').addEventListener('click', async () => {
     try { await refresh(); say('Lista atualizada.'); } catch (e) { console.error(e); say(explain(e), 'bad'); }
