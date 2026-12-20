@@ -1767,12 +1767,12 @@
           </div>
         </div>
 
-        <!-- Card 2: Abriram o documento -->
+        <!-- Card 2: Progresso médio -->
         <div
           class="bg-white dark:bg-[#151f32] p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-xs dark:shadow-none hover:shadow-md dark:hover:border-slate-700/80 transition-all duration-300 dashboard-card-smooth flex flex-col justify-between group">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold text-sky-600 dark:text-sky-400 uppercase tracking-wider">Abriram o
-              documento</span>
+            <span class="text-[11px] font-bold text-sky-600 dark:text-sky-400 uppercase tracking-wider">Progresso
+              médio</span>
             <div
               class="w-10 h-10 rounded-xl bg-sky-50 border border-sky-100 text-sky-600 dark:bg-sky-950/60 dark:border-sky-800/60 dark:text-sky-400 flex items-center justify-center text-sm shadow-2xs group-hover:scale-105 transition-transform">
               <i class="fa-solid fa-book-open-reader"></i>
@@ -1781,7 +1781,7 @@
           <div class="mt-4">
             <div class="flex items-baseline gap-2">
               <span id="kpiAvgProgress" class="text-3xl font-extrabold text-sky-600 dark:text-sky-400">0%</span>
-              <span class="text-xs font-semibold text-slate-400">dos leitores</span>
+              <span class="text-xs font-semibold text-slate-400">conclusão</span>
             </div>
             <div class="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full mt-2.5 overflow-hidden">
               <div id="kpiProgressBar"
@@ -1791,8 +1791,8 @@
           </div>
           <div
             class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-            <span>Entradas no portal</span>
-            <span id="kpiMaxPage" class="font-bold text-slate-800 dark:text-slate-200">0</span>
+            <span>Página máxima lida</span>
+            <span id="kpiMaxPage" class="font-bold text-slate-800 dark:text-slate-200">Pág. 0</span>
           </div>
         </div>
 
@@ -2434,8 +2434,6 @@
     function updateKPIs(collabs) {
       const totalCollabs = collabs.length;
       const entered = collabs.filter(c => c.entries > 0).length;
-      const opened = collabs.filter(c => c.opens > 0).length;
-      const totalEntries = collabs.reduce((sum, c) => sum + c.entries, 0);
       let totalNotes = 0;
       let totalEvaluations = 0;
       let sumRatings = 0;
@@ -2470,9 +2468,11 @@
       document.getElementById('kpiCollabsActive').textContent = `${entered} entraram`;
       document.getElementById('kpiCollabsPerc').textContent = `${percent(entered)}%`;
 
-      document.getElementById('kpiAvgProgress').textContent = `${percent(opened)}%`;
-      document.getElementById('kpiProgressBar').style.width = `${percent(opened)}%`;
-      document.getElementById('kpiMaxPage').textContent = totalEntries;
+      // média do progresso de quem tem código válido; quem ainda não leu conta como 0
+      const reading = Gestor.progress(currentSelectedDoc);
+      document.getElementById('kpiAvgProgress').textContent = `${reading.average}%`;
+      document.getElementById('kpiProgressBar').style.width = `${reading.average}%`;
+      document.getElementById('kpiMaxPage').textContent = `Pág. ${reading.maxPage}`;
 
       document.getElementById('kpiNotes').textContent = totalNotes;
       document.getElementById('kpiTagImportante').textContent = `${tagImportante} #Importante`;
@@ -2758,33 +2758,38 @@
                 <!-- Colunas de Análise Detalhada -->
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-5">
                   
-                  <!-- Coluna 1: Acessos -->
+                  <!-- Coluna 1: Progresso de leitura -->
                   <div class="p-4 sm:p-5 rounded-2xl bg-slate-50/90 dark:bg-[#070c18] border border-slate-200 dark:border-slate-800/80 space-y-4">
                     <div class="flex items-center justify-between">
                       <span class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                        <i class="fa-solid fa-right-to-bracket text-sky-400 text-sm"></i>
-                        <span>Acessos</span>
+                        <i class="fa-solid fa-book-open-reader text-sky-400 text-sm"></i>
+                        <span>Progresso de Leitura</span>
                       </span>
-                      <span class="text-xs text-slate-500 dark:text-slate-400">${state}</span>
+                      <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400">${c.progress}% Concluído</span>
+                    </div>
+
+                    <div class="w-full bg-slate-200 dark:bg-slate-800 h-2 rounded-full overflow-hidden" role="progressbar" aria-label="Progresso de leitura" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${c.progress}">
+                      <div class="bg-emerald-600 h-full rounded-full" style="width: ${c.progress}%"></div>
                     </div>
 
                     <div class="space-y-3 text-xs">
                       <div class="flex items-center justify-between">
-                        <span class="text-slate-500 dark:text-slate-400 font-medium">Entradas no portal:</span>
-                        <strong class="font-bold text-slate-900 dark:text-white">${c.entries}</strong>
+                        <span class="text-slate-500 dark:text-slate-400 font-medium">Página Máxima:</span>
+                        <strong class="font-bold text-slate-900 dark:text-white">${c.maxPage ? `Pág. ${c.maxPage} de ${c.totalPages}` : '—'}</strong>
                       </div>
                       <div class="flex items-center justify-between">
-                        <span class="text-slate-500 dark:text-slate-400 font-medium">Aberturas deste documento:</span>
-                        <strong class="font-bold text-slate-900 dark:text-white">${c.opens}</strong>
+                        <span class="text-slate-500 dark:text-slate-400 font-medium">Páginas lidas:</span>
+                        <strong class="font-bold text-slate-900 dark:text-white">${c.pagesRead.length} de ${c.totalPages}</strong>
+                      </div>
+                      <div class="flex items-center justify-between">
+                        <span class="text-slate-500 dark:text-slate-400 font-medium">Tempo de leitura:</span>
+                        <strong class="font-bold text-slate-900 dark:text-white">${c.pagesRead.length ? `${c.readMinutes} min` : '—'}</strong>
                       </div>
                       <div class="pt-1">
-                        <span class="block mb-2 text-[11px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">QUANDO:</span>
-                        <div class="space-y-1.5 max-h-56 overflow-y-auto pr-1">
-                          ${c.events.length === 0 ? '<p class="text-slate-400 dark:text-slate-500">Ainda sem acessos.</p>' : c.events.map(e => `
-                            <div class="flex items-center justify-between px-2.5 py-1 rounded-md bg-white dark:bg-[#121c2e] border border-slate-200 dark:border-slate-700/80">
-                              <span class="font-semibold text-slate-700 dark:text-slate-200">${e.event === 'open' ? 'Abriu o documento' : 'Entrou'}</span>
-                              <span class="text-slate-500 dark:text-slate-400">${e.when}</span>
-                            </div>
+                        <span class="block mb-2 text-[11px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">PÁGINAS PERCORRIDAS:</span>
+                        <div class="flex flex-wrap gap-2 max-h-56 overflow-y-auto pr-1">
+                          ${c.pageRuns.length === 0 ? '<p class="text-slate-400 dark:text-slate-500">Ainda sem páginas lidas.</p>' : c.pageRuns.map(run => `
+                            <span class="px-2.5 py-1 rounded-md bg-white dark:bg-[#121c2e] border border-slate-200 dark:border-slate-700/80 font-semibold text-slate-700 dark:text-slate-200">${run}</span>
                           `).join('')}
                         </div>
                       </div>
@@ -3043,7 +3048,10 @@
       content += `Entradas no portal: ${c.entries}\n`;
       content += `Aberturas do documento: ${c.opens}\n`;
       content += `Primeiro acesso: ${c.firstAccess || '-'}\n`;
-      content += `Último acesso: ${c.lastAccess || '-'}\n\n`;
+      content += `Último acesso: ${c.lastAccess || '-'}\n`;
+      content += `Progresso de leitura: ${c.progress}% (${c.pagesRead.length} de ${c.totalPages} páginas)\n`;
+      content += `Páginas lidas: ${c.pageRuns.join(', ') || '-'}\n`;
+      content += `Tempo de leitura: ${c.readMinutes} min\n\n`;
 
       content += `NOTAS (${c.notes.length}):\n`;
       c.notes.forEach(n => {
@@ -3101,10 +3109,10 @@
         return;
       }
 
-      const rows = [["Etiqueta", "Perfil", "Código válido até", "Entradas", "Aberturas", "Primeiro acesso", "Último acesso", "Notas", "Classificação", "Clareza", "Parte de maior interesse", "Comentário geral"]];
+      const rows = [["Etiqueta", "Perfil", "Código válido até", "Entradas", "Aberturas", "Primeiro acesso", "Último acesso", "Progresso (%)", "Páginas lidas", "Página máxima", "Minutos de leitura", "Notas", "Classificação", "Clareza", "Parte de maior interesse", "Comentário geral"]];
       collabs.forEach(c => {
         const ev = c.evaluations[0] || {};
-        rows.push([c.name, c.department, c.validUntil, c.entries, c.opens, c.firstAccess, c.lastAccess, c.notes.length,
+        rows.push([c.name, c.department, c.validUntil, c.entries, c.opens, c.firstAccess, c.lastAccess, c.progress, c.pagesRead.length, c.maxPage, c.readMinutes, c.notes.length,
           ev.classificacao || '', ev.clareza || '', ev.seccaoInteresse || '', ev.comentarios || '']);
       });
 
