@@ -31,6 +31,7 @@ const Admin = {
   // a change of date carries the date in the action itself, so it goes by its start
   logKinds: {
     access: { any: ['enter', 'open document'] },
+    pages: { any: ['read pages'] },
     notes: { any: ['add note', 'edit note', 'delete note', 'evaluate document', 'change evaluation', 'delete evaluation'] },
     suggestions: { any: ['send suggestion', 'hide suggestion', 'delete suggestion', 'answer suggestion'] },
     documents: { any: ['add document', 'withdraw document', 'restore document', 'delete document', 'request document', 'authorize document', 'refuse document', 'cancel document request'] },
@@ -390,6 +391,7 @@ function actionText(action) {
   const fixed = {
     'enter': 'Entrou na plataforma',
     'open document': 'Abriu documento',
+    'read pages': 'Leu páginas',
     'add note': 'Escreveu nota',
     'edit note': 'Alterou nota',
     'delete note': 'Apagou nota',
@@ -416,6 +418,18 @@ function actionText(action) {
   return action;
 }
 
+// the pages read come as "title: 12 p. (3-18), 14 min", one line per person,
+// document and day
+function targetText(entry) {
+  const target = entry.target || '';
+  if (entry.action !== 'read pages') return target;
+  const parts = target.match(/^(.*): (\d+) p\. \((\d+)-(\d+)\), (\d+) min$/);
+  if (!parts) return target;
+  const [, title, pages, first, last, minutes] = parts;
+  const which = first === last ? 'página ' + first : pages + ' páginas, entre a ' + first + ' e a ' + last;
+  return title + ': ' + which + ', ' + minutes + ' min';
+}
+
 // two names the database uses when there was no code behind the action
 function actorText(actor) {
   if (actor === 'sql editor') return 'Editor SQL';
@@ -428,7 +442,7 @@ function drawLog() {
   body.replaceChildren();
   for (const entry of Admin.log) {
     const tr = document.createElement('tr');
-    tr.append(cell(stamp(entry.created_at)), cell(actorText(entry.actor), 'strong'), cell(actionText(entry.action)), cell(entry.target || ''));
+    tr.append(cell(stamp(entry.created_at)), cell(actorText(entry.actor), 'strong'), cell(actionText(entry.action)), cell(targetText(entry)));
     body.append(tr);
   }
   const filtered = Admin.logWho || Admin.logKind;
@@ -526,7 +540,7 @@ function askRequest(kind, request) {
   $('askDialog').showModal();
 }
 
-// and for a document. before deleting, it says how much goes with it
+// and for a document. before deleting, it says what readers left on it: that stays
 async function askDoc(kind, doc) {
   let work = null;
   if (kind === 'erase') {
@@ -545,9 +559,9 @@ async function askDoc(kind, doc) {
     restore: ['Repor «' + doc.title + '»', 'O documento volta a aparecer na página dos leitores, com as notas e as avaliações que já tinha.', 'Repor documento'],
     erase: ['Eliminar «' + doc.title + '»', 'O documento e o PDF são apagados de vez e não se recuperam. ' +
       (work && (work.notes || work.ratings)
-        ? 'Vão com ele ' + plural(work.notes, 'nota', 'notas') + ' e ' + plural(work.ratings, 'avaliação', 'avaliações') + ' dos leitores.'
+        ? 'O que os leitores lá deixaram fica guardado, com o título do documento: ' + plural(work.notes, 'nota', 'notas') + ' e ' + plural(work.ratings, 'avaliação', 'avaliações') + '.'
         : 'Não tem notas nem avaliações dos leitores.') +
-      ' Os acessos ficam no registo.', 'Eliminar de vez']
+      ' Os acessos e as páginas lidas ficam no registo.', 'Eliminar de vez']
   }[kind];
   $('askTitle').textContent = texts[0];
   $('askText').textContent = texts[1];
