@@ -18,6 +18,8 @@ const Gestor = {
   log: [],
   comments: [],
   ratings: [],
+  // every time a page stayed on somebody's screen
+  pageViews: [],
   loadedAt: null,
 
   roleNames: { reader: 'Leitor', manager: 'Gestor', admin: 'Admin', deleted: 'Eliminado' },
@@ -73,6 +75,18 @@ const Gestor = {
     Object.assign(this, { docs, readers, log, comments, ratings, loadedAt: new Date() });
     await this.loadSuggestions();
     await this.loadRequests();
+    await this.loadPageViews();
+  },
+
+  // a problem here leaves the progress at zero instead of stopping the rest of the page
+  async loadPageViews() {
+    try {
+      this.pageViews = await this.all('page_views',
+        'id,reader_id,former_reader,document_id,page,seen_at,last_seen_at', ['id']);
+    } catch (e) {
+      console.error(e);
+      this.pageViews = [];
+    }
   },
 
   // requests to add a document: a manager gets their own, an admin gets all.
@@ -256,10 +270,36 @@ const Gestor = {
   // "Eliminado 01". each signature becomes a row of its own, after the readers
   formerReaders() {
     const names = new Set();
-    for (const list of [this.log, this.comments, this.ratings]) {
+    for (const list of [this.log, this.comments, this.ratings, this.pageViews]) {
       for (const row of list) if (!row.reader_id) names.add(row.former_reader || 'Eliminado');
     }
     return [...names].sort().map((label) => ({ id: null, label, role: 'deleted', valid_until: null }));
+  },
+
+  // pages in a row become one piece: [1, 2, 3, 7] is "Pág. 1 a 3" and "Pág. 7"
+  pageRuns(pages) {
+    const runs = [];
+    for (const page of pages) {
+      const last = runs[runs.length - 1];
+      if (last && page === last[1] + 1) last[1] = page;
+      else runs.push([page, page]);
+    }
+    return runs.map(([from, to]) => (from === to ? 'Pág. ' + from : 'Pág. ' + from + ' a ' + to));
+  },
+
+  // the reading of one document by everyone whose code still works: the
+  // average of each person's progress (who has not started counts as 0) and
+  // the highest page anybody reached
+  progress(title) {
+    const rows = this.rows(title).filter((r) => !r.deleted && !r.expired);
+    const sum = rows.reduce((total, r) => total + r.progress, 0);
+    return {
+      readers: rows.length,
+      started: rows.filter((r) => r.pagesRead.length).length,
+      average: rows.length ? Math.round(sum / rows.length) : 0,
+      maxPage: rows.reduce((max, r) => Math.max(max, r.maxPage), 0),
+      totalPages: rows.length ? rows[0].totalPages : 0
+    };
   },
 
   // one row per reader, in the shape the page's table and charts expect
@@ -281,6 +321,13 @@ const Gestor = {
       const general = mine.find((c) => !c.page);
       const rating = this.ratings.find((x) => own(x) && x.document_id === docId);
 
+      // progress is the share of the document's pages this person had on the
+      // screen, not the highest page: jumping to the end is not reading it all
+      const views = this.pageViews.filter((v) => own(v) && v.document_id === docId);
+      const pagesRead = [...new Set(views.map((v) => v.page))].sort((a, b) => a - b);
+      const totalPages = (doc && doc.page_count) || 0;
+      const readSeconds = views.reduce((total, v) => total + (new Date(v.last_seen_at) - new Date(v.seen_at)) / 1000, 0);
+
       const notes = mine
         .filter((c) => c.page || !rating)
         .sort((a, b) => (a.page || 0) - (b.page || 0) || a.created_at.localeCompare(b.created_at))
@@ -300,6 +347,13 @@ const Gestor = {
         firstAccess: events.length ? this.stamp(events[events.length - 1].created_at) : '',
         lastAccess: events.length ? this.stamp(events[0].created_at) : '',
         events: events.map((e) => ({ event: e.event, when: this.stamp(e.created_at) })),
+        pagesRead,
+        pageRuns: this.pageRuns(pagesRead),
+        maxPage: pagesRead.length ? pagesRead[pagesRead.length - 1] : 0,
+        totalPages,
+        progress: totalPages ? Math.min(100, Math.round((pagesRead.length / totalPages) * 100)) : 0,
+        readMinutes: Math.round(readSeconds / 60),
+        lastRead: views.length ? this.stamp(views[views.length - 1].last_seen_at) : '',
         notes,
         evaluations: rating ? [{
           classificacao: rating.score,
