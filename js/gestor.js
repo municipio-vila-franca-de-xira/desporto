@@ -69,8 +69,8 @@ const Gestor = {
         'id,number,title,subtitle,category,year,storage_path,page_count,read_until,withdrawn_at,created_at', ['created_at']),
       this.all('readers', 'id,label,role,valid_until', ['label']),
       this.all('access_log', 'id,reader_id,former_reader,document_id,event,created_at', ['id']),
-      this.all('comments', 'id,reader_id,former_reader,document_id,page,body,created_at', ['created_at', 'id']),
-      this.all('ratings', 'id,reader_id,former_reader,document_id,score,clarity,key_section,updated_at', ['id'])
+      this.all('comments', 'id,reader_id,former_reader,document_id,former_document,page,body,created_at', ['created_at', 'id']),
+      this.all('ratings', 'id,reader_id,former_reader,document_id,former_document,score,clarity,key_section,updated_at', ['id'])
     ]);
     Object.assign(this, { docs, readers, log, comments, ratings, loadedAt: new Date() });
     await this.loadSuggestions();
@@ -82,7 +82,7 @@ const Gestor = {
   async loadPageViews() {
     try {
       this.pageViews = await this.all('page_views',
-        'id,reader_id,former_reader,document_id,page,seen_at,last_seen_at', ['id']);
+        'id,reader_id,former_reader,document_id,former_document,page,seen_at,last_seen_at', ['id']);
     } catch (e) {
       console.error(e);
       this.pageViews = [];
@@ -302,6 +302,55 @@ const Gestor = {
     };
   },
 
+  // what one person left on documents deleted since: notes, evaluation and
+  // pages read, one piece per document, by its title. `own` picks that person's rows
+  formerWork(own) {
+    const gone = (row) => own(row) && !row.document_id && row.former_document;
+    const byTitle = {};
+    const piece = (title) => {
+      if (!byTitle[title]) byTitle[title] = { title, notes: [], evaluation: null, pages: new Set(), seconds: 0 };
+      return byTitle[title];
+    };
+    const general = {};
+    for (const c of this.comments.filter(gone)) {
+      if (c.page) piece(c.former_document).notes.push({ page: c.page, text: c.body, timestamp: this.stamp(c.created_at) });
+      else general[c.former_document] = c;
+    }
+    for (const g of this.ratings.filter(gone)) {
+      const comment = general[g.former_document];
+      delete general[g.former_document];
+      piece(g.former_document).evaluation = {
+        classificacao: g.score,
+        clareza: g.clarity || '',
+        seccaoInteresse: g.key_section || '',
+        comentarios: comment ? comment.body : '',
+        dataHora: this.stamp(g.updated_at)
+      };
+    }
+    // a general comment with no evaluation is shown as a note, as on a live document
+    for (const c of Object.values(general)) {
+      piece(c.former_document).notes.push({ page: null, text: c.body, timestamp: this.stamp(c.created_at) });
+    }
+    for (const v of this.pageViews.filter(gone)) {
+      const work = piece(v.former_document);
+      work.pages.add(v.page);
+      work.seconds += (new Date(v.last_seen_at) - new Date(v.seen_at)) / 1000;
+    }
+    return Object.values(byTitle)
+      .sort((a, b) => a.title.localeCompare(b.title))
+      .map((work) => {
+        const pages = [...work.pages].sort((a, b) => a - b);
+        return {
+          title: work.title,
+          notes: work.notes.sort((a, b) => (a.page || 0) - (b.page || 0)),
+          evaluation: work.evaluation,
+          pagesRead: pages.length,
+          pageRuns: this.pageRuns(pages),
+          readMinutes: Math.round(work.seconds / 60)
+        };
+      });
+  },
+
   // one row per reader, in the shape the page's table and charts expect
   rows(title) {
     const doc = this.docs.find((d) => d.title === title);
@@ -317,13 +366,15 @@ const Gestor = {
       const events = this.log
         .filter((e) => own(e) && (e.event === 'enter' || e.document_id === docId))
         .sort((a, b) => b.id - a.id);
-      const mine = this.comments.filter((c) => own(c) && c.document_id === docId);
+      // rows of a deleted document have no document_id: they are never this document's
+      const here = (row) => docId !== null && row.document_id === docId;
+      const mine = this.comments.filter((c) => own(c) && here(c));
       const general = mine.find((c) => !c.page);
-      const rating = this.ratings.find((x) => own(x) && x.document_id === docId);
+      const rating = this.ratings.find((x) => own(x) && here(x));
 
       // progress is the share of the document's pages this person had on the
       // screen, not the highest page: jumping to the end is not reading it all
-      const views = this.pageViews.filter((v) => own(v) && v.document_id === docId);
+      const views = this.pageViews.filter((v) => own(v) && here(v));
       const pagesRead = [...new Set(views.map((v) => v.page))].sort((a, b) => a - b);
       const totalPages = (doc && doc.page_count) || 0;
       const readSeconds = views.reduce((total, v) => total + (new Date(v.last_seen_at) - new Date(v.seen_at)) / 1000, 0);
@@ -354,6 +405,7 @@ const Gestor = {
         progress: totalPages ? Math.min(100, Math.round((pagesRead.length / totalPages) * 100)) : 0,
         readMinutes: Math.round(readSeconds / 60),
         lastRead: views.length ? this.stamp(views[views.length - 1].last_seen_at) : '',
+        formerDocs: this.formerWork(own),
         notes,
         evaluations: rating ? [{
           classificacao: rating.score,
