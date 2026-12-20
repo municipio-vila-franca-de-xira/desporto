@@ -13,6 +13,13 @@ const Portal = {
   suggestions: [],
   suggestionStatus: { pending: 'Pendente', review: 'Em Análise', done: 'Implementada', archived: 'Arquivada' },
   loadedReviewFor: null,
+  // the page each document was left on, by document id
+  lastPages: {},
+  // what is on the screen now: { doc, page, sentAt }
+  reading: null,
+  pageTimer: null,
+  pageQueue: Promise.resolve(),
+  lastMove: Date.now(),
 
   currentDoc() {
     const title = (currentDocumentTitle || '').trim().toLowerCase();
@@ -225,7 +232,69 @@ const Portal = {
     }
   },
 
+  // the last page this person had on the screen, on this or any other device
+  async loadLastPage(doc) {
+    try {
+      const { data, error } = await db.from('page_views').select('page')
+        .eq('document_id', doc.id).eq('reader_id', this.reader.id)
+        .order('id', { ascending: false }).limit(1);
+      if (error) throw error;
+      if (data && data.length) this.lastPages[doc.id] = data[0].page;
+    } catch (e) {
+      // a database without 23_page_reads.sql: the page opens where this browser remembers
+      console.error(e);
+    }
+  },
+
+  // a page only counts after two seconds on the screen: scrolling past is not reading
+  markPage(page) {
+    const doc = this.currentDoc();
+    if (!doc || !this.reader) return;
+    this.lastPages[doc.id] = page;
+    clearTimeout(this.pageTimer);
+    this.pageTimer = setTimeout(() => this.settlePage(doc, page), 2000);
+  },
+
+  settlePage(doc, page) {
+    const was = this.reading;
+    if (was && was.doc === doc && was.page === page) {
+      this.sendPage(was);
+      return;
+    }
+    // the database closes a page with the hour of its last call. one more call
+    // for the page just left, so its time runs until now
+    if (was && Date.now() - was.sentAt < 120000) this.sendPage(was);
+    this.reading = { doc, page, sentAt: 0 };
+    this.sendPage(this.reading);
+  },
+
+  // one call at a time, in order. the database writes the hours
+  sendPage(at) {
+    at.sentAt = Date.now();
+    this.pageQueue = this.pageQueue
+      .then(() => db.rpc('mark_page', { doc: at.doc.id, page_number: at.page }))
+      .then(({ error }) => { if (error) console.error(error); })
+      .catch((e) => console.error(e));
+  },
+
+  readerOnScreen() {
+    const view = document.getElementById('viewReader');
+    return !!view && !view.classList.contains('hidden');
+  },
+
+  // every half minute: the page is still there, if the document is on the
+  // screen and the person moved in the last three minutes
+  keepReading() {
+    const at = this.reading;
+    if (!at || document.hidden || !this.readerOnScreen()) return;
+    if (this.currentDoc() !== at.doc) return;
+    if (Date.now() - this.lastMove > 180000) return;
+    this.sendPage(at);
+  },
+
   async leave() {
+    clearTimeout(this.pageTimer);
+    this.reading = null;
     try { await db.auth.signOut({ scope: 'local' }); } catch (e) {}
     try {
       Object.keys(localStorage).filter((k) => k.startsWith('eval_sub_')).forEach((k) => localStorage.removeItem(k));
@@ -418,10 +487,40 @@ syncDataWithAuditExcel = () => {};
 syncNoteWithSharePointList = async () => {};
 syncEvaluationWithSharePoint = async () => {};
 
+// the pdf and the page to open it on are asked for together
 fetchPdfBinary = function () {
   const doc = Portal.currentDoc();
-  return doc ? Portal.downloadPdf(doc) : Promise.reject(new Error('no document'));
+  if (!doc) return Promise.reject(new Error('no document'));
+  return Promise.all([Portal.downloadPdf(doc), Portal.loadLastPage(doc)]).then(([bytes]) => bytes);
 };
+
+// the page kept the last page read in this browser only. the database knows
+// it for every device; the browser's own memory is used when it has nothing
+const lastPageInBrowser = getLastReadPageForDoc;
+getLastReadPageForDoc = function (docTitle, totalPages) {
+  const title = (docTitle || currentDocumentTitle || '').trim().toLowerCase();
+  const doc = Portal.docs.find((d) => d.name.toLowerCase() === title);
+  const page = doc ? Portal.lastPages[doc.id] : 0;
+  if (!page) return lastPageInBrowser(docTitle, totalPages);
+  return totalPages && page > totalPages ? totalPages : page;
+};
+
+// every page shown goes to the database too
+const keepVisitInPage = recordUserPageVisit;
+recordUserPageVisit = function (page, progress) {
+  keepVisitInPage(page, progress);
+  Portal.markPage(page);
+};
+
+for (const kind of ['pointermove', 'pointerdown', 'keydown', 'wheel', 'scroll', 'touchstart']) {
+  window.addEventListener(kind, () => { Portal.lastMove = Date.now(); }, { capture: true, passive: true });
+}
+setInterval(() => Portal.keepReading(), 30000);
+// leaving the tab: one last call, so the page on the screen gets its time
+document.addEventListener('visibilitychange', () => {
+  const at = Portal.reading;
+  if (document.hidden && at && Portal.readerOnScreen() && Date.now() - at.sentAt < 120000) Portal.sendPage(at);
+});
 
 const openInReader = openDocumentInSecureReader;
 openDocumentInSecureReader = function (docName, explicitPath) {
