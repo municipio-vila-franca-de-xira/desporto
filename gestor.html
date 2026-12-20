@@ -2666,6 +2666,68 @@
           `;
         }
 
+        // O que este leitor deixou em documentos entretanto eliminados: a base
+        // guarda as notas, a avaliação e as páginas lidas com o título do documento
+        const formerDocs = c.formerDocs || [];
+        let formerDocsHtml = '';
+        if (formerDocs.length > 0) {
+          formerDocsHtml = `
+            <div class="p-4 sm:p-5 rounded-2xl bg-slate-50/90 dark:bg-[#070c18] border border-slate-200 dark:border-slate-800/80 space-y-4" data-former-docs>
+              <div class="flex items-center justify-between gap-3">
+                <span class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <i class="fa-solid fa-box-archive text-slate-400 text-sm"></i>
+                  <span>Em documentos eliminados (${formerDocs.length})</span>
+                </span>
+                <span class="text-xs text-slate-500 dark:text-slate-400">O que este leitor lá deixou</span>
+              </div>
+              ${formerDocs.map(d => `
+                <div class="p-3.5 rounded-xl bg-white dark:bg-[#0b1329] border border-slate-200 dark:border-slate-800/90 text-xs space-y-3">
+                  <div class="flex items-center justify-between gap-3">
+                    <strong class="font-bold text-sm text-slate-900 dark:text-white">${escapeHtml(d.title)}</strong>
+                    <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Documento eliminado</span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-slate-500 dark:text-slate-400 font-medium">Páginas lidas:</span>
+                    <strong class="font-bold text-slate-900 dark:text-white">${d.pagesRead ? `${d.pagesRead} (${d.pageRuns.join(', ')}) · ${d.readMinutes} min` : '—'}</strong>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-slate-500 dark:text-slate-400 font-medium">Avaliação:</span>
+                    <strong class="font-bold text-slate-900 dark:text-white">${d.evaluation ? `${d.evaluation.classificacao}/5 · ${d.evaluation.dataHora}` : 'Não avaliou'}</strong>
+                  </div>
+                  ${d.evaluation && (d.evaluation.clareza || d.evaluation.seccaoInteresse) ? `
+                    <div class="flex items-center justify-between gap-3">
+                      <span class="text-slate-500 dark:text-slate-400 font-medium">Clareza · Parte de maior interesse:</span>
+                      <span class="font-medium text-slate-800 dark:text-slate-200">${escapeHtml(d.evaluation.clareza || '—')} · ${escapeHtml(d.evaluation.seccaoInteresse || '—')}</span>
+                    </div>
+                  ` : ''}
+                  ${d.evaluation && d.evaluation.comentarios ? `
+                    <div class="space-y-1">
+                      <span class="text-slate-400 text-[11px] block font-normal">Comentários:</span>
+                      <div class="bg-slate-50 dark:bg-[#070d19] p-3.5 rounded-xl border border-slate-200 dark:border-slate-800/80 text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-normal">
+                        ${escapeHtml(d.evaluation.comentarios)}
+                      </div>
+                    </div>
+                  ` : ''}
+                  <div class="space-y-2">
+                    <span class="block text-[11px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">APONTAMENTOS (${d.notes.length}):</span>
+                    ${d.notes.length === 0 ? '<p class="text-slate-400 dark:text-slate-500">Sem apontamentos.</p>' : d.notes.map(n => `
+                      <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#111a2e] border border-slate-200 dark:border-slate-800/90 text-xs space-y-2 shadow-2xs">
+                        <div class="flex items-center justify-between text-[11px]">
+                          <span class="font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-[#1e2348] px-2 py-0.5 rounded text-[11px] border border-indigo-200 dark:border-indigo-700/60">
+                            ${n.page ? 'Pág. ' + n.page : 'Geral'}
+                          </span>
+                          <span class="text-slate-400 dark:text-slate-500">${n.timestamp || ''}</span>
+                        </div>
+                        <p class="text-slate-700 dark:text-slate-300 text-xs leading-relaxed font-normal">${escapeHtml(n.text)}</p>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }
+
         // Linha Principal
         tableHtml += `
           <tr id="row-${safeId}" class="${isOpen ? 'bg-slate-100/60 dark:bg-slate-800/30' : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/40'} transition group border-b border-slate-100 dark:border-slate-800/60 cursor-pointer" onclick="toggleCollabDropdown('${encodeURIComponent(c.email)}')">
@@ -2825,6 +2887,8 @@
                   </div>
 
                 </div>
+
+                ${formerDocsHtml}
               </div>
             </td>
           </tr>
