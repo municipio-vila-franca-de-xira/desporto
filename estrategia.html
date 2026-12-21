@@ -164,6 +164,13 @@
       }
     }
 
+    /* No telemóvel só cabe o símbolo da área onde se está; as outras áreas estão no menu */
+    @media (max-width: 767px) {
+      .area-symbol:not([aria-current="true"]) {
+        display: none;
+      }
+    }
+
     body {
       font-family: "Inter", sans-serif;
       text-rendering: optimizeLegibility;
@@ -1658,6 +1665,14 @@
         class="hidden items-center gap-3 w-full p-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none">
         <i data-lucide="shield-alert" class="w-5 h-5 opacity-70"></i> Área do Gestor
       </a>
+      <button type="button" id="mobile-tab-reader" onclick="toggleMobileMenu(false); setActiveArea('reader');"
+        class="hidden items-center gap-3 w-full p-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none text-left">
+        <i class="fa-solid fa-book-open-reader w-5 text-center opacity-70"></i> Área de Leitor
+      </button>
+      <a href="admin.html" id="mobile-tab-admin" onclick="toggleMobileMenu(false);"
+        class="hidden items-center gap-3 w-full p-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none">
+        <i data-lucide="key-round" class="w-5 h-5 opacity-70"></i> Área de Admin
+      </a>
       <button onclick="showToast('Instalações: dados em estruturação.', 'info'); toggleMobileMenu(false);"
         class="flex items-center gap-3 w-full p-3 rounded-xl text-sm font-semibold text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors outline-none">
         <i data-lucide="map-pin" class="w-5 h-5 opacity-50"></i> Instalações
@@ -2403,11 +2418,14 @@
         symbol.title = text;
         symbol.setAttribute('aria-label', text);
       });
-      const mobileGestor = document.getElementById('mobile-tab-gestor');
-      if (mobileGestor) {
-        mobileGestor.classList.toggle('hidden', !isGestor);
-        mobileGestor.classList.toggle('flex', isGestor);
-      }
+      // No menu do telemóvel: a Área do Gestor e a de Admin para quem as tem,
+      // e a de Leitor para o gestor que está na Área de Gestor
+      [['mobile-tab-gestor', isGestor], ['mobile-tab-reader', isGestor && area !== 'reader'], ['mobile-tab-admin', isAdminUser]].forEach(([id, show]) => {
+        const entry = document.getElementById(id);
+        if (!entry) return;
+        entry.classList.toggle('hidden', !show);
+        entry.classList.toggle('flex', show);
+      });
 
       // Documentos e Sugestões levam ao ecrã da área em que se está: na Área de Leitor,
       // à Central de Documentos e às sugestões da própria pessoa; na de Gestor,
