@@ -773,6 +773,8 @@ window.addEventListener('DOMContentLoaded', async () => {
     try { await refresh(); say('Lista atualizada.'); } catch (e) { console.error(e); say(explain(e), 'bad'); }
   });
 
+  // the dashboard page reads this to light the symbol of the area the person came from
+  try { sessionStorage.setItem('active_area', 'admin'); } catch (e) { }
   document.documentElement.classList.remove('gate');
 });
 
