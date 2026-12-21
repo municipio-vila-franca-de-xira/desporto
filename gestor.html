@@ -4135,9 +4135,9 @@
                   </div>
                 </div>
                 <div class="flex flex-col items-center gap-1.5 flex-shrink-0 -mt-1 -mr-1">
-                  <a href="index.html#documents"
+                  <a href="index.html?doc=${encodeURIComponent(doc.title)}#reader"
                     class="w-7 h-7 rounded-lg flex items-center justify-center text-[#aa182c] dark:text-[#ff5c8a] hover:bg-rose-500/10 dark:hover:bg-rose-500/20 transition-all cursor-pointer"
-                    title="Abrir na área de documentos" aria-label="Abrir «${title}» na área de documentos">
+                    title="Abrir na leitura segura" aria-label="Abrir «${title}» na leitura segura">
                     <i data-lucide="external-link" class="w-4 h-4 stroke-[2.2]"></i>
                   </a>
                   <button type="button" data-doc-performance="${doc.id}"
