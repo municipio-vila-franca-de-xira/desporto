@@ -84,6 +84,86 @@
   </style>
 
   <style>
+    /* Símbolos das áreas (Leitor, Gestor, Admin): cinzentos; só o da área onde se está fica a cores */
+    .area-symbol {
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      color: #64748b;
+    }
+
+    .area-symbol:hover {
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .area-symbol:focus-visible {
+      outline: 2px solid #aa182c;
+      outline-offset: 2px;
+    }
+
+    html.dark .area-symbol {
+      border-color: #374151;
+      background: #1f2937;
+      color: #9ca3af;
+    }
+
+    html.dark .area-symbol:hover {
+      background: #283548;
+      color: #e2e8f0;
+    }
+
+    /* Leitor: azul */
+    #headerReaderBadge[aria-current="true"] {
+      border-color: #7dd3fc;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    html.dark #headerReaderBadge[aria-current="true"] {
+      border-color: #0369a1;
+      background: rgba(14, 165, 233, 0.18);
+      color: #38bdf8;
+    }
+
+    /* Gestor: verde */
+    #headerGestorBadge[aria-current="true"] {
+      border-color: #6ee7b7;
+      background: #d1fae5;
+      color: #047857;
+    }
+
+    html.dark #headerGestorBadge[aria-current="true"] {
+      border-color: #047857;
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+    }
+
+    /* Admin: vermelho da Câmara (#aa182c) */
+    #headerAdminBadge[aria-current="true"] {
+      border-color: #f1a3ad;
+      background: #f8e4e7;
+      color: #aa182c;
+    }
+
+    html.dark #headerAdminBadge[aria-current="true"] {
+      border-color: #851121;
+      background: rgba(170, 24, 44, 0.25);
+      color: #f1a3ad;
+    }
+
+    /* Em janelas mais estreitas, o menu aperta um pouco para os três símbolos caberem */
+    @media (min-width: 768px) and (max-width: 1365px) {
+      .header-action-btn {
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+      }
+
+      .area-symbol {
+        width: 2rem;
+        height: 2rem;
+      }
+    }
+
     body {
       font-family: "Inter", sans-serif;
       text-rendering: optimizeLegibility;
@@ -963,11 +1043,24 @@
 
       <!-- Direita: Identificador Gestor + Alternância de Cor (Lua/Sol) + Roda Dentada (Definições) + Avatar 'A' -->
       <div class="flex items-center flex-shrink-0 gap-1.5 sm:gap-2.5">
+        <!-- O Painel é de todas as áreas: os símbolos dizem em qual se está, e o gestor troca entre as duas -->
+        <!-- Área de Leitor: aparece a quem entrou com um código -->
+        <button type="button" id="headerReaderBadge" onclick="setActiveArea('reader')"
+          class="area-symbol hidden items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-lg shadow-2xs cursor-pointer"
+          title="Área de Leitor" aria-label="Área de Leitor">
+          <i class="fa-solid fa-book-open-reader text-sm"></i>
+        </button>
         <!-- Área de Gestor: só aparece a quem entrou com um código de gestor -->
-        <a href="gestor.html" id="headerGestorBadge"
-          class="hidden items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-300/80 dark:border-emerald-700/80 shadow-2xs cursor-pointer"
-          title="Abrir a Área de Gestor">
+        <button type="button" id="headerGestorBadge" onclick="setActiveArea('manager')"
+          class="area-symbol hidden items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-lg shadow-2xs cursor-pointer"
+          title="Área de Gestor" aria-label="Área de Gestor">
           <i data-lucide="shield-check" class="w-4 h-4 sm:w-4.5 sm:h-4.5"></i>
+        </button>
+        <!-- Área de Admin: só aparece a quem entrou com um código de admin -->
+        <a href="admin.html" id="headerAdminBadge"
+          class="area-symbol hidden items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-lg shadow-2xs cursor-pointer"
+          title="Ir para a Área de Admin" aria-label="Ir para a Área de Admin">
+          <i data-lucide="key-round" class="w-4 h-4 sm:w-4.5 sm:h-4.5"></i>
         </a>
 
         <!-- Alternância de Cor / Tema: Switch 3 Opções (1. Sol - Claro, 2. Lua - Escuro, 3. Livro - Leitura) -->
@@ -2126,6 +2219,25 @@
       return !!currentUser && currentUser.role === 'Gestor';
     }
 
+    // A área em que a pessoa está: 'reader', 'manager' ou 'admin'.
+    // Cada página guarda a sua ao abrir; o Painel lê a que ficou guardada.
+    // Quem é só leitor está sempre na Área de Leitor, esteja o que estiver guardado
+    function activeArea() {
+      let area = null;
+      try { area = sessionStorage.getItem('active_area'); } catch (e) { }
+      const role = Painel.reader ? Painel.reader.role : null;
+      if (role === 'admin' && area === 'admin') return 'admin';
+      if (role === 'admin' || role === 'manager') return area === 'reader' ? 'reader' : 'manager';
+      return 'reader';
+    }
+
+    // O gestor carrega no livro ou no escudo para trocar de área sem sair do Painel
+    function setActiveArea(area) {
+      try { sessionStorage.setItem('active_area', area); } catch (e) { }
+      syncSessionUI(currentUser);
+      updateSuggestionsBadge();
+    }
+
     function logoutCurrentUser() {
       Painel.leave();
     }
@@ -2135,7 +2247,7 @@
     async function updateSuggestionsBadge() {
       const badges = document.querySelectorAll('.suggestions-badge');
       let pending = null;
-      if (checkIsGestorActive()) {
+      if (checkIsGestorActive() && activeArea() !== 'reader') {
         try { pending = await Painel.pendingSuggestions(); } catch (e) { console.error(e); }
       }
       badges.forEach((badge) => {
@@ -2269,23 +2381,48 @@
         if (headerUserSession) headerUserSession.classList.add('hidden');
       }
 
-      // Indicativo de Área de Gestão: Apenas ícone no canto direito quando sessão de Gestor está ativa
-      const isGestor = checkIsGestorActive();
-      const gestorLinks = [document.getElementById('headerGestorBadge'), document.getElementById('mobile-tab-gestor')];
-      gestorLinks.forEach((link) => {
-        if (!link) return;
-        link.classList.toggle('hidden', !isGestor);
-        link.classList.toggle('flex', isGestor);
-      });
-
-      // Sugestões: aparece a quem entrou com código. O leitor vai para a sua lista,
-      // na página dos documentos; gestores e admins vão para a análise, na Área de Gestor
+      // Símbolos das áreas: o livro para quem entrou, o escudo só para gestores, a chave só para admins.
+      // Fica a cores o da área em que a pessoa está
       const hasCode = !!user;
+      const isGestor = checkIsGestorActive();
+      const isAdminUser = !!Painel.reader && Painel.reader.role === 'admin';
+      const area = activeArea();
+      const areaSymbols = [
+        ['headerReaderBadge', hasCode, 'reader', 'Área de Leitor'],
+        ['headerGestorBadge', isGestor, 'manager', 'Área de Gestor'],
+        ['headerAdminBadge', isAdminUser, 'admin', 'Área de Admin']
+      ];
+      areaSymbols.forEach(([id, show, name, label]) => {
+        const symbol = document.getElementById(id);
+        if (!symbol) return;
+        symbol.classList.toggle('hidden', !show);
+        symbol.classList.toggle('flex', show);
+        const here = area === name;
+        if (here) symbol.setAttribute('aria-current', 'true'); else symbol.removeAttribute('aria-current');
+        const text = here ? label + ' (está aqui)' : (name === 'admin' ? 'Ir para a ' : 'Mudar para a ') + label;
+        symbol.title = text;
+        symbol.setAttribute('aria-label', text);
+      });
+      const mobileGestor = document.getElementById('mobile-tab-gestor');
+      if (mobileGestor) {
+        mobileGestor.classList.toggle('hidden', !isGestor);
+        mobileGestor.classList.toggle('flex', isGestor);
+      }
+
+      // Documentos e Sugestões levam ao ecrã da área em que se está: na Área de Leitor,
+      // à Central de Documentos e às sugestões da própria pessoa; na de Gestor,
+      // ao Repositório e à análise das sugestões de todos
+      const inReaderArea = area === 'reader';
+      [document.getElementById('header-tab-documents'), document.getElementById('mobile-tab-documents')].forEach((link) => {
+        if (!link) return;
+        link.href = inReaderArea ? 'index.html#documents' : 'gestor.html#repositorio';
+        link.title = inReaderArea ? 'Ir para a Central de Documentos' : 'Ir para o Repositório & Auditoria';
+      });
       const suggestionLinks = [document.getElementById('header-tab-suggestions'), document.getElementById('mobile-tab-suggestions')];
       suggestionLinks.forEach((link) => {
         if (!link) return;
-        link.href = isGestor ? 'gestor.html#sugestoes' : 'index.html#sugestoes';
-        link.title = isGestor ? 'Análise de Sugestões dos Leitores' : 'Deixar Sugestão / Indicação';
+        link.href = inReaderArea ? 'index.html#sugestoes' : 'gestor.html#sugestoes';
+        link.title = inReaderArea ? 'Deixar Sugestão / Indicação' : 'Análise de Sugestões dos Leitores';
         link.classList.toggle('hidden', !hasCode);
         link.classList.toggle('flex', hasCode);
       });
