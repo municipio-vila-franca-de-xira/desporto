@@ -136,6 +136,13 @@
       }
     }
 
+    /* No telemóvel só cabe o símbolo da área onde se está; as outras áreas estão no menu */
+    @media (max-width: 767px) {
+      .area-symbol:not([aria-current="true"]) {
+        display: none;
+      }
+    }
+
     /* Escudo do cartão de entrada, no vermelho da Câmara */
     #codeEntryIcon {
       background: #f8e4e7;
